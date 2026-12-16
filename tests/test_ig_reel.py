@@ -247,3 +247,22 @@ def test_publish_without_ig_token_still_records_huy(monkeypatch, tmp_path):
     (q / "x.json").write_text(json.dumps({**ITEM, "publish_date": "2000-01-01", "preview_date": today, "preview_sent_at": sent}))
     assert ig_reel.main("publish") == 1   # no HUY, no token -> fail, nothing published
     assert json.loads((q / "x.json").read_text())["status"] == "approved"
+
+
+def test_http_errors_never_carry_tokens():
+    u = "https://api.telegram.org/bot123456:ABC-secret/getMe"
+    assert "ABC-secret" not in ig_reel.safe_url(u) and ig_reel.safe_url(u).endswith("/bot***/getMe")
+    assert "tok" not in ig_reel.safe_url("https://graph.instagram.com/refresh_access_token?access_token=tok")
+    import urllib.error
+    import urllib.request
+
+    def boom(*a, **k):
+        raise urllib.error.HTTPError(u, 401, "x", {}, __import__("io").BytesIO(b"unauthorized"))
+    orig = urllib.request.urlopen
+    urllib.request.urlopen = boom
+    try:
+        with pytest.raises(RuntimeError) as e:
+            ig_reel.http("GET", u)
+        assert "ABC-secret" not in str(e.value)
+    finally:
+        urllib.request.urlopen = orig

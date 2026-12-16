@@ -14,6 +14,7 @@ Docs (opened 16/12/2026): developers.facebook.com/docs/instagram-platform/conten
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -39,7 +40,14 @@ def http(method, url, data=None, headers=None):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"HTTP {e.code} {url.split('?')[0]}: {e.read().decode()[:500]}") from None
+        raise RuntimeError(f"HTTP {e.code} {safe_url(url)}: {e.read().decode()[:500]}") from None
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"network error {safe_url(url)}: {e.reason}") from None
+
+
+def safe_url(url):
+    """Drop the query (may hold a token) and the Telegram bot token in the path (/bot<TOKEN>/method)."""
+    return re.sub(r"/bot[^/]+/", "/bot***/", url.split("?")[0])
 
 
 def check_item(item):
