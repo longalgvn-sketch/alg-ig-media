@@ -157,3 +157,21 @@ def test_login_tool_never_prints_tokens():
     src = (ROOT / "tools" / "yt_login.py").read_text()
     assert "print(refresh" not in src and "print(tok" not in src and "print(client_secret" not in src
     assert "access_type" in src and "code_challenge_method" in src
+
+
+def test_status_read_error_keeps_video_id():
+    g = FakeGoogle()
+
+    def flaky(method, url, body=None, headers=None):
+        if "/videos?part=status" in url:
+            raise RuntimeError("HTTP 500")
+        return g(method, url, body, headers)
+    item = dict(ITEM)
+    assert yt_short.publish(item, ENV_YT, [].append, call=flaky, fetch=lambda u: b"x") == 0
+    assert item["youtube_video_id"] == "VID1" and not yt_short.pending(item)
+
+
+def test_queue_commit_runs_even_when_run_fails():
+    wf = (ROOT / ".github" / "workflows" / "ig-reel.yml").read_text()
+    step = wf.split("- name: Commit queue status", 1)[1].split("- name:", 1)[0]
+    assert "if: always()" in step

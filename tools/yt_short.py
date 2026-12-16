@@ -2,7 +2,7 @@
 
 Queue item opt-in block:  "youtube": {"title": "<1..100 chars, no < >>", "privacy": "public|unlisted|private"}
 Written back: youtube_video_id, youtube_privacy (what YouTube reports after upload), youtube_upload_status,
-  youtube_status = uploaded | vetoed | error.
+  youtube_status = uploaded | vetoed.
 Secrets (GitHub Secrets, env only, never printed): YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
   (made once on anh's PC by tools/yt_login.py; scopes youtube.upload + youtube.readonly).
 Facts (YouTube Data API v3 discovery document, revision 20261215, read 16/12/2026 from
@@ -154,17 +154,22 @@ def publish(item, env, notify, call=None, fetch=None):
     try:
         token = access_token(env, call)
         video = upload(token, item, video_bytes(item, fetch), call)
-        vid = video["id"]
-        st = read_status(token, vid, call) or video.get("status", {})
     except Exception as e:
         msg = str(e)[:300]
         hint = " Khoá YouTube hết hạn/bị thu hồi: chạy lại tools/yt_login.py." if "invalid_grant" in msg else ""
         notify(f"LỖI đăng YouTube {item['id']}: {msg}{hint}")
         print(f"FAIL youtube: {msg}")
         return 1
+    vid = video["id"]
+    item.update(youtube_video_id=vid, youtube_status="uploaded")  # recorded first: a later error never re-uploads
+    try:
+        st = read_status(token, vid, call) or video.get("status", {})
+    except Exception as e:
+        print(f"youtube status read failed: {str(e)[:200]}")
+        st = video.get("status", {})
     want = item["youtube"].get("privacy", "public")
     got = st.get("privacyStatus", "unknown")
-    item.update(youtube_video_id=vid, youtube_status="uploaded", youtube_privacy=got,
+    item.update(youtube_privacy=got,
                 youtube_upload_status=st.get("uploadStatus", "unknown"))
     print(f"youtube uploaded id={vid} privacy={got} (asked {want}) upload_status={item['youtube_upload_status']}")
     text = f"Đã đăng YouTube Shorts {item['id']}: https://youtube.com/shorts/{vid} (chế độ: {got})."

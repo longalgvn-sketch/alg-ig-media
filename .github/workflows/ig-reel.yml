@@ -63,6 +63,7 @@ jobs:
           if [ -z "${GH_TOKEN:-}" ]; then echo "GH_SECRETS_PAT missing - pairing not saved"; exit 1; fi
           gh secret set TELEGRAM_CHAT_ID --repo "$GITHUB_REPOSITORY" < "$f" && rm -f "$f" && echo "TELEGRAM_CHAT_ID saved"
       - name: Commit queue status
+        if: always()  # a failed run may still have saved a YouTube video id / IG status: never lose it (no double post)
         working-directory: repo
         env:
           TOKEN: ${{ github.token }}
