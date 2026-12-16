@@ -11,8 +11,11 @@ Modes (stdlib only, no third-party code):
   ytcheck  one-time: prove the YouTube secrets work (channels.list mine=true), no upload.
 YouTube Shorts (anh 16/12 «YouTube Shorts trước»): an item with a "youtube" block {title, privacy} is also uploaded
   by tools/yt_short.py after the SAME gate (preview today, >= 60 min, no HUY). It is optional per item.
+LinkedIn (anh 16/12, personal profile): an item with a "linkedin" block {visibility} is also posted by tools/li_post.py
+  after the SAME gate. licheck = prove LI_ACCESS_TOKEN works + show its days left, no post.
 Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_PAIR_CODE,
-  YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.
+  YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN,
+  LI_ACCESS_TOKEN, LI_CLIENT_ID, LI_CLIENT_SECRET.
 Docs (opened 16/12/2026): developers.facebook.com/docs/instagram-platform/content-publishing,
   .../reference/refresh_access_token, .../reference/access_token.
 """
@@ -26,6 +29,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import li_post
 import yt_short
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,6 +81,7 @@ def check_item(item):
     if "instagram" in item and not isinstance(item["instagram"], bool):
         errs.append("instagram must be true or false")
     errs += yt_short.check_block(item)
+    errs += li_post.check_block(item)
     return errs
 
 
@@ -94,7 +99,8 @@ def due_item(queue, today):
     for path, item in queue:
         if item.get("approved") is not True or item["publish_date"] > today:
             continue
-        if ig_pending(item) or (item.get("status") in ("approved", "published") and yt_short.pending(item)):
+        other = yt_short.pending(item) or li_post.pending(item)
+        if ig_pending(item) or (item.get("status") in ("approved", "published") and other):
             return path, item
     return None, None
 
@@ -125,14 +131,20 @@ def pair_chat_id(updates, code):
 EXPECTED_BOT = "alg_ig_preview_bot"
 
 
-def preview_caption(item, has_ig_token, has_yt=False):
+def preview_caption(item, has_ig_token, has_yt=False, has_li=False):
     """Never promise an auto-post that cannot happen."""
-    if not ig_pending(item):  # Instagram done by hand, or this video is not for Instagram: only YouTube is left
+    lines = []
+    if yt_short.pending(item):
+        lines.append(yt_short.preview_line(item, has_yt))
+    if li_post.pending(item):
+        lines.append(li_post.preview_line(item, has_li))
+    yt = "".join(f"\n{x}" for x in lines)
+    if not ig_pending(item):  # Instagram done by hand, or this video is not for Instagram: only other platforms left
         ig = "KHÔNG đăng (video này không dành cho Instagram)" if item.get("instagram") is False else "đã đăng rồi, KHÔNG đăng lại"
+        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending)) if f(item))
         head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: {ig}. "
-                f"Trả lời HUY để huỷ YouTube (có ít nhất {MIN_VETO_MINUTES} phút).")
-        return f"{head}\n{yt_short.preview_line(item, has_yt)}\n\n{item['caption']}"
-    yt = f"\n{yt_short.preview_line(item, has_yt)}" if yt_short.pending(item) else ""
+                f"Trả lời HUY để huỷ {where} (có ít nhất {MIN_VETO_MINUTES} phút).")
+        return f"{head}{yt}\n\n{item['caption']}"
     if has_ig_token:
         head = (f"[XEM TRƯỚC] {item['id']}\nTrả lời HUY để huỷ (có ít nhất {MIN_VETO_MINUTES} phút). "
                 "Im lặng = tự đăng lúc 9h.")
@@ -306,6 +318,21 @@ def main(mode, dry_run=False):
             except Exception as e:
                 print(f"notify failed: {str(e)[:200]}")
 
+    if mode == "preview" and li_post.has_creds(env):  # daily: warn anh 7 days before the 60-day LinkedIn token ends
+        warn = li_post.expiry_warning(env)
+        if warn:
+            print("linkedin token: expiry warning sent")
+            notify(warn)
+    if mode == "licheck":
+        if not li_post.has_creds(env):
+            print("FAIL: LI_ACCESS_TOKEN missing")
+            return 1
+        _, name = li_post.person(env["LI_ACCESS_TOKEN"])
+        left = li_post.days_left(env)
+        days = "chưa đọc được hạn (thiếu LI_CLIENT_ID/LI_CLIENT_SECRET)" if left is None else f"còn {left} ngày"
+        print(f"LinkedIn OK, token {days}")
+        notify(f"LinkedIn đã nối: hồ sơ «{name}», khoá {days}. Reel có khối linkedin sẽ tự đăng lúc 9h.")
+        return 0
     if mode == "ytcheck":
         if not yt_short.has_creds(env):
             print("FAIL: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN missing")
@@ -325,7 +352,8 @@ def main(mode, dry_run=False):
         return 0
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
-        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env, yt_short.channel_of(item)))
+        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env, yt_short.channel_of(item)),
+                              li_post.has_creds(env))
         if dry_run:
             print("preview dry-run OK")
             return 0
@@ -349,6 +377,8 @@ def main(mode, dry_run=False):
         if action == "veto":
             if yt_short.pending(item):
                 item["youtube_status"] = "vetoed"
+            if li_post.pending(item):
+                item["linkedin_status"] = "vetoed"
             if ig_pending(item):
                 item["status"] = "vetoed"
             _save(path, item)
@@ -360,6 +390,9 @@ def main(mode, dry_run=False):
         yt_rc = 0
         if yt_short.pending(item):  # YouTube first and independent: a missing IG token must not block it
             yt_rc = yt_short.publish(item, env, notify)
+            _save(path, item)
+        if li_post.pending(item):  # independent too: its own token, its own failure
+            yt_rc = max(yt_rc, li_post.publish(item, env, notify, yt_short.video_bytes))
             _save(path, item)
         if not ig_pending(item):
             return yt_rc
