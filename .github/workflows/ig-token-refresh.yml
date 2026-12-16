@@ -1,0 +1,44 @@
+name: ig-token-refresh
+# Keeps the 60-day Instagram token alive: every Monday 01:00 UTC GET /refresh_access_token
+# (token must be >=24 h old) and write the new token back with `gh secret set` (needs GH_SECRETS_PAT,
+# fine-grained, repo alg-ig-media only, permission Secrets: read and write). Failure -> Telegram alert to anh.
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+      - name: Refresh and store
+        working-directory: repo
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${IG_ACCESS_TOKEN:-}" ] || [ -z "${GH_TOKEN:-}" ]; then echo "IG_ACCESS_TOKEN or GH_SECRETS_PAT missing"; exit 1; fi
+          python3 tools/ig_reel.py refresh
+          gh secret set IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/ig_token_new"
+          rm -f "$RUNNER_TEMP/ig_token_new"
+          echo "IG_ACCESS_TOKEN updated"
+      - name: Alert anh on failure
+        if: failure()
+        env:
+          TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "${TG:-}" ] || [ -z "${CHAT:-}" ]; then exit 0; fi
+          curl -sf -o /dev/null -X POST "https://api.telegram.org/bot${TG}/sendMessage" --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text=ALG_IG: gia hạn khoá Instagram LỖI. Khoá hết hạn sau tối đa 60 ngày kể từ lần gia hạn trước - cần anh tạo lại khoá."
