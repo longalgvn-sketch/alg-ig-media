@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+yt_secrets_PASTE_THEN_DELETE.txt
+client_secret*.json
