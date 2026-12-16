@@ -1,0 +1,17 @@
+{
+  "id": "20261216-ai-sw-vi",
+  "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261216-ai-sw-vi.mp4",
+  "caption": "Trợ lý AI thiết kế ngay trong SolidWorks: tự dựng mô hình 3D từng bước, rồi render chân thực mâm xe 18 × 2.5 để xem mọi góc.\n\nMuốn cài hệ thống này cho xưởng bạn? Gửi email long.algvn@gmail.com để được cài đặt & hướng dẫn (cài trên tài khoản của chính xưởng bạn).\n\n🎙️ Giọng đọc tạo bằng AI. Không liên kết với Anthropic hay Dassault Systèmes.\n\n#SolidWorks #AI #CoKhi #ThietKe3D #XuongCoKhi #Shorts",
+  "publish_date": "2026-12-17",
+  "status": "approved",
+  "approved": false,
+  "approved_note": "set true once YT_REFRESH_TOKEN_AI_VI exists (avoids daily 'missing key' messages); 7h Telegram preview + HUY still apply",
+  "is_ai_generated": true,
+  "instagram": false,
+  "youtube": {
+    "title": "Trợ lý AI thiết kế 3D trong SolidWorks cho xưởng cơ khí #Shorts",
+    "privacy": "public",
+    "channel": "ai_vi"
+  },
+  "youtube_note": "anh 16/12 «kênh công nghệ ai … làm song song»: Vietnamese AI-setup channel; video = kenh_ai/AI_SW_ad_v3_VI.mp4 (no AI-vendor name/logo, AI voice + no-affiliation line on screen)"
+}

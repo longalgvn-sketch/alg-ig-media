@@ -1,6 +1,7 @@
 """One-time Google login on anh's PC -> YouTube refresh token into GitHub Secrets. Stdlib only.
 
-Usage (Windows):  py tools\\yt_login.py "C:\\Users\\...\\Downloads\\client_secret_XXX.json"
+Usage (Windows):  py tools\\yt_login.py "C:\\Users\\...\\Downloads\\client_secret_XXX.json" [--channel ai_vi]
+  --channel ai_vi: pick the 2nd (Vietnamese AI) channel at the Google screen; only YT_REFRESH_TOKEN_AI_VI is set.
 Flow: OAuth 2.0 for desktop apps, loopback redirect http://127.0.0.1:<random port> (Google keeps loopback for
 the Desktop client type), PKCE S256, scopes youtube.upload + youtube.readonly, access_type=offline + prompt=consent
 so Google returns a refresh token.
@@ -63,7 +64,12 @@ def wait_for_code(state):
 
 
 def main(argv):
-    if len(argv) != 2:
+    channel = None
+    if "--channel" in argv:
+        i = argv.index("--channel")
+        channel = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    if len(argv) != 2 or (channel and not channel.replace("_", "").isalnum()):
         raise SystemExit(__doc__)
     client_id, client_secret = load_client(argv[1])
     verifier = secrets.token_urlsafe(64)
@@ -72,7 +78,8 @@ def main(argv):
     srv, got = wait_for_code(state)
     redirect = f"http://127.0.0.1:{srv.server_port}"
     url = auth_url(client_id, redirect, state, challenge)
-    print("Trình duyệt sẽ mở trang đăng nhập Google. Chọn tài khoản có kênh YouTube của ALG, bấm Cho phép.")
+    which = f"kênh «{channel}»" if channel else "kênh YouTube của ALG"
+    print(f"Trình duyệt sẽ mở trang đăng nhập Google. Chọn tài khoản rồi chọn ĐÚNG {which}, bấm Cho phép.")
     print("(Nếu thấy «Google chưa xác minh ứng dụng này»: bấm Nâng cao -> Đi tới ... -> Tiếp tục. Đây là ứng dụng của chính anh.)")
     webbrowser.open(url)
     while "code" not in got:
@@ -88,16 +95,19 @@ def main(argv):
     refresh = tok.get("refresh_token")
     if not refresh:
         raise SystemExit("Google không trả refresh token. Vào myaccount.google.com/permissions gỡ quyền ứng dụng rồi chạy lại.")
-    values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret, "YT_REFRESH_TOKEN": refresh}
+    if channel:  # same Google client, other channel: only its own refresh token
+        values = {f"YT_REFRESH_TOKEN_{channel.upper()}": refresh}
+    else:
+        values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret, "YT_REFRESH_TOKEN": refresh}
     gh = shutil.which("gh")
     if gh and subprocess.run([gh, "auth", "status"], capture_output=True).returncode == 0:
         for k, v in values.items():
             subprocess.run([gh, "secret", "set", k, "--repo", REPO], input=v.encode(), check=True, capture_output=True)
-        print(f"ĐÃ LƯU 3 khoá YouTube vào GitHub Secrets của {REPO}. Không cần dán gì thêm.")
+        print(f"ĐÃ LƯU {len(values)} khoá YouTube vào GitHub Secrets của {REPO}. Không cần dán gì thêm.")
         return 0
     out = Path("yt_secrets_PASTE_THEN_DELETE.txt")
     out.write_text("".join(f"{k}\n{v}\n\n" for k, v in values.items()), encoding="utf-8")
-    print(f"Đã ghi 3 khoá vào {out.resolve()}")
+    print(f"Đã ghi {len(values)} khoá vào {out.resolve()}")
     print(f"Dán từng cặp TÊN / GIÁ TRỊ vào https://github.com/{REPO}/settings/secrets/actions/new rồi XOÁ tệp này.")
     return 0
 

@@ -28,3 +28,10 @@ nếu YouTube để «private» thay vì «public», máy ghi CẢNH BÁO để 
 Ghi chú kiểm: các bước 2–5 làm thật ngày 16/12 (trợ lý Chrome trên tài khoản anh), ytcheck «YouTube OK: channel ALG» — ĐÃ KIỂM.
 Số liệu API (100 video/ngày, mặc định public, dự án chưa kiểm định không bị khoá riêng tư) lấy từ tài liệu khám phá chính chủ
 https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest bản 20261215 — ĐÃ KIỂM 16/12/2026.
+
+## Kênh thứ 2: kênh AI tiếng Việt (khoá `ai_vi`)
+1. Trên long.algvn tạo thêm kênh (YouTube → Cài đặt → Thêm hoặc quản lý kênh → Tạo kênh). Không dùng chữ «Claude»/logo Anthropic trong tên.
+2. Chạy lại `py yt_login.py "<tệp JSON của dự án Personal mode>" --channel ai_vi`, ở màn hình Google chọn ĐÚNG kênh mới.
+   Chỉ lưu 1 khoá `YT_REFRESH_TOKEN_AI_VI` (client dùng chung).
+3. Chạy `ytcheck`: log in ra cả 2 kênh. Rồi đổi `approved` của mục hàng đợi kênh này thành true.
+Mục hàng đợi chỉ cho kênh này: `"instagram": false` + `"youtube": {..., "channel": "ai_vi"}`.

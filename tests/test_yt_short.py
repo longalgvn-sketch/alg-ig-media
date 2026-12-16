@@ -175,3 +175,35 @@ def test_queue_commit_runs_even_when_run_fails():
     wf = (ROOT / ".github" / "workflows" / "ig-reel.yml").read_text()
     step = wf.split("- name: Commit queue status", 1)[1].split("- name:", 1)[0]
     assert "if: always()" in step
+
+
+# --- second channel (anh 16/12 «kênh công nghệ ai … làm song song») ---------------------------------
+AI_ITEM = {**ITEM, "id": "ai", "instagram": False, "youtube": {"title": "Trợ lý AI thiết kế SolidWorks", "privacy": "public",
+                                                               "channel": "ai_vi"}}
+
+
+def test_channel_uses_its_own_refresh_token():
+    g, notes = FakeGoogle(), []
+    env = {**ENV_YT, "YT_REFRESH_TOKEN_AI_VI": "rtok-AI"}
+    item = dict(AI_ITEM)
+    assert yt_short.publish(item, env, notes.append, call=g, fetch=lambda u: b"x") == 0
+    assert b"rtok-AI" in g.calls[0][2] and b"rtok-SECRET" not in g.calls[0][2]
+    assert yt_short.publish(dict(AI_ITEM), ENV_YT, notes.append) == 1 and "YT_REFRESH_TOKEN_AI_VI" in notes[-1]
+    assert yt_short.check_block({**AI_ITEM, "youtube": {"title": "a", "channel": "other"}})
+
+
+def test_youtube_only_item_never_goes_to_instagram(monkeypatch, tmp_path):
+    sent = int(time.time()) - 7200
+    g = FakeGoogle()
+    f = _queue(monkeypatch, tmp_path, {**AI_ITEM, "preview_date": _today(), "preview_sent_at": sent}, [], g)
+    monkeypatch.setenv("YT_REFRESH_TOKEN_AI_VI", "rtok-AI")
+    monkeypatch.setenv("IG_ACCESS_TOKEN", "t")
+    ig = []
+    monkeypatch.setattr(ig_reel, "ig_publish", lambda *a, **k: ig.append(1) or "M")
+    assert ig_reel.due_item([(f, AI_ITEM)], "2026-12-17")[0] is not None
+    assert ig_reel.main("publish") == 0 and ig == []
+    saved = json.loads(f.read_text())
+    assert saved["youtube_video_id"] == "VID1" and saved["status"] == "approved"
+    assert ig_reel.due_item([(f, saved)], "2026-12-17") == (None, None)
+    t = ig_reel.preview_caption(AI_ITEM, True, True)
+    assert "không dành cho Instagram" in t and "kênh ai_vi" in t

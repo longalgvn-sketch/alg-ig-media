@@ -1,6 +1,8 @@
 """YouTube Shorts upload for the Reel queue (stdlib only; called by ig_reel.py after its fail-closed gate).
 
-Queue item opt-in block:  "youtube": {"title": "<1..100 chars, no < >>", "privacy": "public|unlisted|private"}
+Queue item opt-in block:  "youtube": {"title": "<1..100 chars, no < >>", "privacy": "public|unlisted|private",
+  "channel": "<optional key, e.g. ai_vi>"}  no channel = the ALG channel (YT_REFRESH_TOKEN);
+  channel "ai_vi" = YT_REFRESH_TOKEN_AI_VI (same Google client, anh picked that channel at login: yt_login.py --channel ai_vi).
 Written back: youtube_video_id, youtube_privacy (what YouTube reports after upload), youtube_upload_status,
   youtube_status = uploaded | vetoed.
 Secrets (GitHub Secrets, env only, never printed): YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
@@ -30,6 +32,11 @@ PRIVACY = ("public", "unlisted", "private")
 TITLE_MAX = 100
 DESC_MAX = 5000
 SECRETS = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
+CHANNELS = ("ai_vi",)  # extra channels; each needs secret YT_REFRESH_TOKEN_<KEY upper> and a line in ig-reel.yml
+
+
+def token_key(channel=None):
+    return f"YT_REFRESH_TOKEN_{channel.upper()}" if channel else "YT_REFRESH_TOKEN"
 
 
 def check_block(item):
@@ -44,6 +51,8 @@ def check_block(item):
         errs.append(f"youtube.title must be 1..{TITLE_MAX} chars")
     if "<" in title or ">" in title:
         errs.append("youtube.title must not contain < or >")
+    if yt.get("channel") not in (None,) + CHANNELS:
+        errs.append(f"youtube.channel must be one of {CHANNELS} or absent")
     if yt.get("privacy", "public") not in PRIVACY:
         errs.append(f"youtube.privacy must be one of {PRIVACY}")
     if item.get("youtube_status") not in (None, "uploaded", "vetoed", "error"):
@@ -56,15 +65,20 @@ def pending(item):
             and item.get("youtube_status") not in ("vetoed", "uploaded"))
 
 
-def has_creds(env):
-    return all(env.get(k) for k in SECRETS)
+def has_creds(env, channel=None):
+    return all(env.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", token_key(channel)))
+
+
+def channel_of(item):
+    return (item.get("youtube") or {}).get("channel")
 
 
 def preview_line(item, has_yt):
     privacy = item["youtube"].get("privacy", "public")
+    ch = f" kênh {channel_of(item)}" if channel_of(item) else ""
     if has_yt:
-        return f"YouTube Shorts: tự đăng lúc 9h ({privacy})."
-    return "YouTube Shorts: CHƯA đăng được, thiếu khoá YouTube (YT_*). 9h máy sẽ KHÔNG đăng YouTube."
+        return f"YouTube Shorts{ch}: tự đăng lúc 9h ({privacy})."
+    return f"YouTube Shorts{ch}: CHƯA đăng được, thiếu khoá YouTube ({token_key(channel_of(item))}). 9h máy sẽ KHÔNG đăng YouTube."
 
 
 def metadata(item):
@@ -90,10 +104,10 @@ def request(method, url, body=None, headers=None):
         raise RuntimeError(f"network error {url.split('?')[0]}: {e.reason}") from None
 
 
-def access_token(env, call=None):
+def access_token(env, call=None, channel=None):
     call = call or request
     form = urllib.parse.urlencode({"client_id": env["YT_CLIENT_ID"], "client_secret": env["YT_CLIENT_SECRET"],
-                                   "refresh_token": env["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
+                                   "refresh_token": env[token_key(channel)], "grant_type": "refresh_token"}).encode()
     _, _, r = call("POST", TOKEN_URL, form, {"Content-Type": "application/x-www-form-urlencoded"})
     if not r.get("access_token"):
         raise RuntimeError("token endpoint returned no access_token")
@@ -147,12 +161,13 @@ def read_status(token, vid, call=None):
 
 def publish(item, env, notify, call=None, fetch=None):
     """Upload one item, record the result in item. Returns 0 ok / 1 failed (item stays pending for a retry)."""
-    if not has_creds(env):
-        notify(f"KHÔNG đăng YouTube {item['id']}: thiếu khoá YouTube (YT_CLIENT_ID/SECRET/REFRESH_TOKEN)")
+    ch = channel_of(item)
+    if not has_creds(env, ch):
+        notify(f"KHÔNG đăng YouTube {item['id']}: thiếu khoá YouTube (YT_CLIENT_ID/SECRET/{token_key(ch)})")
         print("FAIL: YouTube secrets missing - nothing uploaded")
         return 1
     try:
-        token = access_token(env, call)
+        token = access_token(env, call, ch)
         video = upload(token, item, video_bytes(item, fetch), call)
     except Exception as e:
         msg = str(e)[:300]
@@ -182,4 +197,4 @@ def publish(item, env, notify, call=None, fetch=None):
 if __name__ == "__main__":  # manual check of one queue file: python3 tools/yt_short.py reels/queue/x.json
     import sys
     it = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    print(json.dumps({"errors": check_block(it), "pending": pending(it), "has_creds": has_creds(os.environ)}))
+    print(json.dumps({"errors": check_block(it), "pending": pending(it), "has_creds": has_creds(os.environ, channel_of(it))}))

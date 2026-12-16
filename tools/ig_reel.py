@@ -83,7 +83,7 @@ def load_queue(qdir=QUEUE):
 
 
 def ig_pending(item):
-    return item.get("status") == "approved"
+    return item.get("status") == "approved" and item.get("instagram", True) is not False
 
 
 def due_item(queue, today):
@@ -92,7 +92,7 @@ def due_item(queue, today):
     for path, item in queue:
         if item.get("approved") is not True or item["publish_date"] > today:
             continue
-        if ig_pending(item) or (item.get("status") == "published" and yt_short.pending(item)):
+        if ig_pending(item) or (item.get("status") in ("approved", "published") and yt_short.pending(item)):
             return path, item
     return None, None
 
@@ -125,8 +125,9 @@ EXPECTED_BOT = "alg_ig_preview_bot"
 
 def preview_caption(item, has_ig_token, has_yt=False):
     """Never promise an auto-post that cannot happen."""
-    if not ig_pending(item):  # Instagram already done (e.g. anh posted by hand): only YouTube is left
-        head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: đã đăng rồi, KHÔNG đăng lại. "
+    if not ig_pending(item):  # Instagram done by hand, or this video is not for Instagram: only YouTube is left
+        ig = "KHÔNG đăng (video này không dành cho Instagram)" if item.get("instagram") is False else "đã đăng rồi, KHÔNG đăng lại"
+        head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: {ig}. "
                 f"Trả lời HUY để huỷ YouTube (có ít nhất {MIN_VETO_MINUTES} phút).")
         return f"{head}\n{yt_short.preview_line(item, has_yt)}\n\n{item['caption']}"
     yt = f"\n{yt_short.preview_line(item, has_yt)}" if yt_short.pending(item) else ""
@@ -304,9 +305,13 @@ def main(mode, dry_run=False):
         if not yt_short.has_creds(env):
             print("FAIL: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN missing")
             return 1
-        title = yt_short.channel_title(yt_short.access_token(env))
-        print(f"YouTube OK: channel {title}")
-        notify(f"YouTube đã nối: kênh «{title}». Từ nay Reel có khối youtube sẽ tự lên Shorts lúc 9h.")
+        for ch in (None,) + yt_short.CHANNELS:  # every channel whose token is set
+            if ch and not yt_short.has_creds(env, ch):
+                print(f"skip channel {ch}: {yt_short.token_key(ch)} not set")
+                continue
+            title = yt_short.channel_title(yt_short.access_token(env, channel=ch))
+            print(f"YouTube OK: {ch or 'default'} -> channel {title}")
+            notify(f"YouTube đã nối ({ch or 'mặc định'}): kênh «{title}». Reel có khối youtube sẽ tự lên Shorts lúc 9h.")
         return 0
 
     path, item = due_item(queue, today)
@@ -315,7 +320,7 @@ def main(mode, dry_run=False):
         return 0
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
-        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env))
+        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env, yt_short.channel_of(item)))
         if dry_run:
             print("preview dry-run OK")
             return 0
