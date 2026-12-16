@@ -251,3 +251,21 @@ def test_login_channel_mode_never_writes_alg_secrets(tmp_path):
     src = (ROOT / "tools" / "yt_login.py").read_text()
     block = src[src.index("    if channel:  # channel on its OWN"):src.index("    else:\n        values")]
     assert '"YT_CLIENT_ID"' not in block and '"YT_CLIENT_SECRET"' not in block and '"YT_REFRESH_TOKEN"' not in block
+
+
+# --- anh 16/12: YouTube paused (terminated-creator rule); Instagram unchanged ---------------------------
+def test_workflow_keeps_youtube_paused():
+    wf = (ROOT / ".github" / "workflows" / "ig-reel.yml").read_text()
+    assert 'YT_PAUSED: "true"' in wf
+
+
+def test_paused_uploads_nothing_and_youtube_only_item_not_due(monkeypatch, tmp_path):
+    sent = int(time.time()) - 7200
+    g = FakeGoogle()
+    f = _queue(monkeypatch, tmp_path, {**ITEM, "status": "published", "preview_date": _today(), "preview_sent_at": sent}, [], g)
+    monkeypatch.setenv("YT_PAUSED", "true")
+    try:
+        assert ig_reel.main("publish") == 0 and g.calls == []
+        assert "youtube_video_id" not in json.loads(f.read_text())
+    finally:
+        yt_short.PAUSED = False

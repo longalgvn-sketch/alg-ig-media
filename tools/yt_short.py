@@ -68,7 +68,12 @@ def check_block(item):
     return errs
 
 
+PAUSED = False  # set from env YT_PAUSED by ig_reel.main; when True nothing is due or uploaded on YouTube
+
+
 def pending(item):
+    if PAUSED:
+        return False
     return (isinstance(item.get("youtube"), dict) and not item.get("youtube_video_id")
             and item.get("youtube_status") not in ("vetoed", "uploaded"))
 
@@ -170,6 +175,9 @@ def read_status(token, vid, call=None):
 
 def publish(item, env, notify, call=None, fetch=None):
     """Upload one item, record the result in item. Returns 0 ok / 1 failed (item stays pending for a retry)."""
+    if PAUSED:
+        print("YouTube PAUSED - nothing uploaded")
+        return 0
     ch = channel_of(item)
     if not has_creds(env, ch):
         notify(f"KHÔNG đăng YouTube {item['id']}: thiếu khoá YouTube (YT_CLIENT_ID/SECRET/{token_key(ch)})")
