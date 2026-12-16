@@ -212,3 +212,9 @@ def test_youtube_only_item_never_goes_to_instagram(monkeypatch, tmp_path):
 def test_instagram_flag_must_be_bool():
     assert ig_reel.check_item({**AI_ITEM, "instagram": "false"})
     assert ig_reel.check_item(AI_ITEM) == []
+
+
+def test_login_shows_channel_and_asks_before_saving():
+    src = (ROOT / "tools" / "yt_login.py").read_text()
+    assert src.index("channel_title(tok") < src.index('refresh = tok.get("refresh_token")') < src.index("secret\", \"set\"")
+    assert 'YT_REFRESH_TOKEN_{channel.upper()}' in src   # --channel never writes YT_REFRESH_TOKEN (ALG)
