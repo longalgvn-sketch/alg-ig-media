@@ -91,7 +91,7 @@ MIN_VETO_MINUTES = 60  # anh always gets >=1 h after the preview to answer HUY; 
 
 def pair_chat_id(updates, code):
     """One-time pairing: the private chat that sent exactly the secret pairing code. Never 'the last chat'."""
-    if not code or len(code) < 6:
+    if not code or len(code) < 10:  # bot name is public: code must not be guessable
         return None
     ids = {u["message"]["chat"]["id"] for u in updates
            if u.get("message", {}).get("chat", {}).get("type") == "private" and (u["message"].get("text") or "").strip() == code}

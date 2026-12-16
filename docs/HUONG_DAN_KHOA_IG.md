@@ -11,7 +11,7 @@ Nơi dán (kho alg-ig-media): https://github.com/longalgvn-sketch/alg-ig-media/s
 2. Trong app: thẻ **Instagram** → **Set up** → **API setup with Instagram login** → mục **Generate access tokens**
    → **Add account** → đăng nhập @algsourcing → **Generate token** → Copy → dán vào secret `IG_ACCESS_TOKEN`.
 3. Telegram: @BotFather → `/mybots` → ALG IG Preview → **API Token** → Copy → dán vào secret `TELEGRAM_BOT_TOKEN`.
-4. Mã ghép đôi (để bot chỉ nghe HUY từ đúng anh): tự nghĩ 1 mã ≥ 6 ký tự (vd `alg-` + 4 chữ số tuỳ anh) → dán vào secret
+4. Mã ghép đôi (để bot chỉ nghe HUY từ đúng anh): tự nghĩ 1 mã khó đoán ≥ 10 ký tự, có chữ + số (KHÔNG dùng kiểu `alg-1234`, vì tên bot công khai) → dán vào secret
    `TELEGRAM_PAIR_CODE` → nhắn đúng mã đó cho bot @alg_ig_preview_bot (sau 7h sáng, trước lần xem trước kế tiếp).
 5. Khoá phụ để máy tự lưu: https://github.com/settings/personal-access-tokens/new → Repository access:
    **Only select repositories** → `alg-ig-media` → Permissions → Repository → **Secrets: Read and write** → hạn 1 năm
