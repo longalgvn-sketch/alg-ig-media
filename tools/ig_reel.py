@@ -318,7 +318,7 @@ def main(mode, dry_run=False):
             except Exception as e:
                 print(f"notify failed: {str(e)[:200]}")
 
-    if mode == "preview" and li_post.has_creds(env):  # daily: warn anh 7 days before the 60-day LinkedIn token ends
+    if mode == "preview" and not dry_run and li_post.has_creds(env):  # daily: warn anh 7 days before the 60-day LinkedIn token ends
         warn = li_post.expiry_warning(env)
         if warn:
             print("linkedin token: expiry warning sent")
@@ -327,8 +327,13 @@ def main(mode, dry_run=False):
         if not li_post.has_creds(env):
             print("FAIL: LI_ACCESS_TOKEN missing")
             return 1
-        _, name = li_post.person(env["LI_ACCESS_TOKEN"])
-        left = li_post.days_left(env)
+        try:
+            _, name = li_post.person(env["LI_ACCESS_TOKEN"])
+            left = li_post.days_left(env)
+        except Exception as e:
+            print(f"FAIL linkedin: {str(e)[:200]}")
+            notify(f"LinkedIn CHƯA nối được: {str(e)[:200]}")
+            return 1
         days = "chưa đọc được hạn (thiếu LI_CLIENT_ID/LI_CLIENT_SECRET)" if left is None else f"còn {left} ngày"
         print(f"LinkedIn OK, token {days}")
         notify(f"LinkedIn đã nối: hồ sơ «{name}», khoá {days}. Reel có khối linkedin sẽ tự đăng lúc 9h.")
