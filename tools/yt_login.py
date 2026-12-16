@@ -1,7 +1,8 @@
 """One-time Google login on anh's PC -> YouTube refresh token into GitHub Secrets. Stdlib only.
 
 Usage (Windows):  py tools\\yt_login.py "C:\\Users\\...\\Downloads\\client_secret_XXX.json" [--channel ai_vi]
-  --channel ai_vi: pick the 2nd (Vietnamese AI) channel at the Google screen; only YT_REFRESH_TOKEN_AI_VI is set.
+  --channel ai_vi: pick the 2nd (Vietnamese AI) channel at the Google screen; sets YT_REFRESH_TOKEN_AI_VI and the
+  shared YT_CLIENT_ID/YT_CLIENT_SECRET (same client), never YT_REFRESH_TOKEN (ALG).
 Flow: OAuth 2.0 for desktop apps, loopback redirect http://127.0.0.1:<random port> (Google keeps loopback for
 the Desktop client type), PKCE S256, scopes youtube.upload + youtube.readonly, access_type=offline + prompt=consent
 so Google returns a refresh token.
@@ -116,8 +117,10 @@ def main(argv):
     refresh = tok.get("refresh_token")
     if not refresh:
         raise SystemExit("Google không trả refresh token. Vào myaccount.google.com/permissions gỡ quyền ứng dụng rồi chạy lại.")
-    if channel:  # same Google client, other channel: only its own refresh token
-        values = {f"YT_REFRESH_TOKEN_{channel.upper()}": refresh}
+    if channel:  # same Google client, other channel: its own refresh token; never YT_REFRESH_TOKEN (ALG).
+        # Client id/secret are shared and refreshed too, so a rotated secret ("Add secret" in Google Cloud) reaches ALG.
+        values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret,
+                  f"YT_REFRESH_TOKEN_{channel.upper()}": refresh}
     else:
         values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret, "YT_REFRESH_TOKEN": refresh}
     gh = shutil.which("gh")

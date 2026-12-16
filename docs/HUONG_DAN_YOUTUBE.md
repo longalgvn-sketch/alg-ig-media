@@ -35,3 +35,8 @@ https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest bản 20261215 — 
    Chỉ lưu 1 khoá `YT_REFRESH_TOKEN_AI_VI` (client dùng chung).
 3. Chạy `ytcheck`: log in ra cả 2 kênh. Rồi đổi `approved` của mục hàng đợi kênh này thành true.
 Mục hàng đợi chỉ cho kênh này: `"instagram": false` + `"youtube": {..., "channel": "ai_vi"}`.
+
+## Mất tệp JSON / đổi mật khẩu client
+Google Cloud → dự án Personal mode → Clients → client Desktop → **Add secret** → tải JSON mới (cùng client id).
+Chạy `yt_login.py <JSON mới> --channel ai_vi`: lưu khoá kênh AI + mật khẩu client mới cho cả 2 kênh. Chạy `ytcheck` đạt cả 2 kênh
+rồi mới **Disable** mật khẩu cũ.
