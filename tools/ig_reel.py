@@ -8,7 +8,11 @@ Modes (stdlib only, no third-party code):
   publish  09:00 VN, FAIL CLOSED (publish_gate): needs chat id, working getUpdates, today's recorded preview,
            >= MIN_VETO_MINUTES since it and no HUY since it; else nothing is posted.
   refresh  weekly: GET /refresh_access_token, print new token to a file for `gh secret set` (never to the log).
-Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_PAIR_CODE.
+  ytcheck  one-time: prove the YouTube secrets work (channels.list mine=true), no upload.
+YouTube Shorts (anh 16/12 «YouTube Shorts trước»): an item with a "youtube" block {title, privacy} is also uploaded
+  by tools/yt_short.py after the SAME gate (preview today, >= 60 min, no HUY). It is optional per item.
+Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_PAIR_CODE,
+  YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.
 Docs (opened 16/12/2026): developers.facebook.com/docs/instagram-platform/content-publishing,
   .../reference/refresh_access_token, .../reference/access_token.
 """
@@ -21,6 +25,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import yt_short
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "reels" / "queue"
@@ -68,6 +74,7 @@ def check_item(item):
         datetime.strptime(item["publish_date"], "%Y-%m-%d")
     except ValueError:
         errs.append("publish_date must be YYYY-MM-DD")
+    errs += yt_short.check_block(item)
     return errs
 
 
@@ -75,10 +82,17 @@ def load_queue(qdir=QUEUE):
     return [(p, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(qdir.glob("*.json"))]
 
 
+def ig_pending(item):
+    return item.get("status") == "approved"
+
+
 def due_item(queue, today):
-    """Oldest approved, unpublished item whose publish_date <= today (VN date string)."""
+    """Oldest approved item due by today (VN date string) with a platform still to post:
+    Instagram (status approved) or YouTube (youtube block, not yet uploaded, not vetoed)."""
     for path, item in queue:
-        if item.get("approved") is True and item.get("status") == "approved" and item["publish_date"] <= today:
+        if item.get("approved") is not True or item["publish_date"] > today:
+            continue
+        if ig_pending(item) or (item.get("status") == "published" and yt_short.pending(item)):
             return path, item
     return None, None
 
@@ -109,15 +123,20 @@ def pair_chat_id(updates, code):
 EXPECTED_BOT = "alg_ig_preview_bot"
 
 
-def preview_caption(item, has_ig_token):
+def preview_caption(item, has_ig_token, has_yt=False):
     """Never promise an auto-post that cannot happen."""
+    if not ig_pending(item):  # Instagram already done (e.g. anh posted by hand): only YouTube is left
+        head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: đã đăng rồi, KHÔNG đăng lại. "
+                f"Trả lời HUY để huỷ YouTube (có ít nhất {MIN_VETO_MINUTES} phút).")
+        return f"{head}\n{yt_short.preview_line(item, has_yt)}\n\n{item['caption']}"
+    yt = f"\n{yt_short.preview_line(item, has_yt)}" if yt_short.pending(item) else ""
     if has_ig_token:
         head = (f"[XEM TRƯỚC] {item['id']}\nTrả lời HUY để huỷ (có ít nhất {MIN_VETO_MINUTES} phút). "
                 "Im lặng = tự đăng lúc 9h.")
     else:
         head = (f"[XEM TRƯỚC] {item['id']}\nCHƯA đăng được, thiếu khoá Instagram (IG_ACCESS_TOKEN). "
                 "9h máy sẽ KHÔNG đăng. Anh đăng tay thì báo em đánh dấu đã đăng.")
-    return f"{head}\n\n{item['caption']}"
+    return f"{head}{yt}\n\n{item['caption']}"
 
 
 def _norm(t):
@@ -281,13 +300,22 @@ def main(mode, dry_run=False):
             except Exception as e:
                 print(f"notify failed: {str(e)[:200]}")
 
+    if mode == "ytcheck":
+        if not yt_short.has_creds(env):
+            print("FAIL: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN missing")
+            return 1
+        title = yt_short.channel_title(yt_short.access_token(env))
+        print(f"YouTube OK: channel {title}")
+        notify(f"YouTube đã nối: kênh «{title}». Từ nay Reel có khối youtube sẽ tự lên Shorts lúc 9h.")
+        return 0
+
     path, item = due_item(queue, today)
     if not item:
         print(f"no approved Reel due on {today}")
         return 0
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
-        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")))
+        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env))
         if dry_run:
             print("preview dry-run OK")
             return 0
@@ -309,13 +337,22 @@ def main(mode, dry_run=False):
             notify(f"Hoãn đăng {item['id']}: {reason}. Sẽ xem trước lại hôm sau.")
             return 0
         if action == "veto":
-            item["status"] = "vetoed"
+            if yt_short.pending(item):
+                item["youtube_status"] = "vetoed"
+            if ig_pending(item):
+                item["status"] = "vetoed"
             _save(path, item)
             notify(f"Đã HUỶ đăng {item['id']} theo lệnh HUY.")
             return 0
         if dry_run:
             print("publish dry-run OK (no API call)")
             return 0
+        yt_rc = 0
+        if yt_short.pending(item):  # YouTube first and independent: a missing IG token must not block it
+            yt_rc = yt_short.publish(item, env, notify)
+            _save(path, item)
+        if not ig_pending(item):
+            return yt_rc
         if not env.get("IG_ACCESS_TOKEN"):  # checked after the gate, so a HUY is still recorded
             notify(f"KHÔNG đăng {item['id']}: thiếu IG_ACCESS_TOKEN")
             print("FAIL: IG_ACCESS_TOKEN missing - nothing published")
@@ -329,7 +366,7 @@ def main(mode, dry_run=False):
         _save(path, item)
         notify(f"Đã đăng Reel {item['id']} lên @algsourcing.")
         print(f"published media_id={media_id}")
-        return 0
+        return yt_rc
     print(f"unknown mode {mode}")
     return 2
 

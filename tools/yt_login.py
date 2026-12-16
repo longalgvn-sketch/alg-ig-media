@@ -1,0 +1,106 @@
+"""One-time Google login on anh's PC -> YouTube refresh token into GitHub Secrets. Stdlib only.
+
+Usage (Windows):  py tools\\yt_login.py "C:\\Users\\...\\Downloads\\client_secret_XXX.json"
+Flow: OAuth 2.0 for desktop apps, loopback redirect http://127.0.0.1:<random port> (Google keeps loopback for
+the Desktop client type), PKCE S256, scopes youtube.upload + youtube.readonly, access_type=offline + prompt=consent
+so Google returns a refresh token.
+Never prints a secret. If the GitHub CLI (gh) is installed and logged in, it sets YT_CLIENT_ID, YT_CLIENT_SECRET,
+YT_REFRESH_TOKEN on longalgvn-sketch/alg-ig-media itself; otherwise it writes them to yt_secrets_PASTE_THEN_DELETE.txt.
+"""
+import base64
+import hashlib
+import http.server
+import json
+import secrets
+import shutil
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
+REPO = "longalgvn-sketch/alg-ig-media"
+
+
+def load_client(path):
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    c = d.get("installed")
+    if not c:
+        raise SystemExit("Tệp này không phải OAuth client loại «Desktop app». Tạo lại client loại Desktop app.")
+    return c["client_id"], c["client_secret"]
+
+
+def auth_url(client_id, redirect, state, challenge):
+    q = {"client_id": client_id, "redirect_uri": redirect, "response_type": "code", "scope": SCOPES,
+         "access_type": "offline", "prompt": "consent", "state": state,
+         "code_challenge": challenge, "code_challenge_method": "S256"}
+    return f"{AUTH_URL}?{urllib.parse.urlencode(q)}"
+
+
+def wait_for_code(state):
+    got = {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if q.get("state", [""])[0] == state:
+                got["code"] = q.get("code", [""])[0]
+                got["error"] = q.get("error", [""])[0]
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write("Xong. Anh đóng tab này và quay lại cửa sổ đen.".encode())
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    return srv, got
+
+
+def main(argv):
+    if len(argv) != 2:
+        raise SystemExit(__doc__)
+    client_id, client_secret = load_client(argv[1])
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    state = secrets.token_urlsafe(16)
+    srv, got = wait_for_code(state)
+    redirect = f"http://127.0.0.1:{srv.server_port}"
+    url = auth_url(client_id, redirect, state, challenge)
+    print("Trình duyệt sẽ mở trang đăng nhập Google. Chọn tài khoản có kênh YouTube của ALG, bấm Cho phép.")
+    print("(Nếu thấy «Google chưa xác minh ứng dụng này»: bấm Nâng cao -> Đi tới ... -> Tiếp tục. Đây là ứng dụng của chính anh.)")
+    webbrowser.open(url)
+    while "code" not in got:
+        srv.handle_request()
+    srv.server_close()
+    if got.get("error") or not got.get("code"):
+        raise SystemExit(f"Google từ chối: {got.get('error') or 'không có mã'}")
+    form = urllib.parse.urlencode({"code": got["code"], "client_id": client_id, "client_secret": client_secret,
+                                   "redirect_uri": redirect, "grant_type": "authorization_code",
+                                   "code_verifier": verifier}).encode()
+    with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=form, method="POST"), timeout=60) as r:
+        tok = json.loads(r.read().decode())
+    refresh = tok.get("refresh_token")
+    if not refresh:
+        raise SystemExit("Google không trả refresh token. Vào myaccount.google.com/permissions gỡ quyền ứng dụng rồi chạy lại.")
+    values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret, "YT_REFRESH_TOKEN": refresh}
+    gh = shutil.which("gh")
+    if gh and subprocess.run([gh, "auth", "status"], capture_output=True).returncode == 0:
+        for k, v in values.items():
+            subprocess.run([gh, "secret", "set", k, "--repo", REPO], input=v.encode(), check=True, capture_output=True)
+        print(f"ĐÃ LƯU 3 khoá YouTube vào GitHub Secrets của {REPO}. Không cần dán gì thêm.")
+        return 0
+    out = Path("yt_secrets_PASTE_THEN_DELETE.txt")
+    out.write_text("".join(f"{k}\n{v}\n\n" for k, v in values.items()), encoding="utf-8")
+    print(f"Đã ghi 3 khoá vào {out.resolve()}")
+    print(f"Dán từng cặp TÊN / GIÁ TRỊ vào https://github.com/{REPO}/settings/secrets/actions/new rồi XOÁ tệp này.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
