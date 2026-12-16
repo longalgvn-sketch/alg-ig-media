@@ -1,3 +1,8 @@
 # alg-ig-media
 
-Public JPEG slides for the ALG Sourcing Vietnam Instagram account. Images only — no code, no data.
+Public repo for the ALG Sourcing Vietnam Instagram account (@algsourcing):
+- `reels/<id>.mp4`, JPEG slides: approved public media, fetched by the Instagram API from raw URLs.
+- `reels/queue/*.json`: approved Reels waiting to post; `tools/ig_reel.py` + `.github/workflows/ig-reel.yml`
+  post them (07:00 VN Telegram preview, 09:00 VN publish, reply HUY to cancel); `ig-token-refresh.yml` renews the token weekly.
+No secrets here: tokens live only in this repo's GitHub Secrets. No customer or company data.
+Moved here from private repo alg-ig on 16/12/2026 (anh's choice) because Actions there were blocked by billing.

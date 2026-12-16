@@ -1,0 +1,71 @@
+name: ig-reel
+# Reel auto-post (moved from alg-ig 16/12: alg-ig Actions blocked by billing): 00:00 UTC (07:00 VN) Telegram preview, 02:00 UTC (09:00 VN) publish unless anh wrote HUY.
+# Secrets: IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (set once by mode=pair from TELEGRAM_PAIR_CODE via GH_SECRETS_PAT).
+# Publish fails closed: no recorded preview today / no chat id / getUpdates error => nothing is posted.
+# No third-party actions; tokens only via env, never echoed.
+on:
+  schedule:
+    - cron: "0 0 * * *"
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: pair | preview | publish
+        default: preview
+      dry_run:
+        description: "true = no Telegram send / no Instagram call"
+        default: "true"
+permissions:
+  contents: write
+concurrency:
+  group: ig-reel
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+      - name: Run
+        working-directory: repo
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_PAIR_CODE: ${{ secrets.TELEGRAM_PAIR_CODE }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            SCHEDULE=$(python3 -c "import json,os; print(json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('schedule',''))")
+            if [ "$SCHEDULE" = "0 0 * * *" ]; then MODE=preview; else MODE=publish; fi; DRY=""
+          else
+            MODE="$IN_MODE"; DRY=$([ "$IN_DRY" = "true" ] && echo --dry-run || echo "")
+          fi
+          if [ -z "${IG_ACCESS_TOKEN:-}" ] && [ "$MODE" = publish ] && [ -z "$DRY" ]; then echo "secret IG_ACCESS_TOKEN missing - nothing published"; exit 1; fi
+          python3 tools/ig_reel.py "$MODE" $DRY
+      - name: Save TELEGRAM_CHAT_ID after pairing (only when a run just paired)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: |
+          f="$RUNNER_TEMP/tg_chat_id"
+          if [ ! -s "$f" ]; then exit 0; fi
+          if [ -z "${GH_TOKEN:-}" ]; then echo "GH_SECRETS_PAT missing - pairing not saved"; exit 1; fi
+          gh secret set TELEGRAM_CHAT_ID --repo "$GITHUB_REPOSITORY" < "$f" && rm -f "$f" && echo "TELEGRAM_CHAT_ID saved"
+      - name: Commit queue status
+        working-directory: repo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet reels/queue; then exit 0; fi
+          git add reels/queue && git commit -q -m "ig-reel: update queue status [skip ci]"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" push -q origin HEAD:main

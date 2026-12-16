@@ -1,0 +1,24 @@
+name: check
+# Free check: runs the Reel auto-post tests on every push (public repo). No third-party actions.
+on:
+  push:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet "https://github.com/$GITHUB_REPOSITORY.git" repo
+          cd repo && git checkout --quiet "$GITHUB_SHA"
+      - name: Tests
+        working-directory: repo
+        run: |
+          python3 -m pip install -q pytest
+          python3 -m pytest -q tests
+          python3 tools/ig_reel.py preview --dry-run
