@@ -252,7 +252,7 @@ def test_publish_without_ig_token_still_records_huy(monkeypatch, tmp_path):
 def test_http_errors_never_carry_tokens():
     u = "https://api.telegram.org/bot123456:ABC-secret/getMe"
     assert "ABC-secret" not in ig_reel.safe_url(u) and ig_reel.safe_url(u).endswith("/bot***/getMe")
-    assert "tok" not in ig_reel.safe_url("https://graph.instagram.com/refresh_access_token?access_token=tok")
+    assert "SECRETVAL" not in ig_reel.safe_url("https://graph.instagram.com/refresh_access_token?access_token=SECRETVAL")
     import urllib.error
     import urllib.request
 
