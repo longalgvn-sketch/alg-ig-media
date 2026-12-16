@@ -266,3 +266,11 @@ def test_http_errors_never_carry_tokens():
         assert "ABC-secret" not in str(e.value)
     finally:
         urllib.request.urlopen = orig
+
+
+def test_preview_text_never_promises_post_without_ig_token():
+    no = ig_reel.preview_caption(ITEM, False)
+    assert "CHƯA đăng được, thiếu khoá Instagram" in no and "tự đăng lúc 9h" not in no
+    yes = ig_reel.preview_caption(ITEM, True)
+    assert "tự đăng lúc 9h" in yes and "CHƯA" not in yes
+    assert no.endswith(ITEM["caption"]) and yes.endswith(ITEM["caption"])

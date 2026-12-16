@@ -109,6 +109,17 @@ def pair_chat_id(updates, code):
 EXPECTED_BOT = "alg_ig_preview_bot"
 
 
+def preview_caption(item, has_ig_token):
+    """Never promise an auto-post that cannot happen."""
+    if has_ig_token:
+        head = (f"[XEM TRƯỚC] {item['id']}\nTrả lời HUY để huỷ (có ít nhất {MIN_VETO_MINUTES} phút). "
+                "Im lặng = tự đăng lúc 9h.")
+    else:
+        head = (f"[XEM TRƯỚC] {item['id']}\nCHƯA đăng được, thiếu khoá Instagram (IG_ACCESS_TOKEN). "
+                "9h máy sẽ KHÔNG đăng. Anh đăng tay thì báo em đánh dấu đã đăng.")
+    return f"{head}\n\n{item['caption']}"
+
+
 def _norm(t):
     return "".join((t or "").split()).casefold()
 
@@ -276,8 +287,7 @@ def main(mode, dry_run=False):
         return 0
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
-        cap = (f"[XEM TRƯỚC] {item['id']}\nTrả lời HUY để huỷ (có ít nhất {MIN_VETO_MINUTES} phút). "
-               f"Im lặng = tự đăng lúc 9h.\n\n{item['caption']}")
+        cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")))
         if dry_run:
             print("preview dry-run OK")
             return 0
