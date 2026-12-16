@@ -4,7 +4,7 @@ Change note: v3 is full-screen 9:16 instead of blurred bands. The clips are shar
 - Source: anh's raw clips from Drive ALG_IG/VIDEO_THO (16/12), read-only. ClamAV scanned 17 files, 0 infected.
 - Upscale: Real-ESRGAN realesr-general-x4v3 (BSD-3-Clause, official v0.2.5.0 weights, ClamAV OK), run locally on CPU through an ONNX export. 0 Comfy credits.
 - Music: synthesized from scratch in numpy, no samples, so there are no third-party rights.
-- Voice: VieNeu-TTS v3 Turbo, preset «Trúc Ly», run locally, labelled «Giọng đọc AI». The licence for public use is CHƯA KIỂM.
+- Voice: VieNeu-TTS v3 Turbo, preset «Trúc Ly», run locally, labelled «Giọng đọc AI». Licence ĐÃ KIỂM 16/12: HF card pnnbao-ump/VieNeu-TTS-v3-Turbo FAQ says preset voices are Apache-2.0, speakers consented, and generated audio may be used commercially.
 - No price, no lead time, no customer name, no ALUGOS/ALG. No window, street or school shot (2 frames/s sheet viewed).
 - Machine check: ffprobe shows 1080x1920 h264 + aac 48 kHz, 21.0 s. Mean volume is -18.0 dB (loudnorm target -14 LUFS). Subtitles are burned in. Whisper-small read-back heard 7 of 7 lines.
 - Research: studio-phim docs/nghien_cuu/NGHIEN_CUU_reel_san_pham_chuyen_nghiep_261216.md.
