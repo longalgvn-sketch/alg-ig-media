@@ -1,13 +1,15 @@
 """One-time Google login on anh's PC -> YouTube refresh token into GitHub Secrets. Stdlib only.
 
 Usage (Windows):  py tools\\yt_login.py "C:\\Users\\...\\Downloads\\client_secret_XXX.json" [--channel ai_vi]
-  --channel ai_vi: pick the 2nd (Vietnamese AI) channel at the Google screen; sets YT_REFRESH_TOKEN_AI_VI and the
-  shared YT_CLIENT_ID/YT_CLIENT_SECRET (same client), never YT_REFRESH_TOKEN (ALG).
+  --channel ai_vi: the AI channel lives on its own Google account with its own Personal-mode client (Personal mode
+  refuses brand channels: 403 client_user_mismatch, 16/12). Sets YT_CLIENT_ID_AI_VI, YT_CLIENT_SECRET_AI_VI,
+  YT_REFRESH_TOKEN_AI_VI only; never touches the ALG secrets. Needs --project <project number> (the digits in
+  client_secret_<number>-....json) so a wrong JSON is refused.
 Flow: OAuth 2.0 for desktop apps, loopback redirect http://127.0.0.1:<random port> (Google keeps loopback for
 the Desktop client type), PKCE S256, scopes youtube.upload + youtube.readonly, access_type=offline + prompt=consent
 so Google returns a refresh token.
 Never prints a secret. If the GitHub CLI (gh) is installed and logged in, it sets YT_CLIENT_ID, YT_CLIENT_SECRET,
-YT_REFRESH_TOKEN on longalgvn-sketch/alg-ig-media itself; otherwise it writes them to yt_secrets_PASTE_THEN_DELETE.txt.
+YT_REFRESH_TOKEN (or the *_AI_VI three with --channel ai_vi) on longalgvn-sketch/alg-ig-media itself; otherwise it writes them to yt_secrets_PASTE_THEN_DELETE.txt.
 """
 import base64
 import hashlib
@@ -84,10 +86,19 @@ def main(argv):
         i = argv.index("--channel")
         channel = argv[i + 1] if i + 1 < len(argv) else ""
         argv = argv[:i] + argv[i + 2:]
+    project = None
+    if "--project" in argv:
+        i = argv.index("--project")
+        project = argv[i + 1] if i + 1 < len(argv) else ""
+        argv = argv[:i] + argv[i + 2:]
     if len(argv) != 2 or (channel is not None and channel not in ("ai_vi",)):
         raise SystemExit(__doc__)
     client_id, client_secret = load_client(argv[1])
-    if not client_id.startswith(EXPECTED_CLIENT_PREFIX):
+    if channel and client_id.startswith(EXPECTED_CLIENT_PREFIX):
+        raise SystemExit("Sai tệp JSON: đây là client của kênh ALG. Kênh AI dùng client của tài khoản Google riêng. Không làm gì.")
+    if channel and (not project or not project.isdigit() or not client_id.startswith(project + "-")):
+        raise SystemExit("Sai tệp JSON: kênh AI cần --project <số dự án> khớp với client trong tệp. Không làm gì.")
+    if not channel and not client_id.startswith(EXPECTED_CLIENT_PREFIX):
         raise SystemExit(f"Sai tệp JSON: đây không phải client của dự án Personal mode ({EXPECTED_CLIENT_PREFIX}...). "
                          "Không làm gì. Dùng tệp client_secret_202450617280-....json.")
     verifier = secrets.token_urlsafe(64)
@@ -117,9 +128,9 @@ def main(argv):
     refresh = tok.get("refresh_token")
     if not refresh:
         raise SystemExit("Google không trả refresh token. Vào myaccount.google.com/permissions gỡ quyền ứng dụng rồi chạy lại.")
-    if channel:  # same Google client, other channel: its own refresh token; never YT_REFRESH_TOKEN (ALG).
-        # Client id/secret are shared and refreshed too, so a rotated secret ("Add secret" in Google Cloud) reaches ALG.
-        values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret,
+    if channel:  # channel on its OWN Google account + Personal-mode client: all 3 secrets suffixed, ALG untouched
+        sfx = channel.upper()
+        values = {f"YT_CLIENT_ID_{sfx}": client_id, f"YT_CLIENT_SECRET_{sfx}": client_secret,
                   f"YT_REFRESH_TOKEN_{channel.upper()}": refresh}
     else:
         values = {"YT_CLIENT_ID": client_id, "YT_CLIENT_SECRET": client_secret, "YT_REFRESH_TOKEN": refresh}
