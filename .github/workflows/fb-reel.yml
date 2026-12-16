@@ -1,0 +1,61 @@
+name: fb-reel
+# Facebook Page Reel auto-post (anh's AI-setup service, Vietnamese), separate from @algsourcing.
+# 00:30 UTC (07:30 VN) Telegram preview, 02:30 UTC (09:30 VN) publish unless anh wrote HUY or HUY FB.
+# Secrets: FB_PAGE_ID, FB_PAGE_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID. No third-party actions; tokens only via env.
+on:
+  schedule:
+    - cron: "30 0 * * *"
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: preview | publish
+        default: preview
+      dry_run:
+        description: "true = no Telegram send / no Facebook call"
+        default: "true"
+permissions:
+  contents: write
+concurrency:
+  group: fb-reel
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+      - name: Run
+        working-directory: repo
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            SCHEDULE=$(python3 -c "import json,os; print(json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('schedule',''))")
+            if [ "$SCHEDULE" = "30 0 * * *" ]; then MODE=preview; else MODE=publish; fi; DRY=""
+          else
+            MODE="$IN_MODE"; DRY=$([ "$IN_DRY" = "true" ] && echo --dry-run || echo "")
+          fi
+          if [ -z "${FB_PAGE_TOKEN:-}" ] && [ -z "$DRY" ]; then echo "secret FB_PAGE_TOKEN missing - nothing sent"; exit 0; fi
+          python3 tools/fb_reel.py "$MODE" $DRY
+      - name: Commit queue status
+        working-directory: repo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet reels/queue_fb; then exit 0; fi
+          git add reels/queue_fb && git commit -q -m "fb-reel: update queue status [skip ci]"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" push -q origin HEAD:main
