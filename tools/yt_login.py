@@ -63,6 +63,17 @@ def wait_for_code(state):
     return srv, got
 
 
+def channel_title(access_token):
+    """channels.list mine=true: show which channel the login picked BEFORE any secret is saved."""
+    req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                                 headers={"Authorization": f"Bearer {access_token}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        items = json.loads(r.read().decode()).get("items") or []
+    if not items:
+        raise SystemExit("Tài khoản/kênh vừa chọn không có kênh YouTube. Không lưu gì.")
+    return items[0]["snippet"]["title"]
+
+
 def main(argv):
     channel = None
     if "--channel" in argv:
@@ -92,6 +103,10 @@ def main(argv):
                                    "code_verifier": verifier}).encode()
     with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=form, method="POST"), timeout=60) as r:
         tok = json.loads(r.read().decode())
+    title = channel_title(tok.get("access_token", ""))
+    print(f"Google đã cho phép cho kênh: «{title}»")
+    if input("Đúng kênh này? Gõ y rồi Enter để lưu, phím khác để huỷ: ").strip().lower() != "y":
+        raise SystemExit("Đã huỷ, không lưu khoá nào. Chạy lại và chọn đúng kênh.")
     refresh = tok.get("refresh_token")
     if not refresh:
         raise SystemExit("Google không trả refresh token. Vào myaccount.google.com/permissions gỡ quyền ứng dụng rồi chạy lại.")
