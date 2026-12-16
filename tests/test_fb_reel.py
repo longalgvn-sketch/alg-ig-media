@@ -110,3 +110,17 @@ def test_fb_video_specs():
                              capture_output=True, text=True, check=True).stdout.split()
         w, h = map(int, out[0].split(",")[:2])
         assert (w, h) == (1080, 1920) and 3 <= float(out[1]) <= 90
+
+
+def test_fb_gate_fail_closed_and_fb_veto():
+    it = {**ITEM, "preview_date": "2026-12-18", "preview_sent_at": 1000}
+    ok_time = 1000 + ig_reel.MIN_VETO_MINUTES * 60
+    hf = [{"message": {"chat": {"id": 5}, "date": 1001, "text": "HUY FB"}}]
+    assert fb_reel.fb_gate(it, "2026-12-18", ok_time, "5", [], True)[0] == "publish"
+    assert fb_reel.fb_gate(it, "2026-12-18", ok_time, "5", hf, True)[0] == "veto"
+    assert fb_reel.fb_gate(it, "2026-12-18", ok_time, "", [], True)[0] == "fail"
+    assert fb_reel.fb_gate(it, "2026-12-18", ok_time, "5", [], False)[0] == "fail"
+    assert fb_reel.fb_gate(it, "2026-12-18", 1010, "5", [], True)[0] == "skip"
+    assert fb_reel.fb_gate(ITEM, "2026-12-18", ok_time, "5", [], True)[0] == "skip"  # no preview recorded
+    old = [{"message": {"chat": {"id": 5}, "date": 900, "text": "HUY FB"}}]
+    assert fb_reel.fb_gate(it, "2026-12-18", ok_time, "5", old, True)[0] == "publish"  # before preview

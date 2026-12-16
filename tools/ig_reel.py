@@ -3,10 +3,12 @@
 Queue: reels/queue/<id>.json  {id, video_url, caption, publish_date (YYYY-MM-DD, VN), status, is_ai_generated, approved}
   status: approved -> (preview) -> published | vetoed | error.  Only approved=true items are ever published.
 Modes (stdlib only, no third-party code):
-  preview  07:00 VN: send today's due Reel to anh's Telegram, ask «HUY» to cancel.
-  publish  09:00 VN: skip if anh wrote HUY after the preview; else container REELS -> poll -> media_publish.
+  pair     one-time: the private chat that sent TELEGRAM_PAIR_CODE becomes TELEGRAM_CHAT_ID (saved by the workflow).
+  preview  07:00 VN: send today's due Reel to anh's Telegram, record preview_date + preview_sent_at in the queue JSON.
+  publish  09:00 VN, FAIL CLOSED (publish_gate): needs chat id, working getUpdates, today's recorded preview,
+           >= MIN_VETO_MINUTES since it and no HUY since it; else nothing is posted.
   refresh  weekly: GET /refresh_access_token, print new token to a file for `gh secret set` (never to the log).
-Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (optional).
+Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_PAIR_CODE.
 Docs (opened 16/12/2026): developers.facebook.com/docs/instagram-platform/content-publishing,
   .../reference/refresh_access_token, .../reference/access_token.
 """
@@ -84,9 +86,34 @@ def is_vetoed(updates, chat_id, since_unix):
     return False
 
 
-def private_chat_id(updates):
-    ids = [u["message"]["chat"]["id"] for u in updates if u.get("message", {}).get("chat", {}).get("type") == "private"]
-    return ids[-1] if ids else None
+MIN_VETO_MINUTES = 60  # anh always gets >=1 h after the preview to answer HUY; GitHub cron can start late
+
+
+def pair_chat_id(updates, code):
+    """One-time pairing: the private chat that sent exactly the secret pairing code. Never 'the last chat'."""
+    if not code or len(code) < 10:  # bot name is public: code must not be guessable
+        return None
+    ids = {u["message"]["chat"]["id"] for u in updates
+           if u.get("message", {}).get("chat", {}).get("type") == "private" and (u["message"].get("text") or "").strip() == code}
+    return ids.pop() if len(ids) == 1 else None
+
+
+def publish_gate(item, today, now_unix, chat, updates, updates_ok):
+    """Fail closed. Returns (action, reason): action in publish | veto | skip | fail.
+    publish only if: chat id known, getUpdates succeeded, today's preview was sent and recorded,
+    >= MIN_VETO_MINUTES passed since it, and no HUY from anh's chat since the preview."""
+    if not chat:
+        return "fail", "TELEGRAM_CHAT_ID missing - HUY cannot be checked"
+    if not updates_ok:
+        return "fail", "Telegram getUpdates failed - HUY cannot be checked"
+    sent = item.get("preview_sent_at")
+    if item.get("preview_date") != today or not isinstance(sent, int):
+        return "skip", "no preview sent today"
+    if is_vetoed(updates, chat, sent):
+        return "veto", "HUY received"
+    if now_unix - sent < MIN_VETO_MINUTES * 60:
+        return "skip", f"veto window < {MIN_VETO_MINUTES} min since preview"
+    return "publish", "preview sent, window passed, no HUY"
 
 
 def tg(token, method, data=None, call=http):
@@ -136,25 +163,46 @@ def main(mode, dry_run=False):
         if errs:
             print(f"FAIL {p.name}: {errs}")
             return 1
-    tg_token = env.get("TELEGRAM_BOT_TOKEN", "")
-    chat = env.get("TELEGRAM_CHAT_ID", "")
-    updates = []
-    if tg_token:
-        updates = tg(tg_token, "getUpdates").get("result", [])
-        chat = chat or private_chat_id(updates) or ""
-        if chat:
-            print(f"::add-mask::{chat}")
-            Path(env.get("RUNNER_TEMP", "/tmp"), "tg_chat_id").write_text(str(chat))
-
-    def notify(text):
-        if tg_token and chat:
-            tg(tg_token, "sendMessage", {"chat_id": chat, "text": text})
-
     if mode == "refresh":
         new, secs = refresh_token(env["IG_ACCESS_TOKEN"])
         Path(env.get("RUNNER_TEMP", "/tmp"), "ig_token_new").write_text(new)
         print(f"token refreshed, valid {secs // 86400} days")
         return 0
+
+    tg_token = env.get("TELEGRAM_BOT_TOKEN", "")
+    chat = env.get("TELEGRAM_CHAT_ID", "").strip()
+    updates, updates_ok = [], False
+    if tg_token:
+        try:
+            updates = tg(tg_token, "getUpdates").get("result", [])
+            updates_ok = True
+        except Exception as e:
+            print(f"getUpdates failed: {str(e)[:200]}")
+
+    if mode == "pair":
+        cid = pair_chat_id(updates, env.get("TELEGRAM_PAIR_CODE", "").strip())
+        if not cid:
+            print("FAIL: no private chat sent the pairing code (or code missing/short/ambiguous)")
+            return 1
+        print(f"::add-mask::{cid}")
+        Path(env.get("RUNNER_TEMP", "/tmp"), "tg_chat_id").write_text(str(cid))
+        tg(tg_token, "sendMessage", {"chat_id": cid, "text": "ALG_IG: đã ghép đôi. Từ nay bot chỉ nghe HUY từ chat này."})
+        print("paired")
+        return 0
+    if not chat and mode in ("preview", "publish"):  # first run after setup: pair by code, never by "last chat"
+        cid = pair_chat_id(updates, env.get("TELEGRAM_PAIR_CODE", "").strip())
+        if cid:
+            chat = str(cid)
+            Path(env.get("RUNNER_TEMP", "/tmp"), "tg_chat_id").write_text(chat)
+    if chat:
+        print(f"::add-mask::{chat}")
+
+    def notify(text):
+        if tg_token and chat:
+            try:
+                tg(tg_token, "sendMessage", {"chat_id": chat, "text": text})
+            except Exception as e:
+                print(f"notify failed: {str(e)[:200]}")
 
     path, item = due_item(queue, today)
     if not item:
@@ -162,21 +210,32 @@ def main(mode, dry_run=False):
         return 0
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
-        cap = f"[XEM TRƯỚC 9h] {item['id']}\nTrả lời HUY trước 9h để huỷ. Im lặng = 9h tự đăng.\n\n{item['caption']}"
-        if not dry_run and not (tg_token and chat):
-            print("FAIL: TELEGRAM_BOT_TOKEN or chat id missing")
+        cap = (f"[XEM TRƯỚC] {item['id']}\nTrả lời HUY để huỷ (có ít nhất {MIN_VETO_MINUTES} phút). "
+               f"Im lặng = tự đăng lúc 9h.\n\n{item['caption']}")
+        if dry_run:
+            print("preview dry-run OK")
+            return 0
+        if not (tg_token and chat):
+            print("FAIL: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing")
             return 1
-        if not dry_run:
-            tg(tg_token, "sendVideo", {"chat_id": chat, "video": item["video_url"], "caption": cap[:TG_CAPTION_MAX]})
-        print("preview sent" if not dry_run else "preview dry-run OK")
+        tg(tg_token, "sendVideo", {"chat_id": chat, "video": item["video_url"], "caption": cap[:TG_CAPTION_MAX]})
+        item.update(preview_date=today, preview_sent_at=int(time.time()))
+        _save(path, item)
+        print("preview sent")
         return 0
     if mode == "publish":
-        since = int(now.replace(hour=7, minute=0, second=0, microsecond=0).timestamp())
-        if is_vetoed(updates, chat, since):
+        action, reason = publish_gate(item, today, int(time.time()), chat, updates, updates_ok)
+        print(f"gate: {action} ({reason})")
+        if action == "fail":
+            notify(f"KHÔNG đăng {item['id']}: {reason}")
+            return 1
+        if action == "skip":
+            notify(f"Hoãn đăng {item['id']}: {reason}. Sẽ xem trước lại hôm sau.")
+            return 0
+        if action == "veto":
             item["status"] = "vetoed"
             _save(path, item)
             notify(f"Đã HUỶ đăng {item['id']} theo lệnh HUY.")
-            print("vetoed by anh")
             return 0
         if dry_run:
             print("publish dry-run OK (no API call)")

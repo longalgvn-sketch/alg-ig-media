@@ -5,7 +5,8 @@ Flow per Meta Reels Publishing API (Page): start -> hosted upload (file_url) -> 
   Docs: developers.facebook.com/docs/video-api/guides/reels-publishing (blocked in cloud net; flow taken
   from search results 16/12/2026 = CHƯA KIỂM until anh opens the page; run --dry-run until then).
 Limits from the same source: 30 API reels / 24 h per Page, 9:16, 3-90 s.
-Veto: Telegram «HUY» (cancels IG and FB) or «HUY FB» (FB only) after 07:00 VN.
+Gate: fail closed like ig_reel.publish_gate (preview recorded, >= MIN_VETO_MINUTES, no veto).
+Veto: Telegram «HUY» (cancels IG and FB) or «HUY FB» (FB only) after the preview.
 Secrets (GitHub Secrets only): FB_PAGE_ID, FB_PAGE_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 """
 import os
@@ -89,6 +90,15 @@ def fb_publish(page_id, token, item, call=ig_reel.http, sleep=time.sleep, polls=
     raise RuntimeError(f"not published after {polls} polls: {st}")
 
 
+def fb_gate(item, today, now_unix, chat, updates, updates_ok):
+    """Same fail-closed gate as Instagram (ig_reel.publish_gate) plus the FB-only veto «HUY FB»."""
+    action, reason = ig_reel.publish_gate(item, today, now_unix, chat, updates, updates_ok)
+    if action in ("publish", "skip") and isinstance(item.get("preview_sent_at"), int) \
+            and is_vetoed_fb(updates, chat, item["preview_sent_at"]):
+        return "veto", "HUY FB received"
+    return action, reason
+
+
 def main(mode, dry_run=False):
     env = os.environ
     now = datetime.now(ig_reel.VN)
@@ -99,16 +109,24 @@ def main(mode, dry_run=False):
         if errs:
             print(f"FAIL {p.name}: {errs}")
             return 1
-    tg_token, chat = env.get("TELEGRAM_BOT_TOKEN", ""), env.get("TELEGRAM_CHAT_ID", "")
-    updates = ig_reel.tg(tg_token, "getUpdates").get("result", []) if tg_token else []
-    if tg_token and not chat:
-        chat = ig_reel.private_chat_id(updates) or ""
+    tg_token = env.get("TELEGRAM_BOT_TOKEN", "")
+    chat = env.get("TELEGRAM_CHAT_ID", "").strip()  # paired once by the Instagram flow; never guessed here
+    updates, updates_ok = [], False
+    if tg_token:
+        try:
+            updates = ig_reel.tg(tg_token, "getUpdates").get("result", [])
+            updates_ok = True
+        except Exception as e:
+            print(f"getUpdates failed: {str(e)[:200]}")
     if chat:
         print(f"::add-mask::{chat}")
 
     def notify(text):
         if tg_token and chat and not dry_run:
-            ig_reel.tg(tg_token, "sendMessage", {"chat_id": chat, "text": text})
+            try:
+                ig_reel.tg(tg_token, "sendMessage", {"chat_id": chat, "text": text})
+            except Exception as e:
+                print(f"notify failed: {str(e)[:200]}")
 
     path, item = ig_reel.due_item(queue, today)
     if not item:
@@ -116,33 +134,41 @@ def main(mode, dry_run=False):
         return 0
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
-        cap = f"[FB - XEM TRƯỚC 9h] {item['id']}\nTrả lời «HUY FB» trước 9h để huỷ bài Facebook. Im lặng = 9h tự đăng.\n\n{item['caption']}"
+        cap = (f"[FB - XEM TRƯỚC] {item['id']}\nTrả lời «HUY FB» để huỷ bài Facebook (có ít nhất "
+               f"{ig_reel.MIN_VETO_MINUTES} phút). Im lặng = tự đăng lúc 9h30.\n\n{item['caption']}")
         if dry_run:
             print("preview dry-run OK")
             return 0
         if not (tg_token and chat):
-            print("FAIL: TELEGRAM_BOT_TOKEN or chat id missing")
+            print("FAIL: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing")
             return 1
         ig_reel.tg(tg_token, "sendVideo", {"chat_id": chat, "video": item["video_url"], "caption": cap[:ig_reel.TG_CAPTION_MAX]})
+        item.update(preview_date=today, preview_sent_at=int(time.time()))
+        ig_reel._save(path, item)
         print("preview sent")
         return 0
     if mode == "publish":
-        since = int(now.replace(hour=7, minute=0, second=0, microsecond=0).timestamp())
-        if is_vetoed_fb(updates, chat, since):
+        action, reason = fb_gate(item, today, int(time.time()), chat, updates, updates_ok)
+        if action == "publish" and published_last_24h(queue, now) >= MAX_PER_DAY:
+            action, reason = "skip", "30 reels / 24 h limit reached"
+        print(f"gate: {action} ({reason})")
+        if action == "fail":
+            notify(f"KHÔNG đăng Facebook {item['id']}: {reason}")
+            return 1
+        if action == "skip":
+            notify(f"Hoãn đăng Facebook {item['id']}: {reason}.")
+            return 0
+        if action == "veto":
             item["status"] = "vetoed"
             ig_reel._save(path, item)
             notify(f"Đã HUỶ đăng Facebook {item['id']}.")
-            print("vetoed by anh")
             return 0
-        if published_last_24h(queue, now) >= MAX_PER_DAY:
-            print("FAIL: 30 reels / 24 h limit reached")
-            return 1
         if dry_run:
             print("publish dry-run OK (no API call)")
             return 0
         try:
             vid = fb_publish(env["FB_PAGE_ID"], env["FB_PAGE_TOKEN"], item)
-        except Exception as e:
+        except Exception as e:  # keep approved so the next run retries
             notify(f"LỖI đăng Facebook {item['id']}: {str(e)[:300]}")
             raise
         item.update(status="published", video_id=vid, published_at=now.isoformat(timespec="minutes"))

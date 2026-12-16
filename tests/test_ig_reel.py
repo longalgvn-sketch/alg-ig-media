@@ -95,3 +95,83 @@ def test_workflows_use_secrets_only_and_schedule():
     assert "gh secret set IG_ACCESS_TOKEN" in rf and "uses:" not in rf
     for text in (wf, rf):
         assert "echo $IG_ACCESS_TOKEN" not in text and "echo \"$IG_ACCESS_TOKEN" not in text
+
+
+# --- review fixes 16/12 (anh's paste): fail closed, veto from preview time, pairing -------------
+T0 = 1_800_000_000
+PREVIEWED = {**ITEM, "preview_date": "2026-12-17", "preview_sent_at": T0}
+
+
+def test_gate_no_preview_today_never_publishes():
+    assert ig_reel.publish_gate(ITEM, "2026-12-17", T0 + 7200, 5, [], True)[0] == "skip"
+    stale = {**PREVIEWED, "preview_date": "2026-12-16"}
+    assert ig_reel.publish_gate(stale, "2026-12-17", T0 + 7200, 5, [], True)[0] == "skip"
+
+
+def test_gate_fails_without_chat_id_or_updates():
+    assert ig_reel.publish_gate(PREVIEWED, "2026-12-17", T0 + 7200, "", [], True)[0] == "fail"
+    assert ig_reel.publish_gate(PREVIEWED, "2026-12-17", T0 + 7200, 5, [], False)[0] == "fail"
+
+
+def test_gate_counts_huy_from_preview_time_and_needs_window():
+    huy_after = [{"message": {"chat": {"id": 5}, "date": T0 + 60, "text": "HUY"}}]
+    huy_before = [{"message": {"chat": {"id": 5}, "date": T0 - 60, "text": "HUY"}}]
+    assert ig_reel.publish_gate(PREVIEWED, "2026-12-17", T0 + 7200, 5, huy_after, True)[0] == "veto"
+    assert ig_reel.publish_gate(PREVIEWED, "2026-12-17", T0 + 7200, 5, huy_before, True)[0] == "publish"
+    late = T0 + (ig_reel.MIN_VETO_MINUTES * 60) - 1   # cron ran late: window too short
+    assert ig_reel.publish_gate(PREVIEWED, "2026-12-17", late, 5, [], True)[0] == "skip"
+    assert ig_reel.publish_gate(PREVIEWED, "2026-12-17", T0 + 7200, 5, [], True)[0] == "publish"
+
+
+def test_pairing_needs_exact_code_never_last_chat():
+    ups = [{"message": {"chat": {"id": 5, "type": "private"}, "text": "alg-pair-7Q2"}},
+           {"message": {"chat": {"id": 9, "type": "private"}, "text": "hello"}}]
+    assert ig_reel.pair_chat_id(ups, "alg-pair-7Q2") == 5
+    assert ig_reel.pair_chat_id(ups, "") is None and ig_reel.pair_chat_id(ups, "abc") is None
+    assert ig_reel.pair_chat_id(ups + [{"message": {"chat": {"id": 7, "type": "private"}, "text": "alg-pair-7Q2"}}],
+                                "alg-pair-7Q2") is None  # two chats sent it: ambiguous -> refuse
+
+
+def test_main_publish_without_chat_or_preview_posts_nothing(monkeypatch, tmp_path):
+    q = tmp_path / "q"
+    q.mkdir()
+    (q / "x.json").write_text(json.dumps({**ITEM, "publish_date": "2000-01-01"}))
+    monkeypatch.setattr(ig_reel, "QUEUE", q)
+    monkeypatch.setattr(ig_reel, "load_queue", lambda qdir=q: [(p, json.loads(p.read_text())) for p in q.glob("*.json")])
+    published = []
+    monkeypatch.setattr(ig_reel, "ig_publish", lambda *a, **k: published.append(1) or "M")
+    monkeypatch.setattr(ig_reel, "tg", lambda tok, method, data=None, call=None: {"result": []})
+    monkeypatch.setenv("IG_ACCESS_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "b")
+    monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    assert ig_reel.main("publish") == 1                     # no chat id -> fail
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "5")
+    assert ig_reel.main("publish") == 0                     # chat ok but no preview today -> skip
+    assert published == []
+    assert json.loads((q / "x.json").read_text())["status"] == "approved"
+
+
+def test_main_preview_pairs_by_code_only(monkeypatch, tmp_path):
+    q = tmp_path / "q"
+    q.mkdir()
+    (q / "x.json").write_text(json.dumps({**ITEM, "publish_date": "2000-01-01"}))
+    monkeypatch.setattr(ig_reel, "load_queue", lambda qdir=q: [(p, json.loads(p.read_text())) for p in q.glob("*.json")])
+    sent = []
+    ups = [{"message": {"chat": {"id": 9, "type": "private"}, "text": "hello"}}]
+
+    def fake_tg(tok, method, data=None, call=None):
+        if method == "getUpdates":
+            return {"result": ups}
+        sent.append((method, data["chat_id"]))
+        return {"ok": True}
+    monkeypatch.setattr(ig_reel, "tg", fake_tg)
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "b")
+    monkeypatch.setenv("TELEGRAM_PAIR_CODE", "alg-pair-7Q2")
+    monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    assert ig_reel.main("preview") == 1 and sent == []      # stranger's chat is never used
+    ups.append({"message": {"chat": {"id": 5, "type": "private"}, "text": "alg-pair-7Q2"}})
+    assert ig_reel.main("preview") == 0 and sent == [("sendVideo", "5")]
+    assert (tmp_path / "tg_chat_id").read_text() == "5"
+    saved = json.loads((q / "x.json").read_text())
+    assert isinstance(saved["preview_sent_at"], int) and saved["preview_date"]

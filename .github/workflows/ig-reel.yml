@@ -1,6 +1,7 @@
 name: ig-reel
 # Reel auto-post (moved from alg-ig 16/12: alg-ig Actions blocked by billing): 00:00 UTC (07:00 VN) Telegram preview, 02:00 UTC (09:00 VN) publish unless anh wrote HUY.
-# Secrets: IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN; optional TELEGRAM_CHAT_ID, GH_SECRETS_PAT (saves chat id once).
+# Secrets: IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (set once by mode=pair from TELEGRAM_PAIR_CODE via GH_SECRETS_PAT).
+# Publish fails closed: no recorded preview today / no chat id / getUpdates error => nothing is posted.
 # No third-party actions; tokens only via env, never echoed.
 on:
   schedule:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: preview | publish
+        description: pair | preview | publish
         default: preview
       dry_run:
         description: "true = no Telegram send / no Instagram call"
@@ -35,6 +36,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_PAIR_CODE: ${{ secrets.TELEGRAM_PAIR_CODE }}
           IN_MODE: ${{ inputs.mode }}
           IN_DRY: ${{ inputs.dry_run }}
         run: |
@@ -47,14 +49,15 @@ jobs:
           fi
           if [ -z "${IG_ACCESS_TOKEN:-}" ] && [ "$MODE" = publish ] && [ -z "$DRY" ]; then echo "secret IG_ACCESS_TOKEN missing - nothing published"; exit 1; fi
           python3 tools/ig_reel.py "$MODE" $DRY
-      - name: Save Telegram chat id once (needs GH_SECRETS_PAT)
+      - name: Save TELEGRAM_CHAT_ID after pairing (only when a run just paired)
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
-          HAVE_CHAT: ${{ secrets.TELEGRAM_CHAT_ID != '' }}
         run: |
           f="$RUNNER_TEMP/tg_chat_id"
-          if [ "$HAVE_CHAT" = "true" ] || [ ! -s "$f" ] || [ -z "${GH_TOKEN:-}" ]; then exit 0; fi
-          gh secret set TELEGRAM_CHAT_ID --repo "$GITHUB_REPOSITORY" < "$f" && echo "TELEGRAM_CHAT_ID saved"
+          if [ ! -s "$f" ]; then exit 0; fi
+          if [ -z "${GH_TOKEN:-}" ]; then echo "GH_SECRETS_PAT missing - pairing not saved"; exit 1; fi
+          gh secret set TELEGRAM_CHAT_ID --repo "$GITHUB_REPOSITORY" < "$f" && rm -f "$f" && echo "TELEGRAM_CHAT_ID saved"
       - name: Commit queue status
         working-directory: repo
         env:
