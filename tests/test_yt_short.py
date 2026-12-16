@@ -218,3 +218,12 @@ def test_login_shows_channel_and_asks_before_saving():
     src = (ROOT / "tools" / "yt_login.py").read_text()
     assert src.index("channel_title(tok") < src.index('refresh = tok.get("refresh_token")') < src.index("secret\", \"set\"")
     assert 'YT_REFRESH_TOKEN_{channel.upper()}' in src   # --channel never writes YT_REFRESH_TOKEN (ALG)
+
+
+def test_login_refuses_other_projects_client(tmp_path):
+    import subprocess
+    f = tmp_path / "client_secret_999.json"
+    f.write_text(json.dumps({"installed": {"client_id": "999-x.apps.googleusercontent.com", "client_secret": "s"}}))
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "yt_login.py"), str(f), "--channel", "ai_vi"],
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode != 0 and "Sai tệp JSON" in (r.stderr + r.stdout)

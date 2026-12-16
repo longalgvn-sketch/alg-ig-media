@@ -25,6 +25,9 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
 REPO = "longalgvn-sketch/alg-ig-media"
+# Personal-mode project used since 16/12 (client ids are public, not secrets). Any other client JSON is refused,
+# so a token is never minted for a client whose id/secret are not the ones stored in GitHub (old gemma-doc-thu mix-up).
+EXPECTED_CLIENT_PREFIX = "202450617280-"
 
 
 def load_client(path):
@@ -83,6 +86,9 @@ def main(argv):
     if len(argv) != 2 or (channel is not None and channel not in ("ai_vi",)):
         raise SystemExit(__doc__)
     client_id, client_secret = load_client(argv[1])
+    if not client_id.startswith(EXPECTED_CLIENT_PREFIX):
+        raise SystemExit(f"Sai tệp JSON: đây không phải client của dự án Personal mode ({EXPECTED_CLIENT_PREFIX}...). "
+                         "Không làm gì. Dùng tệp client_secret_202450617280-....json.")
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     state = secrets.token_urlsafe(16)
