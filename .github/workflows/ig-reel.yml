@@ -3,6 +3,8 @@ name: ig-reel
 # Secrets: IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (set once by mode=pair from TELEGRAM_PAIR_CODE via GH_SECRETS_PAT).
 # Publish fails closed: no recorded preview today / no chat id / getUpdates error => nothing is posted.
 # No third-party actions; tokens only via env, never echoed.
+# YouTube Shorts (anh 16/12): items with a "youtube" block also go to YouTube after the same gate.
+#   Secrets YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (tools/yt_login.py on anh's PC). mode=ytcheck tests them, no upload.
 on:
   schedule:
     - cron: "0 0 * * *"
@@ -10,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: pair | preview | publish
+        description: pair | preview | publish | ytcheck
         default: preview
       dry_run:
         description: "true = no Telegram send / no Instagram call"
@@ -37,6 +39,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_PAIR_CODE: ${{ secrets.TELEGRAM_PAIR_CODE }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IN_MODE: ${{ inputs.mode }}
           IN_DRY: ${{ inputs.dry_run }}
         run: |
