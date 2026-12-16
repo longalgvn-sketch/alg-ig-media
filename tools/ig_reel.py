@@ -244,6 +244,9 @@ def main(mode, dry_run=False):
     now = datetime.now(VN)
     today = now.strftime("%Y-%m-%d")
     queue = load_queue()
+    yt_short.PAUSED = env.get("YT_PAUSED", "").strip().lower() == "true"
+    if yt_short.PAUSED:
+        print("YouTube PAUSED (YT_PAUSED=true): Instagram only")
     for p, it in queue:
         errs = check_item(it)
         if errs:
