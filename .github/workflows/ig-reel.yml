@@ -47,7 +47,6 @@ jobs:
           else
             MODE="$IN_MODE"; DRY=$([ "$IN_DRY" = "true" ] && echo --dry-run || echo "")
           fi
-          if [ -z "${IG_ACCESS_TOKEN:-}" ] && [ "$MODE" = publish ] && [ -z "$DRY" ]; then echo "secret IG_ACCESS_TOKEN missing - nothing published"; exit 1; fi
           python3 tools/ig_reel.py "$MODE" $DRY
       - name: Save TELEGRAM_CHAT_ID after pairing (only when a run just paired)
         if: always()
