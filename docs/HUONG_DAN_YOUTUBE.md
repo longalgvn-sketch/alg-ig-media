@@ -5,13 +5,13 @@ cùng cổng với Instagram: 7h xem trước trên Telegram, trả lời HUY l�
 Khoá chỉ nằm trong GitHub Secrets, không bao giờ dán vào chat.
 
 1. Có kênh YouTube cho ALG (youtube.com → ảnh đại diện → Tạo kênh). Đã có thì bỏ qua.
-2. Mở console.cloud.google.com → tạo dự án mới, tên `alg-shorts`.
-3. Thư viện API (APIs & Services → Library) → tìm **YouTube Data API v3** → **Enable**.
-4. (16/12 đã làm) Nên chọn **Personal mode** khi tạo dự án mới: chỉ tài khoản chủ dùng, không cần Publish, khoá không hết hạn 7 ngày.
-   Cách cũ: màn hình đồng ý OAuth (Google Auth Platform / OAuth consent screen): loại **External**, tên ứng dụng `alg-shorts`,
-   email của anh. Mục Audience bấm **Publish app → In production**
-   (để «Testing» thì khoá tự hết hạn sau 7 ngày).
-5. Clients → **Create client** → loại **Desktop app** → Create → **Download JSON**.
+2. Mở https://console.cloud.google.com/auth/overview/personal → tạo dự án mới ở **Personal mode**
+   (chỉ tài khoản tạo ra nó, long.algvn, được đăng nhập; không cần Publish, khoá KHÔNG hết hạn sau 7 ngày).
+   Không dùng loại External: 16/12 nút «Publish app» bị khoá (Google đòi trang chủ + trang chính sách riêng tư),
+   còn để «Testing» thì khoá hết hạn sau 7 ngày.
+3. Clients → **Create client** → loại **Desktop app** → Create → **Download JSON**.
+4. Thư viện API (APIs & Services → Library) của ĐÚNG dự án này → **YouTube Data API v3** → **Enable**.
+5. Chỉ dùng tệp JSON của dự án mới (16/12: tệp JSON của dự án cũ gây lỗi 403 «API chưa bật»).
 6. Trên máy có Python, tải `tools/yt_login.py` của kho này rồi chạy:
    `py yt_login.py "<đường dẫn tệp JSON vừa tải>"`
    Trình duyệt mở → chọn tài khoản/kênh của ALG → nếu báo «chưa xác minh» bấm Nâng cao → Tiếp tục → Cho phép.
@@ -25,6 +25,6 @@ Khoá chỉ nằm trong GitHub Secrets, không bao giờ dán vào chat.
 Sau lần đăng đầu, máy đọc lại chế độ hiển thị thật của video và báo trên Telegram;
 nếu YouTube để «private» thay vì «public», máy ghi CẢNH BÁO để anh đổi tay trong YouTube Studio.
 
-Ghi chú kiểm: tên nút trên Google Cloud viết theo trí nhớ (trang developers.google.com bị chặn trong mạng cloud) — CHƯA KIỂM.
+Ghi chú kiểm: các bước 2–5 làm thật ngày 16/12 (trợ lý Chrome trên tài khoản anh), ytcheck «YouTube OK: channel ALG» — ĐÃ KIỂM.
 Số liệu API (100 video/ngày, mặc định public, dự án chưa kiểm định không bị khoá riêng tư) lấy từ tài liệu khám phá chính chủ
 https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest bản 20261215 — ĐÃ KIỂM 16/12/2026.
