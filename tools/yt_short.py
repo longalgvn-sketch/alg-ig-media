@@ -39,6 +39,14 @@ def token_key(channel=None):
     return f"YT_REFRESH_TOKEN_{channel.upper()}" if channel else "YT_REFRESH_TOKEN"
 
 
+def client_creds(env, channel=None):
+    """(client_id, client_secret) for a channel: its own YT_CLIENT_ID_<KEY>/YT_CLIENT_SECRET_<KEY> when set
+    (a channel on another Google account has its own Personal-mode client), else the shared ALG client."""
+    if channel and env.get(f"YT_CLIENT_ID_{channel.upper()}"):
+        return env.get(f"YT_CLIENT_ID_{channel.upper()}"), env.get(f"YT_CLIENT_SECRET_{channel.upper()}")
+    return env.get("YT_CLIENT_ID"), env.get("YT_CLIENT_SECRET")
+
+
 def check_block(item):
     yt = item.get("youtube")
     if yt is None:
@@ -66,7 +74,7 @@ def pending(item):
 
 
 def has_creds(env, channel=None):
-    return all(env.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", token_key(channel)))
+    return all(client_creds(env, channel)) and bool(env.get(token_key(channel)))
 
 
 def channel_of(item):
@@ -106,7 +114,8 @@ def request(method, url, body=None, headers=None):
 
 def access_token(env, call=None, channel=None):
     call = call or request
-    form = urllib.parse.urlencode({"client_id": env["YT_CLIENT_ID"], "client_secret": env["YT_CLIENT_SECRET"],
+    cid, csecret = client_creds(env, channel)
+    form = urllib.parse.urlencode({"client_id": cid, "client_secret": csecret,
                                    "refresh_token": env[token_key(channel)], "grant_type": "refresh_token"}).encode()
     _, _, r = call("POST", TOKEN_URL, form, {"Content-Type": "application/x-www-form-urlencoded"})
     if not r.get("access_token"):

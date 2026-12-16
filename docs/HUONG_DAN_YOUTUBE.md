@@ -30,13 +30,10 @@ Số liệu API (100 video/ngày, mặc định public, dự án chưa kiểm đ
 https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest bản 20261215 — ĐÃ KIỂM 16/12/2026.
 
 ## Kênh thứ 2: kênh AI tiếng Việt (khoá `ai_vi`)
-1. Trên long.algvn tạo thêm kênh (YouTube → Cài đặt → Thêm hoặc quản lý kênh → Tạo kênh). Không dùng chữ «Claude»/logo Anthropic trong tên.
-2. Chạy lại `py yt_login.py "<ĐÚNG tệp JSON đã dùng cho kênh ALG>" --channel ai_vi` (tệp khác thì khoá không chạy), ở màn hình Google chọn ĐÚNG kênh mới.
-   Chỉ lưu 1 khoá `YT_REFRESH_TOKEN_AI_VI` (client dùng chung).
+Personal mode chỉ cho đúng tài khoản tạo app: kênh thương hiệu bị chặn (403 client_user_mismatch, 16/12).
+Nên kênh AI nằm trên MỘT TÀI KHOẢN GOOGLE KHÁC, có dự án Personal mode + client Desktop riêng.
+1. Trên tài khoản đó: tạo kênh YouTube, rồi làm bước 2–4 ở trên (dự án Personal mode, client Desktop, bật API, tải JSON).
+2. `py yt_login.py "<JSON của tài khoản đó>" --channel ai_vi --project <số trong tên tệp client_secret_<số>-...>` → lưu YT_CLIENT_ID_AI_VI, YT_CLIENT_SECRET_AI_VI,
+   YT_REFRESH_TOKEN_AI_VI. Khoá kênh ALG không bị đụng. Script từ chối nếu dùng nhầm JSON của ALG.
 3. Chạy `ytcheck`: log in ra cả 2 kênh. Rồi đổi `approved` của mục hàng đợi kênh này thành true.
 Mục hàng đợi chỉ cho kênh này: `"instagram": false` + `"youtube": {..., "channel": "ai_vi"}`.
-
-## Mất tệp JSON / đổi mật khẩu client
-Google Cloud → dự án Personal mode → Clients → client Desktop → **Add secret** → tải JSON mới (cùng client id).
-Chạy `yt_login.py <JSON mới> --channel ai_vi`: lưu khoá kênh AI + mật khẩu client mới cho cả 2 kênh. Chạy `ytcheck` đạt cả 2 kênh
-rồi mới **Disable** mật khẩu cũ.

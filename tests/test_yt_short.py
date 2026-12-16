@@ -227,3 +227,27 @@ def test_login_refuses_other_projects_client(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "yt_login.py"), str(f), "--channel", "ai_vi"],
                        capture_output=True, text=True, timeout=30)
     assert r.returncode != 0 and "Sai tệp JSON" in (r.stderr + r.stdout)
+
+
+# --- AI channel on its own Google account (Personal mode refuses brand channels, 403 client_user_mismatch) ---
+def test_channel_own_client_is_used_and_alg_client_untouched():
+    g = FakeGoogle()
+    env = {**ENV_YT, "YT_CLIENT_ID_AI_VI": "cid-AI", "YT_CLIENT_SECRET_AI_VI": "cs-AI", "YT_REFRESH_TOKEN_AI_VI": "rtok-AI"}
+    yt_short.publish(dict(AI_ITEM), env, [].append, call=g, fetch=lambda u: b"x")
+    form = g.calls[0][2]
+    assert b"cid-AI" in form and b"cs-AI" in form and b"csecret-XYZ" not in form
+    g2 = FakeGoogle()
+    yt_short.publish(dict(ITEM), env, [].append, call=g2, fetch=lambda u: b"x")
+    assert b"cid-AI" not in g2.calls[0][2] and b"rtok-SECRET" in g2.calls[0][2]
+
+
+def test_login_channel_mode_never_writes_alg_secrets(tmp_path):
+    import subprocess
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"installed": {"client_id": "202450617280-x.apps.googleusercontent.com", "client_secret": "s"}}))
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "yt_login.py"), str(f), "--channel", "ai_vi"],
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode != 0 and "client của kênh ALG" in (r.stderr + r.stdout)
+    src = (ROOT / "tools" / "yt_login.py").read_text()
+    block = src[src.index("    if channel:  # channel on its OWN"):src.index("    else:\n        values")]
+    assert '"YT_CLIENT_ID"' not in block and '"YT_CLIENT_SECRET"' not in block and '"YT_REFRESH_TOKEN"' not in block
