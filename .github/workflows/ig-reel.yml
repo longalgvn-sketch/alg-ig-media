@@ -5,6 +5,8 @@ name: ig-reel
 # No third-party actions; tokens only via env, never echoed.
 # YouTube Shorts (anh 16/12): items with a "youtube" block also go to YouTube after the same gate.
 #   Secrets YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (tools/yt_login.py on anh's PC). mode=ytcheck tests them, no upload.
+# LinkedIn personal profile (anh 16/12): items with a "linkedin" block also post there after the same gate.
+#   Secrets LI_ACCESS_TOKEN (60 days, docs/HUONG_DAN_LINKEDIN.md), LI_CLIENT_ID/LI_CLIENT_SECRET (expiry warning). mode=licheck, no post.
 on:
   schedule:
     - cron: "0 0 * * *"
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: pair | preview | publish | ytcheck
+        description: pair | preview | publish | ytcheck | licheck
         default: preview
       dry_run:
         description: "true = no Telegram send / no Instagram call"
@@ -49,6 +51,9 @@ jobs:
           YT_REFRESH_TOKEN_AI_VI: ${{ secrets.YT_REFRESH_TOKEN_AI_VI }}
           YT_CLIENT_ID_AI_VI: ${{ secrets.YT_CLIENT_ID_AI_VI }}
           YT_CLIENT_SECRET_AI_VI: ${{ secrets.YT_CLIENT_SECRET_AI_VI }}
+          LI_ACCESS_TOKEN: ${{ secrets.LI_ACCESS_TOKEN }}
+          LI_CLIENT_ID: ${{ secrets.LI_CLIENT_ID }}
+          LI_CLIENT_SECRET: ${{ secrets.LI_CLIENT_SECRET }}
           IN_MODE: ${{ inputs.mode }}
           IN_DRY: ${{ inputs.dry_run }}
         run: |
