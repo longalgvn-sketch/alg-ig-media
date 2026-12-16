@@ -175,3 +175,94 @@ def test_main_preview_pairs_by_code_only(monkeypatch, tmp_path):
     assert (tmp_path / "tg_chat_id").read_text() == "5"
     saved = json.loads((q / "x.json").read_text())
     assert isinstance(saved["preview_sent_at"], int) and saved["preview_date"]
+
+
+# --- pairing diagnostics 16/12 (anh's paste): public-log safe, one specific cause -----------------
+CODE = "Zq7-k2Lm9x"
+
+
+def _pm(cid, text):
+    return {"message": {"chat": {"id": cid, "type": "private", "username": "someone"}, "text": text}}
+
+
+def test_diagnostics_only_counts_and_booleans():
+    d = ig_reel.pair_diagnostics([_pm(5, CODE), _pm(9, "hi")], CODE, "alg_ig_preview_bot", "")
+    assert d["updates"] == 2 and d["private_messages"] == 2 and d["distinct_private_chats"] == 2
+    assert d["exact_matches"] == 1 and d["loose_match"] and d["code_len_ge_10"] and d["bot_username_ok"]
+    assert not d["webhook_set"]
+    dump = repr(d)
+    for secret in (CODE, "hi", "5", "9", "someone"):
+        assert f"'{secret}'" not in dump and f"={secret}" not in dump
+    assert all(isinstance(v, (bool, int)) for v in d.values())
+
+
+def test_pair_cause_names_one_specific_cause():
+    ok = [_pm(5, CODE)]
+    assert "another bot" in ig_reel.pair_cause(ig_reel.pair_diagnostics(ok, CODE, "other_bot", ""))
+    assert "webhook" in ig_reel.pair_cause(ig_reel.pair_diagnostics(ok, CODE, "alg_ig_preview_bot", "https://x"))
+    assert "shorter than 10" in ig_reel.pair_cause(ig_reel.pair_diagnostics(ok, "short", "alg_ig_preview_bot", ""))
+    assert "no pending updates" in ig_reel.pair_cause(ig_reel.pair_diagnostics([], CODE, "alg_ig_preview_bot", ""))
+    loose = [_pm(5, CODE.lower() + " ")]
+    assert "case/spaces" in ig_reel.pair_cause(ig_reel.pair_diagnostics(loose, CODE, "alg_ig_preview_bot", ""))
+    assert "differ" in ig_reel.pair_cause(ig_reel.pair_diagnostics([_pm(5, "nope")], CODE, "alg_ig_preview_bot", ""))
+    assert ig_reel.pair_cause(ig_reel.pair_diagnostics(ok, CODE, "alg_ig_preview_bot", "")) is None
+    assert ig_reel.pair_chat_id(loose, CODE) is None   # pairing itself stays exact-match
+
+
+def test_main_pair_prints_no_secrets(monkeypatch, tmp_path, capsys):
+    q = tmp_path / "q"
+    q.mkdir()
+    monkeypatch.setattr(ig_reel, "load_queue", lambda qdir=q: [])
+
+    def fake_tg(tok, method, data=None, call=None):
+        return {"getUpdates": {"result": [_pm(123456, "wrong text here")]}, "getMe": {"result": {"username": "alg_ig_preview_bot"}},
+                "getWebhookInfo": {"result": {"url": ""}}}[method]
+    monkeypatch.setattr(ig_reel, "tg", fake_tg)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "bot-secret-token")
+    monkeypatch.setenv("TELEGRAM_PAIR_CODE", CODE)
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    assert ig_reel.main("pair") == 1
+    out = capsys.readouterr().out
+    assert "differ" in out and "diag exact_matches=0" in out
+    for secret in (CODE, "123456", "wrong text", "bot-secret-token", "someone"):
+        assert secret not in out
+
+
+def test_publish_without_ig_token_still_records_huy(monkeypatch, tmp_path):
+    q = tmp_path / "q"
+    q.mkdir()
+    import time as _t
+    today = ig_reel.datetime.now(ig_reel.VN).strftime("%Y-%m-%d")
+    sent = int(_t.time()) - 7200
+    (q / "x.json").write_text(json.dumps({**ITEM, "publish_date": "2000-01-01", "preview_date": today, "preview_sent_at": sent}))
+    monkeypatch.setattr(ig_reel, "load_queue", lambda qdir=q: [(p, json.loads(p.read_text())) for p in q.glob("*.json")])
+    ups = [{"message": {"chat": {"id": 5, "type": "private"}, "date": sent + 60, "text": "HUY"}}]
+    monkeypatch.setattr(ig_reel, "tg", lambda tok, method, data=None, call=None: {"result": ups} if method == "getUpdates" else {})
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "b")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "5")
+    monkeypatch.delenv("IG_ACCESS_TOKEN", raising=False)
+    assert ig_reel.main("publish") == 0
+    assert json.loads((q / "x.json").read_text())["status"] == "vetoed"
+    ups.clear()
+    (q / "x.json").write_text(json.dumps({**ITEM, "publish_date": "2000-01-01", "preview_date": today, "preview_sent_at": sent}))
+    assert ig_reel.main("publish") == 1   # no HUY, no token -> fail, nothing published
+    assert json.loads((q / "x.json").read_text())["status"] == "approved"
+
+
+def test_http_errors_never_carry_tokens():
+    u = "https://api.telegram.org/bot123456:ABC-secret/getMe"
+    assert "ABC-secret" not in ig_reel.safe_url(u) and ig_reel.safe_url(u).endswith("/bot***/getMe")
+    assert "SECRETVAL" not in ig_reel.safe_url("https://graph.instagram.com/refresh_access_token?access_token=SECRETVAL")
+    import urllib.error
+    import urllib.request
+
+    def boom(*a, **k):
+        raise urllib.error.HTTPError(u, 401, "x", {}, __import__("io").BytesIO(b"unauthorized"))
+    orig = urllib.request.urlopen
+    urllib.request.urlopen = boom
+    try:
+        with pytest.raises(RuntimeError) as e:
+            ig_reel.http("GET", u)
+        assert "ABC-secret" not in str(e.value)
+    finally:
+        urllib.request.urlopen = orig

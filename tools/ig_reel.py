@@ -14,6 +14,7 @@ Docs (opened 16/12/2026): developers.facebook.com/docs/instagram-platform/conten
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -39,7 +40,14 @@ def http(method, url, data=None, headers=None):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"HTTP {e.code} {url.split('?')[0]}: {e.read().decode()[:500]}") from None
+        raise RuntimeError(f"HTTP {e.code} {safe_url(url)}: {e.read().decode()[:500]}") from None
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"network error {safe_url(url)}: {e.reason}") from None
+
+
+def safe_url(url):
+    """Drop the query (may hold a token) and the Telegram bot token in the path (/bot<TOKEN>/method)."""
+    return re.sub(r"/bot[^/]+/", "/bot***/", url.split("?")[0])
 
 
 def check_item(item):
@@ -96,6 +104,51 @@ def pair_chat_id(updates, code):
     ids = {u["message"]["chat"]["id"] for u in updates
            if u.get("message", {}).get("chat", {}).get("type") == "private" and (u["message"].get("text") or "").strip() == code}
     return ids.pop() if len(ids) == 1 else None
+
+
+EXPECTED_BOT = "alg_ig_preview_bot"
+
+
+def _norm(t):
+    return "".join((t or "").split()).casefold()
+
+
+def pair_diagnostics(updates, code, bot_username, webhook_url):
+    """Safe for public logs: only counts and booleans. Never message text, code, chat id, usernames or token."""
+    msgs = [u.get("message") or u.get("edited_message") or {} for u in updates]
+    private = [m for m in msgs if m.get("chat", {}).get("type") == "private"]
+    return {
+        "bot_username_ok": bot_username == EXPECTED_BOT,
+        "webhook_set": bool(webhook_url),
+        "updates": len(updates),
+        "update_kinds_other_than_message": sum(1 for u in updates if "message" not in u),
+        "private_messages": len(private),
+        "distinct_private_chats": len({m["chat"].get("id") for m in private}),
+        "code_len_ge_10": len(code or "") >= 10,
+        "exact_matches": sum(1 for m in private if code and (m.get("text") or "").strip() == code),
+        "loose_match": any(code and _norm(m.get("text")) == _norm(code) for m in private),
+    }
+
+
+def pair_cause(d):
+    """One specific cause from the diagnostics, or None when pairing can work."""
+    if not d["bot_username_ok"]:
+        return "TELEGRAM_BOT_TOKEN belongs to another bot (not @alg_ig_preview_bot)"
+    if d["webhook_set"]:
+        return "a webhook is set on the bot, so getUpdates gets nothing - remove it (deleteWebhook)"
+    if not d["code_len_ge_10"]:
+        return "TELEGRAM_PAIR_CODE missing or shorter than 10 characters"
+    if d["updates"] == 0:
+        return "bot has no pending updates: send the code to the bot again (Telegram keeps them 24 h)"
+    if d["private_messages"] == 0:
+        return "updates exist but none is a private message to the bot"
+    if d["exact_matches"] == 0 and d["loose_match"]:
+        return "a message matches only after ignoring case/spaces: retype the code exactly as the secret"
+    if d["exact_matches"] == 0:
+        return "no private message equals the code: secret and sent text differ"
+    if d["distinct_private_chats"] > 1 and d["exact_matches"] > 1:
+        return "code sent from more than one chat - refused as ambiguous"
+    return None
 
 
 def publish_gate(item, today, now_unix, chat, updates, updates_ok):
@@ -180,9 +233,22 @@ def main(mode, dry_run=False):
             print(f"getUpdates failed: {str(e)[:200]}")
 
     if mode == "pair":
-        cid = pair_chat_id(updates, env.get("TELEGRAM_PAIR_CODE", "").strip())
+        code = env.get("TELEGRAM_PAIR_CODE", "").strip()
+        if not (tg_token and updates_ok):
+            print("FAIL: TELEGRAM_BOT_TOKEN missing or getUpdates failed")
+            return 1
+        try:
+            username = tg(tg_token, "getMe").get("result", {}).get("username")
+            webhook = tg(tg_token, "getWebhookInfo").get("result", {}).get("url", "")
+        except Exception as e:
+            print(f"FAIL: getMe/getWebhookInfo error {str(e)[:120]}")
+            return 1
+        d = pair_diagnostics(updates, code, username, webhook)
+        for k, v in d.items():
+            print(f"diag {k}={v}")
+        cid = pair_chat_id(updates, code)
         if not cid:
-            print("FAIL: no private chat sent the pairing code (or code missing/short/ambiguous)")
+            print(f"FAIL: {pair_cause(d) or 'unknown - see diag lines'}")
             return 1
         print(f"::add-mask::{cid}")
         Path(env.get("RUNNER_TEMP", "/tmp"), "tg_chat_id").write_text(str(cid))
@@ -240,6 +306,10 @@ def main(mode, dry_run=False):
         if dry_run:
             print("publish dry-run OK (no API call)")
             return 0
+        if not env.get("IG_ACCESS_TOKEN"):  # checked after the gate, so a HUY is still recorded
+            notify(f"KHÔNG đăng {item['id']}: thiếu IG_ACCESS_TOKEN")
+            print("FAIL: IG_ACCESS_TOKEN missing - nothing published")
+            return 1
         try:
             media_id = ig_publish(env["IG_ACCESS_TOKEN"], item)
         except Exception as e:  # report, keep approved so the next run retries
