@@ -19,6 +19,7 @@ jobs:
       - name: Tests
         working-directory: repo
         run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           python3 -m pip install -q pytest
           python3 -m pytest -q tests
           python3 tools/ig_reel.py preview --dry-run
