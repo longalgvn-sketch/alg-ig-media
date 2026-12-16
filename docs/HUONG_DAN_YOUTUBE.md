@@ -31,7 +31,7 @@ https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest bản 20261215 — 
 
 ## Kênh thứ 2: kênh AI tiếng Việt (khoá `ai_vi`)
 1. Trên long.algvn tạo thêm kênh (YouTube → Cài đặt → Thêm hoặc quản lý kênh → Tạo kênh). Không dùng chữ «Claude»/logo Anthropic trong tên.
-2. Chạy lại `py yt_login.py "<tệp JSON của dự án Personal mode>" --channel ai_vi`, ở màn hình Google chọn ĐÚNG kênh mới.
+2. Chạy lại `py yt_login.py "<ĐÚNG tệp JSON đã dùng cho kênh ALG>" --channel ai_vi` (tệp khác thì khoá không chạy), ở màn hình Google chọn ĐÚNG kênh mới.
    Chỉ lưu 1 khoá `YT_REFRESH_TOKEN_AI_VI` (client dùng chung).
 3. Chạy `ytcheck`: log in ra cả 2 kênh. Rồi đổi `approved` của mục hàng đợi kênh này thành true.
 Mục hàng đợi chỉ cho kênh này: `"instagram": false` + `"youtube": {..., "channel": "ai_vi"}`.

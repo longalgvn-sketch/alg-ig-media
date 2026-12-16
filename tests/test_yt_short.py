@@ -207,3 +207,8 @@ def test_youtube_only_item_never_goes_to_instagram(monkeypatch, tmp_path):
     assert ig_reel.due_item([(f, saved)], "2026-12-17") == (None, None)
     t = ig_reel.preview_caption(AI_ITEM, True, True)
     assert "không dành cho Instagram" in t and "kênh ai_vi" in t
+
+
+def test_instagram_flag_must_be_bool():
+    assert ig_reel.check_item({**AI_ITEM, "instagram": "false"})
+    assert ig_reel.check_item(AI_ITEM) == []

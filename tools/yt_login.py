@@ -67,9 +67,9 @@ def main(argv):
     channel = None
     if "--channel" in argv:
         i = argv.index("--channel")
-        channel = argv[i + 1]
+        channel = argv[i + 1] if i + 1 < len(argv) else ""
         argv = argv[:i] + argv[i + 2:]
-    if len(argv) != 2 or (channel and not channel.replace("_", "").isalnum()):
+    if len(argv) != 2 or (channel is not None and channel not in ("ai_vi",)):
         raise SystemExit(__doc__)
     client_id, client_secret = load_client(argv[1])
     verifier = secrets.token_urlsafe(64)

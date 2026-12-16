@@ -74,6 +74,8 @@ def check_item(item):
         datetime.strptime(item["publish_date"], "%Y-%m-%d")
     except ValueError:
         errs.append("publish_date must be YYYY-MM-DD")
+    if "instagram" in item and not isinstance(item["instagram"], bool):
+        errs.append("instagram must be true or false")
     errs += yt_short.check_block(item)
     return errs
 
