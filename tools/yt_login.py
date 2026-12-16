@@ -9,7 +9,7 @@ Flow: OAuth 2.0 for desktop apps, loopback redirect http://127.0.0.1:<random por
 the Desktop client type), PKCE S256, scopes youtube.upload + youtube.readonly, access_type=offline + prompt=consent
 so Google returns a refresh token.
 Never prints a secret. If the GitHub CLI (gh) is installed and logged in, it sets YT_CLIENT_ID, YT_CLIENT_SECRET,
-YT_REFRESH_TOKEN on longalgvn-sketch/alg-ig-media itself; otherwise it writes them to yt_secrets_PASTE_THEN_DELETE.txt.
+YT_REFRESH_TOKEN (or the *_AI_VI three with --channel ai_vi) on longalgvn-sketch/alg-ig-media itself; otherwise it writes them to yt_secrets_PASTE_THEN_DELETE.txt.
 """
 import base64
 import hashlib
