@@ -11,6 +11,9 @@ name: ig-reel
 #   Secret BUFFER_API_KEY (docs/HUONG_DAN_BUFFER.md). mode=buffercheck introspects the schema, no post.
 on:
   schedule:
+    # hourly 07:23-13:23 VN (GitHub ran 17/12 schedules 3.5 h / 6 h late); tools/ig_reel.py auto picks preview (from 7h)
+    # or publish (from 9h, after the veto window). The 0 0 / 0 2 lines also run auto.
+    - cron: "23 0-6 * * *"
     - cron: "0 0 * * *"
     - cron: "0 2 * * *"
   workflow_dispatch:
@@ -72,8 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            SCHEDULE=$(python3 -c "import json,os; print(json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('schedule',''))")
-            if [ "$SCHEDULE" = "0 0 * * *" ]; then MODE=preview; else MODE=publish; fi; DRY=""
+            MODE=auto; DRY=""
           else
             MODE="$IN_MODE"; DRY=$([ "$IN_DRY" = "true" ] && echo --dry-run || echo "")
           fi
