@@ -282,3 +282,8 @@ def test_only_alg_channel_resumed():
         assert yt_short.publish(dict(AI_ITEM), {**ENV_YT, "YT_REFRESH_TOKEN_AI_VI": "r"}, [].append) == 0
     finally:
         yt_short.PAUSED, yt_short.RESUMED = False, set()
+
+
+def test_caption_max_5_hashtags():
+    assert ig_reel.check_item({**ITEM, "caption": ITEM["caption"] + " #a #b #c #d #e #f"})
+    assert ig_reel.check_item({**ITEM, "caption": ITEM["caption"] + " #a #b #c #d #e"}) == []
