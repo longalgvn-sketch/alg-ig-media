@@ -18,9 +18,15 @@ T0 = 1_800_000_000
 SCHEMA = {
     "CreatePostInput": {"inputFields": [{"name": n, "type": {"name": t}} for n, t in
                                         (("text", "String"), ("channelId", "ChannelId"), ("mode", "ShareMode"),
-                                         ("assets", "AssetsInput"), ("metadata", "PostInputMetaData"))]},
+                                         ("schedulingType", "SchedulingType"), ("assets", "AssetInput"),
+                                         ("metadata", "PostInputMetaData"))]},
     "ShareMode": {"enumValues": [{"name": "shareNow"}, {"name": "customScheduled"}]},
-    "AssetsInput": {"inputFields": [{"name": "videos", "type": {"kind": "LIST", "ofType": {"name": "VideoAssetInput"}}}]},
+    "AssetInput": {"inputFields": [{"name": "video", "type": {"name": "VideoAssetInput"}}]},
+    "VideoAssetInput": {"inputFields": [{"name": "id", "type": {"name": "AssetId"}}]},
+    "PostInputMetaData": {"inputFields": [{"name": "instagram", "type": {"name": "InstagramPostMetadataInput"}},
+                                          {"name": "facebook", "type": {"name": "FacebookPostMetadataInput"}}]},
+    "InstagramPostMetadataInput": {"inputFields": [{"name": n, "type": {"name": "X"}} for n in ("type", "shouldShareToFeed", "isAiGenerated")]},
+    "FacebookPostMetadataInput": {"inputFields": [{"name": "type", "type": {"name": "PostTypeFacebook"}}]},
     "Query": {"fields": [{"name": "channels"}]},
     "Mutation": {"fields": [{"name": "createPost", "type": {"kind": "NON_NULL", "ofType": {"name": "PostActionPayload"}}}]},
     "PostActionPayload": {"possibleTypes": [{"name": "PostActionSuccess", "fields": [{"name": "post"}]},
@@ -67,23 +73,52 @@ def test_schema_report_passes_and_fails(monkeypatch):
     assert not ok and any("MISSING" in ln for ln in lines)
 
 
+def fake_raw(log=None, fail=False):
+    def raw(method, url, key, body=b"", headers=None):
+        assert key == "bufkey-SECRET"
+        if log is not None:
+            log.append((method, url, headers or {}))
+        if method == "POST":
+            return 201, {"Location": "https://uploads.buffer.com/uploads/U1"}, ""
+        return (500, {}, "boom") if fail else (200, {}, '{"id": "asset9", "status": "ready"}')
+    return raw
+
+
 def test_publish_sends_reel_share_now(monkeypatch):
     fake = FakeBuffer()
     monkeypatch.setattr(buffer_post, "gql", fake)
+    monkeypatch.setattr(buffer_post, "_raw", fake_raw())
+    import yt_short
+    monkeypatch.setattr(yt_short, "video_bytes", lambda it, fetch=None: b"mp4")
     it, said = dict(ITEM), []
     assert buffer_post.publish(it, ENV, said.append) == 0
     q, v = fake.calls[-1]
     assert "... on PostActionSuccess { post { id } }" in q and "... on InvalidInputError { message }" in q
     inp = v["input"]
-    assert inp["mode"] == "shareNow" and inp["channelId"] == "ch1" and inp["assets"]["videos"][0]["url"] == ITEM["video_url"]
-    assert inp["metadata"]["instagram"]["type"] == "reel" and inp["text"] == ITEM["caption"]
+    assert inp["mode"] == "shareNow" and inp["channelId"] == "ch1" and inp["assets"] == {"video": {"id": "asset9"}}
+    assert inp["metadata"]["instagram"] == {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": True}
+    assert inp["text"] == ITEM["caption"] and inp["schedulingType"] == "automatic"
     assert it["buffer_status"] == "sent" and it["buffer_post_id"] == "p9"
     fb = {**ITEM, "buffer": {"channel_id": "ch2", "service": "facebook"}}
-    assert buffer_post.publish(fb, ENV, said.append) == 0 and "metadata" not in fake.calls[-1][1]["input"]
+    assert buffer_post.publish(fb, ENV, said.append) == 0
+    assert fake.calls[-1][1]["input"]["metadata"] == {"facebook": {"type": "reel"}}
+
+
+def test_upload_sends_org_metadata_and_fails_closed():
+    log = []
+    assert buffer_post.upload("bufkey-SECRET", "o1", b"abc", fake_raw(log)) == "asset9"
+    assert log[0][2]["Upload-Length"] == "3" and "organizationId bzE=" in log[0][2]["Upload-Metadata"]
+    assert log[1][0] == "PATCH" and log[1][1].endswith("/U1")
+    import pytest
+    with pytest.raises(RuntimeError):
+        buffer_post.upload("bufkey-SECRET", "o1", b"abc", fake_raw(fail=True))
 
 
 def test_errors_keep_item_pending_and_never_leak_key(monkeypatch, capsys):
     said = []
+    monkeypatch.setattr(buffer_post, "_raw", fake_raw())
+    import yt_short
+    monkeypatch.setattr(yt_short, "video_bytes", lambda it, fetch=None: b"mp4")
     for fake in (FakeBuffer(fail=True), FakeBuffer(result={"__typename": "InvalidInputError", "message": "video too long"})):
         monkeypatch.setattr(buffer_post, "gql", fake)
         it = dict(ITEM)
@@ -103,6 +138,9 @@ def _queue(monkeypatch, tmp_path, item, ups, fake):
     monkeypatch.setattr(ig_reel, "load_queue", lambda qdir=q: [(p, json.loads(p.read_text())) for p in q.glob("*.json")])
     monkeypatch.setattr(ig_reel, "tg", lambda tok, method, data=None, call=None: {"result": ups} if method == "getUpdates" else {})
     monkeypatch.setattr(buffer_post, "gql", fake)
+    monkeypatch.setattr(buffer_post, "_raw", fake_raw())
+    import yt_short
+    monkeypatch.setattr(yt_short, "video_bytes", lambda it, fetch=None: b"mp4")
     monkeypatch.setattr(ig_reel.time, "time", lambda: T0 + 2 * 3600)
     return q / "x.json"
 
