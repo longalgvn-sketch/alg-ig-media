@@ -274,7 +274,36 @@ def _save(path, item):
     path.write_text(json.dumps(item, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+PREVIEW_HOUR, PUBLISH_HOUR = 7, 9  # VN
+
+
+def veto_wait_minutes(item):
+    wait = item.get("min_veto_minutes", MIN_VETO_MINUTES)
+    if not isinstance(wait, int) or wait < 0 or (wait < MIN_VETO_MINUTES and not item.get("min_veto_note")):
+        wait = MIN_VETO_MINUTES
+    return wait
+
+
+def auto_mode(queue, today, now_vn, now_unix):
+    """Pick the step for an hourly run: preview once a day from 07:00 VN; publish from 09:00 VN and after the
+    item's veto window since the recorded preview (publish_gate still checks everything again)."""
+    _, item = due_item(queue, today)
+    if not item:
+        return "preview", "nothing due"  # preview path prints 'no approved Reel due' and exits
+    if item.get("preview_date") != today:
+        if now_vn.hour < PREVIEW_HOUR:
+            return "wait", "before 07:00 VN"
+        return "preview", "no preview yet today"
+    if now_vn.hour < PUBLISH_HOUR:
+        return "wait", "before 09:00 VN"
+    sent = item.get("preview_sent_at")
+    if isinstance(sent, int) and now_unix - sent < veto_wait_minutes(item) * 60:
+        return "wait", "veto window still open"
+    return "publish", "preview sent, after 09:00"
+
+
 def main(mode, dry_run=False):
+    auto = mode == "auto"
     env = os.environ
     now = datetime.now(VN)
     today = now.strftime("%Y-%m-%d")
@@ -342,7 +371,12 @@ def main(mode, dry_run=False):
             except Exception as e:
                 print(f"notify failed: {str(e)[:200]}")
 
-    if mode == "preview" and not dry_run and li_post.has_creds(env):  # daily: warn anh 7 days before the 60-day LinkedIn token ends
+    if mode == "auto":  # hourly cron, robust to GitHub's late schedules (17/12 runs started 3.5 h and 6 h late)
+        mode, why = auto_mode(queue, today, now, int(time.time()))
+        print(f"auto -> {mode} ({why})")
+        if mode == "wait":
+            return 0
+    if mode == "preview" and not dry_run and li_post.has_creds(env) and (not auto or now.hour == PREVIEW_HOUR):  # daily: warn anh 7 days before the 60-day LinkedIn token ends
         warn = li_post.expiry_warning(env)
         if warn:
             print("linkedin token: expiry warning sent")
