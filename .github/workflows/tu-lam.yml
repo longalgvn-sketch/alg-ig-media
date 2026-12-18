@@ -1,0 +1,86 @@
+name: tu-lam
+# Weekly filler (anh 18/12 «ok làm 1 + 2»): when anh sends no new clips, keep each channel at 3 posts/week.
+# Saturday 01:00 UTC (08:00 VN): fill NEXT week (Mon..Sun) with diagram Reels from noi_dung/ (AI voice, labeled).
+# Each item still goes through ig-reel: 7h Telegram preview, HUY cancels, silence = posted 9h via Buffer.
+# Free only: Pillow + ffmpeg + piper-tts (voices from huggingface.co/rhasspy/piper-voices). 0 Comfy credits.
+on:
+  schedule:
+    - cron: "0 1 * * 6"
+  workflow_dispatch:
+    inputs:
+      tuan:
+        description: "Monday YYYY-MM-DD (empty = next Monday)"
+        default: ""
+      dry:
+        description: "true = plan + caption checks only, nothing written"
+        default: "true"
+permissions:
+  contents: write
+concurrency:
+  group: tu-lam
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+          python3 -m pip install -q piper-tts pillow pytest
+      - name: Tests
+        working-directory: repo
+        run: python3 -m pytest -q tests/test_tu_lam.py
+      - name: Fill the week
+        working-directory: repo
+        env:
+          BANNED_NAMES: ${{ secrets.BANNED_NAMES }}
+          IN_TUAN: ${{ inputs.tuan }}
+          IN_DRY: ${{ inputs.dry }}
+        run: |
+          set -euo pipefail
+          ARGS=""
+          if [ -n "${IN_TUAN:-}" ]; then ARGS="--tuan $IN_TUAN"; fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${IN_DRY:-true}" = "true" ]; then ARGS="$ARGS --dry"; fi
+          python3 tools/tu_lam.py lap $ARGS | tee "$RUNNER_TEMP/tu_lam.json"
+      - name: Commit new Reels + queue
+        working-directory: repo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reels noi_dung/da_dung.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "tu-lam: weekly filler Reels [skip ci]"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          for i in 1 2 3; do  # ig-reel may have pushed a queue status meanwhile: rebase on it, never force
+            if git -c http.extraHeader="Authorization: basic $AUTH" push -q origin HEAD:main; then exit 0; fi
+            git -c http.extraHeader="Authorization: basic $AUTH" fetch -q --depth 20 origin main && git rebase -q origin/main
+          done
+          exit 1
+      - name: Tell anh on Telegram
+        if: always()
+        working-directory: repo
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "tools")
+          import ig_reel
+          tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+          p = os.path.join(os.environ["RUNNER_TEMP"], "tu_lam.json")
+          r = json.load(open(p)) if os.path.exists(p) and os.path.getsize(p) else {"ok": False, "error": "no output"}
+          if r.get("dry") or not (tok and chat):
+              sys.exit(0)
+          rows = "\n".join(f"- {m['date']} {m['kenh']}: {m['topic']}" for m in r.get("made", []))
+          head = "Tự làm bài tuần " + r.get("week", "?") + (" (ĐẠT)" if r.get("ok") else " (CÓ LỖI, xem Actions)")
+          ig_reel.tg(tok, "sendMessage", {"chat_id": chat, "text": f"{head}\n{rows or 'Không thiếu bài.'}\nMỗi bài có xem trước 7h, gõ HUY để huỷ."})
+          PY

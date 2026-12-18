@@ -1,0 +1,87 @@
+"""tu_lam: weekly gap planner, topic banks and captions (no ffmpeg/piper needed; the full build is checked by hand)."""
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import ig_reel  # noqa: E402
+import tu_lam  # noqa: E402
+
+MON = dt.date(2026, 12, 21)
+
+
+def ig(day, **kw):
+    return {"publish_date": day, "status": "approved", **kw}
+
+
+def fb(day, **kw):
+    return {"publish_date": day, "status": "approved", "instagram": False,
+            "buffer": {"channel_id": tu_lam.CHANNELS["giuong_sat"]["buffer"]["channel_id"], "service": "facebook"}, **kw}
+
+
+def test_empty_week_gets_3_per_channel_one_per_day():
+    slots = tu_lam.plan_week([], MON)
+    assert sum(1 for k, _ in slots if k == "ig") == 3
+    assert sum(1 for k, _ in slots if k == "giuong_sat") == 3
+    days = [d for _, d in slots]
+    assert len(days) == len(set(days))
+    assert all(d.weekday() in tu_lam.CHANNELS[k]["days"] for k, d in slots)
+
+
+def test_existing_posts_count_and_vetoed_do_not():
+    q = [ig("2026-12-21"), ig("2026-12-23"), ig("2026-12-25"), fb("2026-12-22"), fb("2026-12-24", buffer_status="vetoed")]
+    slots = tu_lam.plan_week(q, MON)
+    assert [k for k, _ in slots] == ["giuong_sat", "giuong_sat"]
+    assert "2026-12-22" not in [d.isoformat() for _, d in slots]  # day already taken by a live item
+
+
+def test_anh_clip_on_a_day_blocks_that_day():
+    slots = tu_lam.plan_week([ig("2026-12-23")], MON)
+    ig_days = [d.isoformat() for k, d in slots if k == "ig"]
+    assert ig_days == ["2026-12-21", "2026-12-25"]
+
+
+def test_not_monday_refused():
+    with pytest.raises(tu_lam.TuLamError):
+        tu_lam.week_of(dt.date(2026, 12, 22))
+
+
+@pytest.mark.parametrize("kenh", list(tu_lam.CHANNELS))
+def test_bank_valid_captions_pass_and_slides_draw(kenh):
+    bank = json.loads((tu_lam.BANKS / tu_lam.CHANNELS[kenh]["bank"]).read_text(encoding="utf-8"))
+    ids = [t["id"] for t in bank]
+    assert len(ids) == len(set(ids)) and len(ids) >= 6
+    for t in bank:
+        assert t.get("source"), t["id"]
+        cap, checks = tu_lam.caption_for(t, kenh)
+        assert all(v["ok"] for v in checks.values()), (t["id"], checks)
+        assert len(cap) <= ig_reel.IG_CAPTION_MAX
+        for s in t["slides"]:
+            assert len(s["say"].split()) <= 13, (t["id"], s["say"])
+            im = tu_lam.draw(s)
+            assert im.size == (1080, 1920)
+
+
+def test_queue_item_passes_ig_reel_checks():
+    for kenh in tu_lam.CHANNELS:
+        it = tu_lam.queue_item("20261221-x", kenh, MON, "Tip. 🎙️ Voiceover generated with AI. #a")
+        assert ig_reel.check_item(it) == []
+        assert it["is_ai_generated"] is True and it["approved"] is True
+        assert tu_lam.channel_of(it) == kenh
+
+
+def test_used_topics_never_repeat():
+    bank = [{"id": "a"}, {"id": "b"}]
+    assert tu_lam.next_topic(bank, {"a"})["id"] == "b"
+    with pytest.raises(tu_lam.TuLamError):
+        tu_lam.next_topic(bank, {"a", "b"})
+
+
+def test_vi_caption_blocks_price_words():
+    t = {"caption": {"hook": "Giá chỉ 2 triệu", "body": "x", "share_who": "ai đó", "hashtags": ["#a"]}}
+    _, checks = tu_lam.caption_vi(t)
+    assert not checks["never_on_post"]["ok"]
