@@ -1,5 +1,5 @@
 name: ig-reel
-# Reel auto-post (moved from alg-ig 16/12: alg-ig Actions blocked by billing): 00:00 UTC (07:00 VN) Telegram preview, 02:00 UTC (09:00 VN) publish unless anh wrote HUY.
+# Reel auto-post (moved from alg-ig 16/12: alg-ig Actions blocked by billing): hourly cron, mode auto = Telegram preview from 07:00 VN, publish from 09:00 VN unless anh wrote HUY.
 # Secrets: IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (set once by mode=pair from TELEGRAM_PAIR_CODE via GH_SECRETS_PAT).
 # Publish fails closed: no recorded preview today / no chat id / getUpdates error => nothing is posted.
 # No third-party actions; tokens only via env, never echoed.
@@ -9,12 +9,14 @@ name: ig-reel
 #   Secrets LI_ACCESS_TOKEN (60 days, docs/HUONG_DAN_LINKEDIN.md), LI_CLIENT_ID/LI_CLIENT_SECRET (expiry warning). mode=licheck, no post.
 on:
   schedule:
+    # hourly 07:23-13:23 VN, off the top of the hour; tools/ig_reel.py auto picks preview (from 7h) or publish (from 9h, >=60 min after preview)
+    - cron: "23 0-6 * * *"
     - cron: "0 0 * * *"
     - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: pair | preview | publish | ytcheck | licheck
+        description: auto | pair | preview | publish | ytcheck | licheck
         default: preview
       dry_run:
         description: "true = no Telegram send / no Instagram call"
@@ -59,8 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            SCHEDULE=$(python3 -c "import json,os; print(json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('schedule',''))")
-            if [ "$SCHEDULE" = "0 0 * * *" ]; then MODE=preview; else MODE=publish; fi; DRY=""
+            MODE=auto; DRY=""
           else
             MODE="$IN_MODE"; DRY=$([ "$IN_DRY" = "true" ] && echo --dry-run || echo "")
           fi

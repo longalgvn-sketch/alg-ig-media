@@ -274,3 +274,28 @@ def test_preview_text_never_promises_post_without_ig_token():
     yes = ig_reel.preview_caption(ITEM, True)
     assert "tự đăng lúc 9h" in yes and "CHƯA" not in yes
     assert no.endswith(ITEM["caption"]) and yes.endswith(ITEM["caption"])
+
+
+# --- 18/12: GitHub schedules ran 3.5 h and 6 h late on 17/12 -> hourly cron + auto mode ---------------
+def _vn(h):
+    return ig_reel.datetime(2026, 12, 17, h, 30, tzinfo=ig_reel.VN)
+
+
+def test_auto_mode_preview_then_publish_whatever_the_delay(tmp_path):
+    p = tmp_path / "x.json"
+    item = {**ITEM, "publish_date": "2026-12-17"}
+    q = [(p, item)]
+    assert ig_reel.auto_mode(q, "2026-12-17", _vn(6), 0)[0] == "wait"
+    assert ig_reel.auto_mode(q, "2026-12-17", _vn(7), 0)[0] == "preview"
+    assert ig_reel.auto_mode(q, "2026-12-17", _vn(13), 0)[0] == "preview"   # very late run still previews first
+    sent = int(_vn(7).timestamp())
+    q = [(p, {**item, "preview_date": "2026-12-17", "preview_sent_at": sent})]
+    assert ig_reel.auto_mode(q, "2026-12-17", _vn(8), sent + 3600)[0] == "wait"      # never before 9h
+    assert ig_reel.auto_mode(q, "2026-12-17", _vn(9), sent + 7200)[0] == "publish"
+    late = [(p, {**item, "preview_date": "2026-12-17", "preview_sent_at": int(_vn(12).timestamp())})]
+    assert ig_reel.auto_mode(late, "2026-12-17", _vn(12), int(_vn(12).timestamp()) + 600)[0] == "wait"  # 60-min window
+
+
+def test_schedule_runs_auto_hourly():
+    wf = (ROOT / ".github" / "workflows" / "ig-reel.yml").read_text()
+    assert '"23 0-6 * * *"' in wf and "MODE=auto" in wf
