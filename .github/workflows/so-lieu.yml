@@ -1,0 +1,56 @@
+name: so-lieu
+# anh 18/12 «ok làm cả 2»: weekly per-post numbers (views/likes/followers), counts only, never comment text.
+# Thursday 20:00 UTC (Fri 03:00 VN) so Friday's trend research and Saturday's tu_lam can use them.
+# GitHub cron here often fires hours late; that is fine for a weekly job.
+on:
+  schedule:
+    - cron: "0 20 * * 4"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: probe | dem
+        default: probe
+permissions:
+  contents: write
+concurrency:
+  group: so-lieu
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+      - name: Run
+        working-directory: repo
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IN_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then MODE=dem; else MODE="$IN_MODE"; fi
+          python3 tools/so_lieu.py "$MODE"
+      - name: Save numbers
+        working-directory: repo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- reels/so_lieu.json)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reels/so_lieu.json && git commit -q -m "so-lieu: weekly numbers [skip ci]"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          for i in 1 2 3; do
+            if git -c http.extraHeader="Authorization: basic $AUTH" push -q origin HEAD:main; then exit 0; fi
+            git -c http.extraHeader="Authorization: basic $AUTH" fetch -q --depth 20 origin main && git rebase -q origin/main
+          done
+          exit 1
