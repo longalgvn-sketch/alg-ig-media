@@ -219,8 +219,11 @@ def publish_gate(item, today, now_unix, chat, updates, updates_ok):
         return "skip", "no preview sent today"
     if is_vetoed(updates, chat, sent):
         return "veto", "HUY received"
-    if now_unix - sent < MIN_VETO_MINUTES * 60:
-        return "skip", f"veto window < {MIN_VETO_MINUTES} min since preview"
+    wait = item.get("min_veto_minutes", MIN_VETO_MINUTES)  # per-item override only when anh asks to post now (noted in the item)
+    if not isinstance(wait, int) or wait < 0 or (wait < MIN_VETO_MINUTES and not item.get("min_veto_note")):
+        wait = MIN_VETO_MINUTES
+    if now_unix - sent < wait * 60:
+        return "skip", f"veto window < {wait} min since preview"
     return "publish", "preview sent, window passed, no HUY"
 
 
