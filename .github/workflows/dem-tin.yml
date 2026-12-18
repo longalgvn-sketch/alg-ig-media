@@ -1,0 +1,32 @@
+name: dem-tin
+# anh 18/12: Telegram alert «<kênh>: N tin mới» — counts only, never message text (tools/dem_tin.py).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: probe
+        default: probe
+permissions:
+  contents: read
+concurrency:
+  group: dem-tin
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (no third-party action)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" repo
+      - name: Run
+        working-directory: repo
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_API_KEY_2: ${{ secrets.ZERNIO_API_KEY_2 }}
+          IN_MODE: ${{ inputs.mode }}
+        run: python3 tools/dem_tin.py "$IN_MODE"
