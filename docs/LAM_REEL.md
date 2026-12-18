@@ -15,3 +15,9 @@ Never sped up or stretched. Build fails if the last line ends after the last sce
 Audio: mixed without auto-gain, then `loudnorm I=-16 TP=-1.5 LRA=11`, AAC 48 kHz stereo.
 Checks in the report: 1080×1920, duration = scenes + end card (±0.15 s), audio present,
 integrated loudness −16 ±1.5 LUFS, 3–90 s (our own Reel length rule; CHƯA KIỂM against current Meta limits).
+
+## video_moi.py (wraps lam_reel for new Drive clips)
+`tools/video_moi.py moi|lam|bo-qua` - see the skill `.claude/skills/video-moi/SKILL.md`. Plan contract: the template it
+writes (`scenes[{text,say}]`, `label_extra`, `clip_start`, `end_line`, `caption{hook,body,share_who,hashtags}`).
+Scene times are split evenly over min(clip, 25 s); 16:9 clips are padded on a blurred copy (no product cut off).
+Caption checks: 1-5 hashtags, share CTA, AI line, contact, NEVER-ON-A-POST regex (+ `BANNED_NAMES` env if set).
