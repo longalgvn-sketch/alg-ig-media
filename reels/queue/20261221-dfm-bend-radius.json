@@ -17,5 +17,17 @@
     "title": "Bend radius = sheet thickness: why R = 1 × t #Shorts",
     "privacy": "public"
   },
-  "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG, anh chịu rủi ro»: same video on ALG YouTube Shorts"
+  "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG, anh chịu rủi ro»: same video on ALG YouTube Shorts",
+  "kenh_them": [
+    {
+      "via": "buffer",
+      "channel_id": "6b24ba7eb77058c04008e873",
+      "platform": "tiktok"
+    },
+    {
+      "via": "zernio",
+      "account_id": "6b24ba3db86b6f37c8cd4513",
+      "platform": "linkedin"
+    }
+  ]
 }
