@@ -19,6 +19,6 @@ jobs:
       - name: Tests
         working-directory: repo
         run: |
-          python3 -m pip install -q pytest
+          python3 -m pip install -q pytest pillow
           python3 -m pytest -q tests
           python3 tools/ig_reel.py preview --dry-run
