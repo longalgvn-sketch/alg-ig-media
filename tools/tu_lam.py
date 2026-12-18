@@ -120,11 +120,22 @@ def plan_week(queue: list[dict], monday: dt.date) -> list[tuple[str, dt.date]]:
     return sorted(out, key=lambda x: x[1])
 
 
-def next_topic(bank: list[dict], used: set[str]) -> dict:
-    for t in bank:
-        if t["id"] not in used:
-            return t
-    raise TuLamError("topic bank used up - add topics to noi_dung/ (no repeats)")
+def next_topic(bank: list[dict], used: set[str], diem: dict | None = None) -> dict:
+    """Next unused topic. With diem (reels/so_lieu.json diem_loai[kenh], anh 18/12 «ok làm cả 2») the topic whose
+    «loai» scored best goes first; a loai with no numbers yet gets the average, so new kinds still get tried."""
+    free = [t for t in bank if t["id"] not in used]
+    if not free:
+        raise TuLamError("topic bank used up - add topics to noi_dung/ (no repeats)")
+    if diem:
+        avg = sum(diem.values()) / len(diem)
+        free.sort(key=lambda t: -diem.get(t.get("loai", "khac"), avg))  # stable: bank order breaks ties
+    return free[0]
+
+
+def load_diem(kenh: str, path: Path = ROOT / "reels" / "so_lieu.json") -> dict:
+    if not path.exists():
+        return {}
+    return (json.loads(path.read_text(encoding="utf-8")).get("diem_loai") or {}).get(kenh) or {}
 
 
 # ---------- captions ----------
@@ -410,7 +421,7 @@ def cmd_lap(a) -> tuple[int, dict]:
         if took:
             continue
         bank = json.loads((BANKS / CHANNELS[kenh]["bank"]).read_text(encoding="utf-8"))
-        t = next_topic(bank, used)
+        t = next_topic(bank, used, load_diem(kenh))
         item_id = f"{day.strftime('%Y%m%d')}-{t['id']}"
         cap, checks = caption_for(t, kenh)
         cap_ok = all(v["ok"] for v in checks.values())
