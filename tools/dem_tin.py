@@ -99,8 +99,70 @@ def probe(env, zget=None, gcall=None):
     return lines
 
 
+def _tname(t):
+    """Type ref -> 'Name!' / '[Name]' text."""
+    if not t:
+        return "?"
+    if t.get("kind") == "NON_NULL":
+        return _tname(t.get("ofType")) + "!"
+    if t.get("kind") == "LIST":
+        return "[" + _tname(t.get("ofType")) + "]"
+    return t.get("name") or "?"
+
+
+def probe2(env, zget=None, gcall=None):
+    """Exact Buffer engagement-count types + Zernio unread-count numbers (integers and platform names only)."""
+    lines = []
+    for kname in ("ZERNIO_API_KEY", "ZERNIO_API_KEY_2"):
+        key = env.get(kname, "").strip()
+        if not key:
+            continue
+        st, txt = (zget or zernio_post._get)(ZBASE + "/v1/inbox/unread-count", key)
+        try:
+            j = json.loads(txt)
+            d, m = j.get("data") or {}, j.get("meta") or {}
+            lines.append(f"{kname} unread-count -> {st} unread={d.get('unreadConversations')} capped={d.get('capped')} "
+                         f"queried={m.get('accountsQueried')} skippedPlatforms={[a.get('platform') for a in m.get('accountsSkipped') or []]}"
+                         + ("" if st == 200 else f" err={str(j.get('error') or j.get('message'))[:200]}"))
+        except ValueError:
+            lines.append(f"{kname} unread-count -> {st} (not JSON)")
+        st, txt = (zget or zernio_post._get)(ZBASE + "/v1/accounts", key)
+        try:
+            lines.append(f"{kname} accounts: {[(a.get('_id') or a.get('id'), a.get('platform')) for a in json.loads(txt).get('accounts') or []]}")
+        except (ValueError, AttributeError):
+            lines.append(f"{kname} accounts -> {st}")
+    key = env.get("BUFFER_API_KEY", "").strip()
+    if key:
+        try:
+            q = buffer_post.describe(key, "Query", gcall) or {}
+            todo = []
+            for f in q.get("fields") or []:
+                if f["name"].startswith("engagement") and "Count" in f["name"]:
+                    args = [(a["name"], _tname(a["type"])) for a in f.get("args") or []]
+                    lines.append(f"Query.{f['name']}{args} -> {_tname(f['type'])}")
+                    todo += [buffer_post._base(a["type"]) for a in f.get("args") or []] + [buffer_post._base(f["type"])]
+            seen = set()
+            while todo:
+                n = todo.pop(0)
+                if not n or n in seen or len(seen) > 25:
+                    continue
+                seen.add(n)
+                t = buffer_post.describe(key, n, gcall) or {}
+                flds = t.get("inputFields") or t.get("fields") or []
+                lines.append(f"type {n} ({t.get('kind')}): {[(x['name'], _tname(x['type'])) for x in flds]}"
+                             f"{[e['name'] for e in t.get('enumValues') or []] or ''}{[p['name'] for p in t.get('possibleTypes') or []] or ''}")
+                todo += [buffer_post._base(x["type"]) for x in flds] + [p["name"] for p in t.get("possibleTypes") or []]
+        except RuntimeError as e:
+            lines.append(f"Buffer describe error: {str(e)[:300]}")
+    return lines
+
+
 def main(mode, env=None):
     env = env if env is not None else os.environ
+    if mode == "probe2":
+        for line in probe2(env):
+            print(line)
+        return 0
     if mode == "probe":
         for line in probe(env):
             print(line)
