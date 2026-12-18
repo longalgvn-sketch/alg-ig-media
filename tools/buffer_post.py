@@ -77,7 +77,7 @@ def gql(key, query, variables=None, call=None):
 
 TYPE_Q = """query($n: String!) { __type(name: $n) { name kind
   inputFields { name type { kind name ofType { kind name ofType { kind name ofType { name } } } } }
-  fields { name type { kind name ofType { kind name ofType { name } } } }
+  fields { name args { name type { kind name ofType { kind name ofType { name } } } } type { kind name ofType { kind name ofType { name } } } }
   enumValues { name } possibleTypes { name fields { name } } } }"""
 
 
@@ -126,7 +126,22 @@ def schema_report(key, call=None):
             lines.append(f"MISSING in {n}: {miss}")
     q = describe(key, "Query", call) or {}
     lines.append("Query fields: " + ", ".join(f["name"] for f in q.get("fields") or []))
+    for f in q.get("fields") or []:
+        if f["name"] in ("channels", "channel", "account", "assets"):
+            lines.append(f"Query {f['name']}({', '.join(x['name'] + ':' + str(_base(x['type'])) for x in f.get('args') or [])}) -> {_base(f.get('type'))}")
     m = describe(key, "Mutation", call) or {}
+    lines.append("Mutation fields: " + ", ".join(f["name"] for f in m.get("fields") or []))
+    extra = []
+    for f in m.get("fields") or []:
+        if any(w in f["name"].lower() for w in ("upload", "asset")):
+            args = ", ".join(x["name"] + ":" + str(_base(x["type"])) for x in f.get("args") or [])
+            lines.append(f"Mutation {f['name']}({args}) -> {_base(f.get('type'))}")
+            extra += [_base(x["type"]) for x in f.get("args") or []] + [_base(f.get("type"))]
+    for n in dict.fromkeys(t for t in extra if t and t not in seen):
+        t = describe(key, n, call) or {}
+        flds = t.get("inputFields") or t.get("fields") or []
+        lines.append(f"{t.get('kind', '?')} {n}: " + ", ".join(x["name"] + ":" + str(_base(x["type"])) for x in flds)
+                     + " | " + ", ".join(p["name"] for p in t.get("possibleTypes") or []))
     for f in m.get("fields") or []:
         if f["name"] == "createPost":
             ret = _base(f["type"])
