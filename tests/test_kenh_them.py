@@ -93,3 +93,37 @@ def test_main_same_gate_and_huy(monkeypatch, tmp_path):
 def test_preview_lines():
     t = ig_reel.preview_caption(ITEM, False, env=ENV)
     assert "Buffer → TikTok: gửi lúc 9h" in t and "Zernio → LinkedIn: CHƯA gửi được" in t and "HUY" in t
+
+
+def test_second_buffer_key_and_facebook(monkeypatch):
+    """anh 18/12: Page Ná + Threads live in a 2nd Buffer account -> entry names BUFFER_API_KEY_2."""
+    na = {"via": "buffer", "channel_id": "na1", "platform": "facebook", "key": "BUFFER_API_KEY_2"}
+    th = {"via": "buffer", "channel_id": "th1", "platform": "threads", "key": "BUFFER_API_KEY_2"}
+    it = {**ITEM, "kenh_them": [na, th]}
+    assert kenh_them.check_block(it) == []
+    assert kenh_them.check_block({**ITEM, "kenh_them": [{**na, "key": "IG_ACCESS_TOKEN"}]})  # only Buffer key names
+    assert kenh_them.check_block({**ITEM, "kenh_them": [{**na, "key": "bufkey-SECRET"}]})  # never a key value
+    said = []
+    assert kenh_them.publish(json.loads(json.dumps(it)), ENV, said.append) == 1  # key 2 missing -> refuse, name it
+    assert any("thiếu BUFFER_API_KEY_2" in s for s in said)
+    fake = FakeBuffer()  # asserts every call uses bufkey-SECRET
+    _queue(monkeypatch, Path(__import__("tempfile").mkdtemp()), it, [], fake)
+    it2, saved = json.loads(json.dumps(it)), []
+    assert kenh_them.publish(it2, {"BUFFER_API_KEY_2": "bufkey-SECRET"}, said.append, save=lambda: saved.append(1)) == 0
+    posts = [v["input"] for q, v in fake.calls if v and "input" in v]
+    assert posts[0]["metadata"] == {"facebook": {"type": "reel"}} and posts[1]["channelId"] == "th1"
+    assert "metadata" not in posts[1] and len(saved) == 2
+    assert sum(1 for q, v in fake.calls if "account" in q) == 1  # one upload per account per run
+    assert "Buffer → Page Facebook: CHƯA gửi được, thiếu BUFFER_API_KEY_2." in ig_reel.preview_caption(it, False, env=ENV)
+
+
+def test_kenhcheck_lists_every_key(monkeypatch, capsys):
+    fake = FakeBuffer()
+    monkeypatch.setattr(kenh_them.buffer_post, "gql", fake)
+    ok, lines = kenh_them.accounts({"BUFFER_API_KEY_2": "bufkey-SECRET", "OTHER": "x"},
+                                   get=lambda url, key: (200, '{"accounts": []}'))
+    assert ok and lines == ["BUFFER_API_KEY_2: buffer channel ch1 instagram algsourcing disconnected=False"]
+    ok, lines = kenh_them.accounts({"ZERNIO_API_KEY": "z"}, get=lambda url, key: (200, '{"accounts": [{"_id": "a1", "platform": "linkedin", "name": "Long"}]}'))
+    assert ok and lines == ["ZERNIO_API_KEY: zernio account a1 linkedin Long"]
+    assert kenh_them.accounts({})[0] is False
+    assert not any("bufkey-SECRET" in ln for ln in lines)

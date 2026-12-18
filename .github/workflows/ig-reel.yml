@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: pair | preview | publish | ytcheck | licheck | buffercheck | bufferprobe | zernioprobe | zerniocheck
+        description: pair | preview | publish | ytcheck | licheck | buffercheck | bufferprobe | zernioprobe | zerniocheck | kenhcheck
         default: preview
       dry_run:
         description: "true = no Telegram send / no Instagram call"
@@ -61,6 +61,8 @@ jobs:
           LI_CLIENT_SECRET: ${{ secrets.LI_CLIENT_SECRET }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}  # 2nd Buffer Free account (anh 18/12): Page Ná + Threads
+          ZERNIO_API_KEY_2: ${{ secrets.ZERNIO_API_KEY_2 }}
           IN_MODE: ${{ inputs.mode }}
           IN_DRY: ${{ inputs.dry_run }}
         run: |
