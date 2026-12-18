@@ -205,3 +205,17 @@ def test_short_veto_window_needs_a_note():
     assert gate({**base, "min_veto_minutes": 2}) == "skip"  # no note -> default kept
     assert gate({**base, "min_veto_minutes": 2, "min_veto_note": "anh asked"}) == "publish"
     assert gate({**base, "min_veto_minutes": -5, "min_veto_note": "x"}) == "skip"
+
+
+def test_in_item_limits_manual_run_to_one_item(monkeypatch, tmp_path, capsys):
+    _env(monkeypatch, {**ENV, "IN_ITEM": "second"})
+    q = tmp_path / "q2"
+    q.mkdir()
+    (q / "a.json").write_text(json.dumps({**ITEM, "id": "first"}))
+    (q / "b.json").write_text(json.dumps({**ITEM, "id": "second"}))
+    monkeypatch.setattr(ig_reel, "load_queue", lambda qdir=q: [(p, json.loads(p.read_text())) for p in sorted(q.glob("*.json"))])
+    monkeypatch.setattr(ig_reel, "tg", lambda tok, method, data=None, call=None: {"result": []} if method == "getUpdates" else {})
+    assert ig_reel.main("preview", dry_run=True) == 0
+    out = capsys.readouterr().out
+    assert "due: second" in out and "due: first" not in out
+    monkeypatch.delenv("IN_ITEM")

@@ -18,6 +18,9 @@ on:
       mode:
         description: pair | preview | publish | ytcheck | licheck | buffercheck | bufferprobe | zernioprobe | zerniocheck | kenhcheck
         default: preview
+      item:
+        description: "optional: only this queue item id (manual tests)"
+        default: ""
       dry_run:
         description: "true = no Telegram send / no Instagram call"
         default: "true"
@@ -65,6 +68,7 @@ jobs:
           ZERNIO_API_KEY_2: ${{ secrets.ZERNIO_API_KEY_2 }}
           IN_MODE: ${{ inputs.mode }}
           IN_DRY: ${{ inputs.dry_run }}
+          IN_ITEM: ${{ inputs.item }}
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
