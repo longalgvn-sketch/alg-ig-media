@@ -38,6 +38,10 @@ class FakeBuffer:
         self.calls.append((query, variables))
         if self.fail:
             raise RuntimeError("Buffer HTTP 401: unauthorized")
+        if "account" in query:
+            return {"account": {"organizations": [{"id": "o1", "name": "ALG"}]}}
+        if "channels(" in query:
+            return {"channels": [{"id": "ch1", "name": "algsourcing", "service": "instagram", "isDisconnected": False}]}
         if "__type(" in query:
             t = self.schema.get(variables["n"])
             return {"__type": {"name": variables["n"], **t} if t else None}
