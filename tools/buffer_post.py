@@ -7,16 +7,17 @@ Queue item opt-in block:  "buffer": {"channel_id": "<Buffer channel id>", "servi
 Written back: buffer_post_id, buffer_status = sent | vetoed.
 Secret (GitHub Secrets, env only, never printed): BUFFER_API_KEY (Buffer → Settings → API, made by anh).
 
-Facts and their state (18/12/2026; developers.buffer.com / api.buffer.com are blocked in the cloud session, so
-everything below comes from search snippets of Buffer's own pages = CHƯA KIỂM until `buffercheck` prints the schema):
-  - GraphQL API at https://api.buffer.com, on all plans incl. Free (support.buffer.com/article/859).
-  - createPost with mode customScheduled + dueAt (developers.buffer.com/guides/your-first-post.html).
-  - video = an entry in assets with a public URL, fetched at publish time (developers.buffer.com/examples/create-video-post.html).
-  - Instagram reel = metadata.instagram.type reel, shouldShareToFeed (third-party guides only).
-  - Free: 150 requests / 15 min, 600 / 24 h (buffer.com/api).
-  - Facebook: since 06/2025 every Facebook video is shown as a Reel (Meta help 2683452421955589, text pasted by anh 18/12).
-So: `buffercheck` (no post) introspects the schema and FAILS unless every field this file sends exists. No queue item
-gets a "buffer" block before buffercheck has passed on GitHub Actions.
+Facts, ĐÃ KIỂM on GitHub Actions 18/12/2026 with anh's key (buffercheck + bufferprobe run logs):
+  - GraphQL https://api.buffer.com, Bearer personal key; createPost(input: CreatePostInput) -> PostActionPayload union
+    (PostActionSuccess.post | NotFound/Unauthorized/Unexpected/RestProxy/LimitReached/InvalidInput Error.message).
+  - assets = AssetInput {video: VideoAssetInput {id}}: an uploaded asset id, NOT a URL.
+  - upload = TUS 1.0.0 at https://uploads.buffer.com/uploads: POST Upload-Length + Upload-Metadata organizationId
+    (base64) -> 201 Location; PATCH bytes -> 200 JSON {id, status: ready}. Unattached uploads are deleted after 7 days.
+  - metadata.instagram {type: reel, shouldShareToFeed, isAiGenerated}; metadata.facebook {type: reel}.
+  - account.organizations = 1 org; channels(input:{organizationId}) = algsourcing (instagram), Giường Sắt Tại Xưởng,
+    Ná In 3D (facebook).
+CHƯA KIỂM: the first real createPost (no post was made by the probes). Free limits (snippet): 150 req / 15 min.
+`buffercheck` (no post) still FAILS if any field in NEEDED disappears from the live schema.
 """
 import base64
 import json
@@ -28,7 +29,12 @@ UPLOADS = "https://uploads.buffer.com/uploads"  # buffer.com/resources/api-media
 SERVICES = ("instagram", "facebook")
 # Field paths this file sends; buffercheck proves each exists before the first real post.
 NEEDED = {
-    "CreatePostInput": ("text", "channelId", "mode", "assets", "metadata"),
+    "CreatePostInput": ("text", "channelId", "mode", "schedulingType", "assets", "metadata"),
+    "AssetInput": ("video",),
+    "VideoAssetInput": ("id",),
+    "PostInputMetaData": ("instagram", "facebook"),
+    "InstagramPostMetadataInput": ("type", "shouldShareToFeed", "isAiGenerated"),
+    "FacebookPostMetadataInput": ("type",),
 }
 
 
@@ -154,19 +160,51 @@ def schema_report(key, call=None):
     return ok, lines
 
 
-def post_input(item):
+def post_input(item, asset_id):
+    """Live schema (buffercheck 18/12): assets = AssetInput {video: {id}}; Instagram/Facebook metadata type reel;
+    InstagramPostMetadataInput.isAiGenerated exists -> set from the queue item (our Reels use an AI voice)."""
     b = item["buffer"]
-    inp = {"text": item["caption"], "channelId": b["channel_id"], "mode": "shareNow",
-           "assets": {"videos": [{"url": item["video_url"]}]}}
+    inp = {"text": item["caption"], "channelId": b["channel_id"], "mode": "shareNow", "schedulingType": "automatic",
+           "assets": {"video": {"id": asset_id}}}
     if b["service"] == "instagram":
-        inp["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+        inp["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True,
+                                         "isAiGenerated": item.get("is_ai_generated") is True}}
+    else:
+        inp["metadata"] = {"facebook": {"type": "reel"}}
     return inp
+
+
+def organization_id(key, call=None):
+    org = (gql(key, "{ account { organizations { id } } }", None, call).get("account") or {}).get("organizations") or []
+    if len(org) != 1:
+        raise RuntimeError(f"expected 1 Buffer organization, got {len(org)}")
+    return org[0]["id"]
+
+
+def upload(key, org_id, data, raw=None):
+    """TUS 1.0.0 upload (probe 18/12: POST 201 Location, PATCH 200 JSON {id, status: ready}). Returns the asset id."""
+    raw = raw or _raw
+    b64 = lambda v: base64.b64encode(v.encode()).decode()  # noqa: E731
+    st, h, txt = raw("POST", UPLOADS, key, b"", {"Tus-Resumable": "1.0.0", "Upload-Length": str(len(data)),
+                                                  "Upload-Metadata": f"organizationId {b64(org_id)},filetype {b64('video/mp4')}"})
+    loc = next((v for k, v in h.items() if k.lower() == "location"), None)
+    if st != 201 or not loc:
+        raise RuntimeError(f"upload start {st}: {txt[:200]}")
+    st, h, txt = raw("PATCH", loc, key, data, {"Tus-Resumable": "1.0.0", "Upload-Offset": "0",
+                                               "Content-Type": "application/offset+octet-stream"})
+    try:
+        out = json.loads(txt)
+    except ValueError:
+        out = {}
+    if st not in (200, 204) or not out.get("id") or out.get("status") != "ready":
+        raise RuntimeError(f"upload {st}: {txt[:200]}")
+    return out["id"]
 
 
 CREATE = "mutation($input: CreatePostInput!) { createPost(input: $input) { __typename %s } }"
 
 
-def publish(item, env, notify, call=None):
+def publish(item, env, notify, call=None, data_of=None, raw=None):
     """Create the Buffer post (share now). Returns 0 ok / 1 failed; writes buffer_status on success."""
     if not has_creds(env):
         notify(f"KHÔNG gửi {item['id']} sang Buffer: thiếu BUFFER_API_KEY")
@@ -185,7 +223,11 @@ def publish(item, env, notify, call=None):
             sel = " ".join(s for s, k in (("post { id }", "post"), ("message", "message")) if k in names)
             if sel:
                 frags.append(f"... on {p['name']} {{ {sel} }}")
-        data = gql(key, CREATE % " ".join(frags), {"input": post_input(item)}, call)
+        if not data_of:
+            import yt_short
+            data_of = yt_short.video_bytes
+        asset = upload(key, organization_id(key, call), data_of(item), raw)
+        data = gql(key, CREATE % " ".join(frags), {"input": post_input(item, asset)}, call)
     except Exception as e:
         notify(f"LỖI gửi {item['id']} sang Buffer: {str(e)[:300]}")
         print(f"FAIL buffer: {str(e)[:300]}")
