@@ -139,13 +139,66 @@ def caption_vi(t: dict, cta: str = CHANNELS["giuong_sat"]["cta"]) -> tuple[str, 
     cap = "\n\n".join([c["hook"].strip(), c["body"].strip(),
                        cta,
                        f"🔁 Chia sẻ cho {c['share_who'].strip().rstrip('.')}.", AI_LINE_VI, " ".join(tags)])
+    return cap, check_vi(cap)
+
+
+def check_vi(cap: str, need_ai: bool = True) -> dict:
     n = len(re.findall(r"(?<!\w)#\w+", cap))
     hits = [why for rx, why in BANNED_VI if re.search(rx, cap, re.I)]
-    return cap, {"hashtags_max_5": {"ok": 1 <= n <= 5, "got": n},
-                 "share_cta": {"ok": "Chia sẻ" in cap, "got": "Chia sẻ" in cap},
-                 "ai_label": {"ok": AI_LINE_VI in cap, "got": AI_LINE_VI in cap},
-                 "contact": {"ok": "Nhắn tin cho Page" in cap, "got": "Nhắn tin cho Page" in cap},
-                 "never_on_post": {"ok": not hits, "got": hits}}
+    return {"hashtags_max_5": {"ok": 1 <= n <= 5, "got": n},
+            "share_cta": {"ok": "Chia sẻ" in cap, "got": "Chia sẻ" in cap},
+            "ai_label": {"ok": (not need_ai) or "AI" in cap, "got": "AI" in cap},
+            "contact": {"ok": "Nhắn tin cho Page" in cap, "got": "Nhắn tin cho Page" in cap},
+            "never_on_post": {"ok": not hits, "got": hits}}
+
+
+# ---------- studio inbox (QS_PHIM, anh 18/12 «xưởng phim nếu cần thì tận dụng») ----------
+INBOX = ROOT / "reels" / "inbox"
+
+
+def parse_inbox(text: str) -> dict:
+    """reels/inbox/<id>.md header lines `kenh: ig|giuong_sat|tro_ly_ai`, `ai: true|false`, then `## Caption` section."""
+    head = dict(re.findall(r"(?m)^(kenh|ai):\s*(\S+)\s*$", text.split("## Caption")[0]))
+    cap = text.split("## Caption", 1)[1].split("\n## ", 1)[0].strip() if "## Caption" in text else ""
+    return {"kenh": head.get("kenh"), "ai": head.get("ai", "true").lower() != "false", "caption": cap}
+
+
+def check_inbox(info: dict, mp4: Path) -> dict:
+    """Caption rules + video spec (9:16 1080x1920, 3-60 s, audio). Pure except ffprobe."""
+    if info["kenh"] not in CHANNELS:
+        return {"kenh": {"ok": False, "got": info["kenh"]}}
+    if not info["caption"]:
+        return {"caption": {"ok": False, "got": "missing ## Caption"}}
+    if CHANNELS[info["kenh"]]["lang"] == "en":
+        vm = _load("video_moi")
+        ch = vm.check_caption(info["caption"], vm.banned_names_from_env())
+        if not info["ai"]:
+            ch["ai_label"]["ok"] = True
+    else:
+        ch = check_vi(info["caption"], info["ai"])
+    if not mp4.exists():
+        ch["video"] = {"ok": False, "got": "mp4 missing"}
+        return ch
+    pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(mp4)],
+                                   capture_output=True, text=True, check=True).stdout)
+    v = next((x for x in pr["streams"] if x["codec_type"] == "video"), {})
+    dur = float(pr["format"]["duration"])
+    ch["size_1080x1920"] = {"ok": (v.get("width"), v.get("height")) == (W, H), "got": f"{v.get('width')}x{v.get('height')}"}
+    ch["len_3_60s"] = {"ok": 3 <= dur <= 60, "got": round(dur, 1)}
+    ch["has_audio"] = {"ok": any(x["codec_type"] == "audio" for x in pr["streams"]), "got": True}
+    return ch
+
+
+def inbox_for(kenh: str, used: set[str], queued: set[str]) -> list[tuple[str, dict]]:
+    out = []
+    for p in sorted(INBOX.glob("*.md")):
+        iid = p.stem
+        if f"inbox:{iid}" in used or iid in queued:
+            continue
+        info = parse_inbox(p.read_text(encoding="utf-8"))
+        if info["kenh"] == kenh:
+            out.append((iid, info))
+    return out
 
 
 # ---------- drawing ----------
@@ -325,7 +378,30 @@ def cmd_lap(a) -> tuple[int, dict]:
     led = load_used()
     used = {u["topic"] for u in led["used"]}
     made, ok = [], True
+    queued = {q["id"] for q in queue}
     for kenh, day in slots:
+        took = False
+        for iid, info in inbox_for(kenh, used, queued):
+            used.add(f"inbox:{iid}")
+            checks = check_inbox(info, ROOT / "reels" / f"{iid}.mp4")
+            good = all(v["ok"] for v in checks.values())
+            row = {"kenh": kenh, "date": day.isoformat(), "topic": f"inbox:{iid}", "caption_ok": good,
+                   "caption_fail": {k: v["got"] for k, v in checks.items() if not v["ok"]}}
+            made.append(row)
+            if not good:
+                ok = False  # reported, the slot falls back to the next inbox item or a diagram
+                continue
+            if not a.dry:
+                it = queue_item(iid, kenh, day, info["caption"])
+                it["is_ai_generated"] = info["ai"]
+                it["approved_note"] = "QS_PHIM studio video via reels/inbox, rules checked by tu_lam; 7h preview, HUY cancels"
+                (QUEUE / f"{iid}.json").write_text(json.dumps(it, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                led["used"].append({"topic": f"inbox:{iid}", "kenh": kenh, "date": day.isoformat(), "id": iid})
+                LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            took = True
+            break
+        if took:
+            continue
         bank = json.loads((BANKS / CHANNELS[kenh]["bank"]).read_text(encoding="utf-8"))
         t = next_topic(bank, used)
         item_id = f"{day.strftime('%Y%m%d')}-{t['id']}"
