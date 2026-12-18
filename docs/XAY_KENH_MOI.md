@@ -19,6 +19,10 @@ Roles: **ANH** = logins, passwords, SMS/email codes, identity checks, consent/te
 Full slots? Options: 2nd Buffer Free account on another Google login (ToS: no general ban; Free = 1 API client per
 account), or paid Zernio ~$6/account/month (money = anh decides).
 
+Current map (18/12): Buffer #1 = IG @algsourcing, TikTok @algsourcing, Page Giường Sắt. Buffer #2 = Page ALG Sourcing
+Vietnam, Threads @algsourcing, Page Ná In 3D. Zernio = Page Trợ lý AI, LinkedIn (anh). ALG EN videos go to IG, TikTok,
+Threads, LinkedIn, Page ALG Sourcing Vietnam. Ids: run kenhcheck (never copied into docs).
+
 ## 2. Buffer (human side)
 1. Sign up: login.buffer.com/signup → "Continue with Google" → pick account. Google identity check → ANH.
 2. Switch account: open login.buffer.com/logout first (one Buffer session per browser profile).
