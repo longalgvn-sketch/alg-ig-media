@@ -1,0 +1,5 @@
+{"clip": "clip.mp4", "out": "out/reel.mp4", "voice": "en_US-ryan-high", "ai_label": "AI voiceover",
+ "scenes": [
+  {"start": 0, "end": 4, "text": "Laser cut 2 mm steel", "say": "Laser cut sheet metal."},
+  {"start": 4, "end": 8, "text": "Bent to drawing", "say": "Bent and checked to drawing."}],
+ "end_card": {"seconds": 2, "lines": ["Send your drawing", "alg-sourcing.com"]}}
