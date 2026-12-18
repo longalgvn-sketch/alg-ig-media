@@ -2,7 +2,7 @@
   "id": "20261221-ai-sw-vi-fb",
   "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261216-ai-sw-vi.mp4",
   "caption": "Trợ lý AI thiết kế ngay trong SolidWorks: tự dựng mô hình 3D từng bước, rồi render chân thực mâm xe 18 × 2.5 để xem mọi góc.\n\nMuốn cài hệ thống này cho xưởng bạn? Nhắn tin cho Page hoặc gửi email long.algvn@gmail.com để được cài đặt & hướng dẫn (cài trên tài khoản của chính xưởng bạn).\n\n🎙️ Giọng đọc tạo bằng AI. Không liên kết với Anthropic hay Dassault Systèmes.\n\n#SolidWorks #AI #CoKhi #ThietKe3D #XuongCoKhi",
-  "publish_date": "2026-12-21",
+  "publish_date": "2026-12-18",
   "status": "approved",
   "approved": true,
   "approved_note": "anh 18/12 card «Ok Zernio» + connected Page «Trợ lý AI»; same video/caption as the 16/12 AI-service Reel (v3, no AI-vendor name/logo), CTA changed to Page Messenger; 7h Telegram preview + HUY apply",
@@ -11,5 +11,9 @@
   "zernio": {
     "account_id": "6b24b2e8b3fab7293d031e2c",
     "platform": "facebook"
-  }
+  },
+  "min_veto_minutes": 2,
+  "min_veto_note": "anh 18/12 13h58 VN «E đăng thử a xem thử»: test post now on Page Trợ lý AI; 2-min HUY window",
+  "preview_date": "2026-12-18",
+  "preview_sent_at": 1797577360
 }

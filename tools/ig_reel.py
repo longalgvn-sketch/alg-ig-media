@@ -46,6 +46,7 @@ API_VERSION = "v27.0"  # version used in the official doc examples, 16/12/2026
 VN = timezone(timedelta(hours=7))
 TG_CAPTION_MAX = 1024
 IG_CAPTION_MAX = 2200
+MAX_HASHTAGS = 5  # anh 18/12 «ok sửa còn 5 hashtag»: every queue caption, every platform
 REQUIRED = ("id", "video_url", "caption", "publish_date", "status", "approved")
 
 
@@ -75,6 +76,8 @@ def check_item(item):
         errs.append("video_url must be public https")
     if len(item["caption"]) > IG_CAPTION_MAX:
         errs.append(f"caption > {IG_CAPTION_MAX} chars")
+    if len(re.findall(r"#\w+", item["caption"])) > MAX_HASHTAGS:
+        errs.append(f"more than {MAX_HASHTAGS} hashtags (anh 18/12)")
     if item["caption"].count("#") > 30:
         errs.append("more than 30 hashtags")
     if item["status"] not in ("approved", "published", "vetoed", "error"):
@@ -415,6 +418,10 @@ def main(mode, dry_run=False):
             notify(f"YouTube đã nối ({ch or 'mặc định'}): kênh «{title}». Reel có khối youtube sẽ tự lên Shorts lúc 9h.")
         return 0
 
+    only = env.get("IN_ITEM", "").strip()  # manual dispatch only: test one named item without touching the others
+    if only:
+        queue = [(p, it) for p, it in queue if it.get("id") == only]
+        print(f"only item: {only} ({'found' if queue else 'NOT in queue'})")
     path, item = due_item(queue, today)
     if not item:
         print(f"no approved Reel due on {today}")
