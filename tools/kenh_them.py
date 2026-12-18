@@ -50,7 +50,7 @@ def check_block(item):
         if not isinstance(t, dict) or t.get("via") not in ("buffer", "zernio") or not _id(t) \
                 or t.get("platform") not in PLATFORMS:
             errs.append('kenh_them entry must be {"via": "buffer", "channel_id": ...} or {"via": "zernio", "account_id": ...}'
-                        ' with platform tiktok|threads|linkedin')
+                        ' with platform tiktok|threads|linkedin|facebook')
             continue
         if "key" in t and not KEY_RE[t["via"]].match(str(t["key"])):
             errs.append(f"kenh_them key must name a secret like {t['via'].upper()}_API_KEY_2, got {str(t['key'])[:20]!r}")
