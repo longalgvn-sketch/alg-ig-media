@@ -46,6 +46,7 @@ API_VERSION = "v27.0"  # version used in the official doc examples, 16/12/2026
 VN = timezone(timedelta(hours=7))
 TG_CAPTION_MAX = 1024
 IG_CAPTION_MAX = 2200
+MAX_HASHTAGS = 5  # anh 18/12 «ok sửa còn 5 hashtag»: every queue caption, every platform
 REQUIRED = ("id", "video_url", "caption", "publish_date", "status", "approved")
 
 
@@ -75,6 +76,8 @@ def check_item(item):
         errs.append("video_url must be public https")
     if len(item["caption"]) > IG_CAPTION_MAX:
         errs.append(f"caption > {IG_CAPTION_MAX} chars")
+    if len(re.findall(r"#\w+", item["caption"])) > MAX_HASHTAGS:
+        errs.append(f"more than {MAX_HASHTAGS} hashtags (anh 18/12)")
     if item["caption"].count("#") > 30:
         errs.append("more than 30 hashtags")
     if item["status"] not in ("approved", "published", "vetoed", "error"):
