@@ -415,6 +415,10 @@ def main(mode, dry_run=False):
             notify(f"YouTube đã nối ({ch or 'mặc định'}): kênh «{title}». Reel có khối youtube sẽ tự lên Shorts lúc 9h.")
         return 0
 
+    only = env.get("IN_ITEM", "").strip()  # manual dispatch only: test one named item without touching the others
+    if only:
+        queue = [(p, it) for p, it in queue if it.get("id") == only]
+        print(f"only item: {only} ({'found' if queue else 'NOT in queue'})")
     path, item = due_item(queue, today)
     if not item:
         print(f"no approved Reel due on {today}")
