@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: probe | probe2
+        description: probe | probe2 | probe3
         default: probe
 permissions:
   contents: read

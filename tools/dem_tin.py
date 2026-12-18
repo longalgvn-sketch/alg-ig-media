@@ -157,8 +157,64 @@ def probe2(env, zget=None, gcall=None):
     return lines
 
 
+DEEP_T = "{ kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }"
+FIELDS_Q = "query($n: String!) { __type(name: $n) { name kind fields { name type " + DEEP_T + " } } }"
+SCALARS = {"SCALAR", "ENUM"}
+
+
+def _leaf(t):
+    while t.get("ofType"):
+        t = t["ofType"]
+    return t
+
+
+def count_selection(key, gcall=None):
+    """Selection set for one element of EngagementCountsByChannelIdsResponse.counts: its scalar fields only."""
+    resp = buffer_post.gql(key, FIELDS_Q, {"n": "EngagementCountsByChannelIdsResponse"}, gcall)["__type"]
+    el = _leaf(next(f for f in resp["fields"] if f["name"] == "counts")["type"])
+    if el["kind"] in SCALARS:
+        return el["name"], ""
+    et = buffer_post.gql(key, FIELDS_Q, {"n": el["name"]}, gcall)["__type"]
+    return el["name"], " ".join(f["name"] for f in et["fields"] if _leaf(f["type"])["kind"] in SCALARS)
+
+
+def probe3(env, gcall=None):
+    """Call engagementCountsByChannelIds for every channel: channel ids/services and integers only."""
+    lines = []
+    for kname in ("BUFFER_API_KEY", "BUFFER_API_KEY_2"):
+        key = env.get(kname, "").strip()
+        if not key:
+            continue
+        try:
+            oid = buffer_post.organization_id(key, gcall)
+            chans = buffer_post.gql(key, "query($i: ChannelsInput!) { channels(input: $i) { id name service } }",
+                                    {"i": {"organizationId": oid}}, gcall).get("channels") or []
+            lines.append(f"{kname} channels: {[(c['id'], c['service'], c['name']) for c in chans]}")
+            ename, sel = count_selection(key, gcall)
+            lines.append(f"{kname} counts element {ename}: {sel or '(scalar)'}")
+            q = ("query($i: EngagementCountsByChannelIdsInput!) { engagementCountsByChannelIds(input: $i) { counts"
+                 + (" { " + sel + " }" if sel else "") + " } }")
+            for et in ("comment", "directMessage", "mention"):
+                for status in (None, "unreplied"):
+                    inp = {"organizationId": oid, "channelIds": [c["id"] for c in chans], "engagementType": et}
+                    if status:
+                        inp["filters"] = {"status": status}
+                    try:
+                        r = buffer_post.gql(key, q, {"i": inp}, gcall)
+                        lines.append(f"  {et} status={status}: {json.dumps(r)[:800]}")
+                    except RuntimeError as e:
+                        lines.append(f"  {et} status={status}: error {str(e)[:300]}")
+        except (RuntimeError, KeyError, StopIteration) as e:
+            lines.append(f"{kname} error: {str(e)[:300]}")
+    return lines
+
+
 def main(mode, env=None):
     env = env if env is not None else os.environ
+    if mode == "probe3":
+        for line in probe3(env):
+            print(line)
+        return 0
     if mode == "probe2":
         for line in probe2(env):
             print(line)
