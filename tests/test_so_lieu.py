@@ -88,3 +88,16 @@ def test_buffer_post_query_from_schema():
 
     q = so_lieu.buffer_post_query("k", gcall)
     assert q == "query($i: PostInput!) { post(input: $i) { metrics { type value } } }"
+
+
+def test_buffer_metric_list_and_follows_weight():
+    n = so_lieu.numbers({"metrics": [{"name": "Views", "type": "views", "value": 50.0, "description": "d"},
+                                     {"name": "Follows", "type": "follows", "value": 2.0}]})
+    assert n == {"metrics.views": 50.0, "metrics.follows": 2.0}
+    assert so_lieu.diem({"buffer:instagram": n}) == 50 + 2 * so_lieu.FOLLOW_W
+
+
+def test_followers_numbers_only():
+    def zget(url, key=None):
+        return 200, json.dumps({"accounts": [{"_id": "a1", "platform": "facebook", "currentFollowers": 12, "displayName": "x"}]})
+    assert so_lieu.followers({"ZERNIO_API_KEY": "k"}, zget=zget) == {"zernio:facebook:a1": 12}
