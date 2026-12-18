@@ -1,13 +1,19 @@
 name: dem-tin
-# anh 18/12: Telegram alert «<kênh>: N tin mới» — counts only, never message text (tools/dem_tin.py).
+# anh 18/12 «ok tra báo tin mới qua Telegram»: hourly «<kênh>: +N …» alert. Counts only, never message text
+# (tools/dem_tin.py calls integer-returning endpoints only). State reels/dem_tin.json = counts per channel.
 on:
+  schedule:
+    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: probe | probe2 | probe3
-        default: probe
+        description: dem | probe | probe2 | probe3
+        default: dem
+      dry_run:
+        description: "true = no Telegram send, no state commit"
+        default: "true"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: dem-tin
 jobs:
@@ -20,7 +26,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" repo
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
       - name: Run
         working-directory: repo
         env:
@@ -28,5 +34,24 @@ jobs:
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
           ZERNIO_API_KEY_2: ${{ secrets.ZERNIO_API_KEY_2 }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           IN_MODE: ${{ inputs.mode }}
-        run: python3 tools/dem_tin.py "$IN_MODE"
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$TELEGRAM_CHAT_ID"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then MODE=dem; DRY=""; else MODE="$IN_MODE"; DRY=$([ "$IN_DRY" = "true" ] && echo --dry-run || echo ""); fi
+          python3 tools/dem_tin.py "$MODE" $DRY
+      - name: Save counts (numbers only)
+        working-directory: repo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- reels/dem_tin.json)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reels/dem_tin.json && git commit -q -m "dem-tin: update counts [skip ci]"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraHeader="Authorization: basic $AUTH" pull -q --rebase origin main || true
+          git -c http.extraHeader="Authorization: basic $AUTH" push -q origin HEAD:main

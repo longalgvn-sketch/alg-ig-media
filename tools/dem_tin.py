@@ -4,8 +4,13 @@ Project rule: customer DMs are only counted, never read. This tool therefore
 - prints/logs/stores only counts, ids-free channel names and JSON *shapes* (field names + value types), never values;
 - keeps only a per-channel number + latest timestamp in state (no text, no sender, no ids of people).
 
-Step 1 (this commit): mode `probe` = discovery only on the GitHub runner (zernio.com / buffer.com are blocked in the cloud
-session): Zernio OpenAPI inbox paths, Buffer GraphQL type names about comments/messages, and the SHAPE of one inbox call.
+Mode `dem` (hourly, .github/workflows/dem-tin.yml): only integer-returning endpoints are called, read on the runner 18/12
+(probe/probe2/probe3 logs, ĐÃ KIỂM):
+- Buffer GraphQL engagementCountsByChannelIds(engagementType: comment, filters.status: unreplied) -> [{channelId, count, limit}]
+  for IG, TikTok, Threads and the FB Pages in both Buffer Free accounts. engagementType directMessage -> "Unsupported" (no DMs).
+- Zernio GET /v1/inbox/unread-count?accountId= -> {data: {unreadConversations, capped}} (FB Page «Trợ lý AI»; LinkedIn is skipped).
+Telegram gets «<kênh>: +N …» when a count rises; state reels/dem_tin.json = counts per channel only.
+Probe modes (probe, probe2, probe3) = discovery, kept for re-checks; they print shapes/integers only.
 """
 import json
 import os
@@ -209,8 +214,112 @@ def probe3(env, gcall=None):
     return lines
 
 
-def main(mode, env=None):
+ZERNIO_NAMES = {"6b24b2e8b3fab7293d031e2c": "Trợ lý AI"}
+COUNT_Q = ("query($i: EngagementCountsByChannelIdsInput!) "
+           "{ engagementCountsByChannelIds(input: $i) { counts { channelId count limit } } }")
+
+
+def counts(env, gcall=None, zget=None):
+    """Return ({state_key: count}, {state_key: label}, [errors]). Integers only; errors never hold message text."""
+    cur, label, errs = {}, {}, []
+    for kname in ("BUFFER_API_KEY", "BUFFER_API_KEY_2"):
+        key = env.get(kname, "").strip()
+        if not key:
+            continue
+        try:
+            oid = buffer_post.organization_id(key, gcall)
+            chans = buffer_post.gql(key, "query($i: ChannelsInput!) { channels(input: $i) { id name service } }",
+                                    {"i": {"organizationId": oid}}, gcall).get("channels") or []
+            inp = {"organizationId": oid, "channelIds": [c["id"] for c in chans], "engagementType": "comment",
+                   "filters": {"status": "unreplied"}}
+            got = buffer_post.gql(key, COUNT_Q, {"i": inp}, gcall)["engagementCountsByChannelIds"]["counts"]
+            names = {c["id"]: f"{c['name']} ({c['service']})" for c in chans}
+            for c in got:
+                k = f"buffer:{c['channelId']}:comment"
+                cur[k], label[k] = int(c["count"]), names.get(c["channelId"], c["channelId"])
+        except (RuntimeError, KeyError, TypeError, ValueError) as e:
+            errs.append(f"{kname}: {str(e)[:200]}")
+    for kname in ("ZERNIO_API_KEY", "ZERNIO_API_KEY_2"):
+        key = env.get(kname, "").strip()
+        if not key:
+            continue
+        get = zget or zernio_post._get
+        try:
+            st, txt = get(ZBASE + "/v1/accounts", key)
+            if st != 200:
+                raise RuntimeError(f"accounts HTTP {st}")
+            for a in json.loads(txt).get("accounts") or []:
+                aid, plat = a.get("_id") or a.get("id"), a.get("platform")
+                if plat not in ("facebook", "instagram"):
+                    continue  # Zernio inbox skips LinkedIn (probe2 18/12)
+                st, txt = get(ZBASE + f"/v1/inbox/unread-count?accountId={aid}", key)
+                if st != 200:
+                    raise RuntimeError(f"unread-count HTTP {st}")
+                k = f"zernio:{aid}:dm"
+                cur[k] = int((json.loads(txt).get("data") or {}).get("unreadConversations") or 0)
+                label[k] = f"{ZERNIO_NAMES.get(aid, aid)} ({plat})"
+        except (RuntimeError, ValueError, AttributeError) as e:
+            errs.append(f"{kname}: {str(e)[:200]}")
+    return cur, label, errs
+
+
+KIND = {"comment": "bình luận chưa trả lời", "dm": "tin nhắn chưa đọc"}
+
+
+def alert_lines(prev, cur, label):
+    """One line per channel whose count rose. Missing prev = 0 (first run reports what is already waiting)."""
+    out = []
+    for k in sorted(cur):
+        n = cur[k] - int(prev.get(k, 0))
+        if n > 0:
+            out.append(f"• {label.get(k, k)}: +{n} {KIND[k.rsplit(':', 1)[1]]} (đang chờ {cur[k]})")
+    return out
+
+
+def run_dem(env, state_path, send, gcall=None, zget=None, dry=False):
+    prev = {}
+    if os.path.exists(state_path):
+        with open(state_path) as f:
+            prev = json.load(f)
+    cur, label, errs = counts(env, gcall, zget)
+    for e in errs:
+        print("error (no alert): " + e)
+    print(f"channels counted: {len(cur)}; waiting total: {sum(cur.values())}")
+    lines = alert_lines(prev, cur, label)
+    if lines:
+        text = "Tin mới trên kênh (máy chỉ đếm, không đọc nội dung):\n" + "\n".join(lines) + "\nMở app để trả lời."
+        print(f"alert: {len(lines)} channel(s)")
+        if not dry:
+            send(text)
+    new = dict(prev)
+    new.update(cur)  # a channel that errored keeps its old count
+    if new != prev and not dry:
+        with open(state_path, "w") as f:
+            json.dump(new, f, indent=1, sort_keys=True)
+            f.write("\n")
+    return lines
+
+
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reels", "dem_tin.json")
+
+
+def _send(env):
+    import ig_reel
+
+    def send(text):
+        tok, chat = env.get("TELEGRAM_BOT_TOKEN", "").strip(), env.get("TELEGRAM_CHAT_ID", "").strip()
+        if not (tok and chat):
+            print("Telegram secrets missing: alert not sent")
+            return
+        ig_reel.tg(tok, "sendMessage", {"chat_id": chat, "text": text})
+    return send
+
+
+def main(mode, env=None, dry=False):
     env = env if env is not None else os.environ
+    if mode == "dem":
+        run_dem(env, STATE, _send(env), dry=dry)
+        return 0
     if mode == "probe3":
         for line in probe3(env):
             print(line)
@@ -228,4 +337,4 @@ def main(mode, env=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "probe"))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "dem", dry="--dry-run" in sys.argv))
