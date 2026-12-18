@@ -15,5 +15,7 @@
   "min_veto_minutes": 2,
   "min_veto_note": "anh 18/12 11h20 VN «ko thử luôn giờ a xem cho»: test now while watching; 2-min HUY window",
   "preview_date": "2026-12-18",
-  "preview_sent_at": 1797567716
+  "preview_sent_at": 1797567716,
+  "buffer_post_id": "6b24b6531944729d88ab6303",
+  "buffer_status": "sent"
 }
