@@ -82,6 +82,7 @@ def add_to_ledger(path: Path, entry: dict) -> None:
     if entry["drive_id"] in used_ids(data):
         raise VideoMoiError(f"{entry['drive_id']} already in ledger {path}")
     data["used"].append(entry)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     tmp.replace(path)
@@ -255,7 +256,7 @@ def cmd_lam(a) -> tuple[int, dict]:
     script["clip"] = src
     script["out"] = str(out_dir / f"{name}.mp4")
     rj = out_dir / "reel.json"
-    rj.write_text(json.dumps({**script, "clip": "clip.mp4"}, indent=1, ensure_ascii=False), encoding="utf-8")
+    rj.write_text(json.dumps(script, indent=1, ensure_ascii=False), encoding="utf-8")
     lr = load_lam_reel()
     s = dict(script, _path=str(rj), scenes=[dict(x) for x in script["scenes"]])
     try:
@@ -312,7 +313,7 @@ def main(argv=None) -> int:
             print(json.dumps({"ok": True, "skipped": a.id}))
             return 0
         code, out = cmd_lam(a)
-    except (VideoMoiError, KeyError, ValueError) as e:
+    except (VideoMoiError, KeyError, ValueError, OSError) as e:
         print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
         return 2
     print(json.dumps(out, ensure_ascii=False))
