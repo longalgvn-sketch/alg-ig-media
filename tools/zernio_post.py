@@ -54,6 +54,29 @@ def spec_lines(spec, words=("media", "/v1/posts", "/v1/accounts")):
     return lines
 
 
+def _short(props):
+    return "; ".join(f"{k}:{v.get('type', '?')}{('=' + str(v['enum'])) if v.get('enum') else ''} {(v.get('description') or '')[:140]}"
+                     for k, v in (props or {}).items())
+
+
+def post_lines(spec):
+    """Top-level fields of POST /v1/posts, the platforms[] entry, and every Facebook schema."""
+    out = []
+    op = ((spec.get("paths") or {}).get("/v1/posts") or {}).get("post") or {}
+    body = _resolve(spec, (((op.get("requestBody") or {}).get("content") or {}).get("application/json") or {}).get("schema") or {})
+    props = body.get("properties") or {}
+    out.append("posts fields: " + _short({k: v for k, v in props.items() if k != "platforms"}))
+    plat = ((props.get("platforms") or {}).get("items")) or {}
+    out.append("platforms[]: " + _short(plat.get("properties")))
+    for name, sch in ((spec.get("components") or {}).get("schemas") or {}).items():
+        if "facebook" in name.lower():
+            out.append(f"schema {name}: " + _short(_resolve(spec, sch).get("properties")))
+    resp = (op.get("responses") or {}).get("201") or (op.get("responses") or {}).get("200") or {}
+    rs = _resolve(spec, ((resp.get("content") or {}).get("application/json") or {}).get("schema") or {})
+    out.append("response: " + json.dumps(rs, ensure_ascii=False)[:800])
+    return [ln[:4000] for ln in out]
+
+
 def probe(key=None, get=None):
     get = get or _get
     lines = []
@@ -61,7 +84,8 @@ def probe(key=None, get=None):
     lines.append(f"GET openapi.json -> {st}")
     if st == 200:
         try:
-            lines += spec_lines(json.loads(txt))
+            spec = json.loads(txt)
+            lines += spec_lines(spec) + post_lines(spec)
         except ValueError:
             lines.append("openapi.json is not JSON: " + txt[:200])
     if key:
