@@ -34,6 +34,12 @@
       "channel_id": "6b24bc8bb77058c04008f578",
       "platform": "threads",
       "key": "BUFFER_API_KEY_2"
+    },
+    {
+      "via": "buffer",
+      "channel_id": "6b24c8d6b77058c0400a0d1a",
+      "platform": "facebook",
+      "key": "BUFFER_API_KEY_2"
     }
   ]
 }

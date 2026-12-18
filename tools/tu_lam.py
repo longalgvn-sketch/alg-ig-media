@@ -48,6 +48,9 @@ CHANNELS = {
                          {"via": "zernio", "account_id": "6b24ba3db86b6f37c8cd4513", "platform": "linkedin"},
                          # Threads @algsourcing lives in the 2nd Buffer account (anh 18/12)
                          {"via": "buffer", "channel_id": "6b24bc8bb77058c04008f578", "platform": "threads",
+                          "key": "BUFFER_API_KEY_2"},
+                         # FB Page «ALG Sourcing Vietnam» (EN), 2nd Buffer account (anh 18/12)
+                         {"via": "buffer", "channel_id": "6b24c8d6b77058c0400a0d1a", "platform": "facebook",
                           "key": "BUFFER_API_KEY_2"}]},
     "giuong_sat": {"bank": "giuong_sat_vi.json", "voice": "vi_VN-vais1000-medium", "days": (1, 3, 5), "lang": "vi",
                    "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cần giường sắt?", "Nhắn tin cho Page"],
