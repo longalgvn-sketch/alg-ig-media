@@ -142,3 +142,13 @@ def test_preview_and_buffercheck_and_workflow(monkeypatch, tmp_path, capsys):
     assert "Buffer schema OK" in out and "bufkey-SECRET" not in out
     wf = (ROOT / ".github" / "workflows" / "ig-reel.yml").read_text()
     assert "secrets.BUFFER_API_KEY" in wf and "buffercheck" in wf
+
+
+def test_probe_never_posts(monkeypatch):
+    seen = []
+    monkeypatch.setattr(buffer_post, "gql", FakeBuffer())
+    monkeypatch.setattr(buffer_post, "_raw", lambda m, u, k, b=b"", h=None: seen.append((m, u)) or
+                        (201, {"Location": "/uploads/abc"}, '{"id": "a1"}'))
+    lines = buffer_post.probe("bufkey-SECRET", b"mp4")
+    assert [m for m, _ in seen] == ["POST", "PATCH", "HEAD"] and all("uploads.buffer.com" in u for _, u in seen)
+    assert not any("createPost" in q for q, _ in FakeBuffer().calls) and "bufkey-SECRET" not in " ".join(lines)

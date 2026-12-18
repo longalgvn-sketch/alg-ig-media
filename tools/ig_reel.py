@@ -359,6 +359,14 @@ def main(mode, dry_run=False):
         print("Buffer schema OK" if ok else "FAIL: Buffer schema differs - fix tools/buffer_post.py before any post")
         notify("Buffer đã nối (khoá đúng)." if ok else "Buffer: khoá đúng nhưng cấu trúc API khác dự kiến, em sửa trước khi đăng.")
         return 0 if ok else 1
+    if mode == "bufferprobe":  # diagnostics only: channel types + one upload of a repo video, never a post
+        if not buffer_post.has_creds(env):
+            print("FAIL: BUFFER_API_KEY missing")
+            return 1
+        data = (ROOT / "reels" / "20261216-custom-design.mp4").read_bytes()
+        for ln in buffer_post.probe(env["BUFFER_API_KEY"].strip(), data):
+            print(ln)
+        return 0
     if mode == "ytcheck":
         if not yt_short.has_creds(env):
             print("FAIL: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN missing")
