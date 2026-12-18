@@ -27,6 +27,7 @@ def test_empty_week_gets_3_per_channel_one_per_day():
     slots = tu_lam.plan_week([], MON)
     assert sum(1 for k, _ in slots if k == "ig") == 3
     assert sum(1 for k, _ in slots if k == "giuong_sat") == 3
+    assert [d.weekday() for k, d in slots if k == "tro_ly_ai"] == [6]
     days = [d for _, d in slots]
     assert len(days) == len(set(days))
     assert all(d.weekday() in tu_lam.CHANNELS[k]["days"] for k, d in slots)
@@ -35,7 +36,7 @@ def test_empty_week_gets_3_per_channel_one_per_day():
 def test_existing_posts_count_and_vetoed_do_not():
     q = [ig("2026-12-21"), ig("2026-12-23"), ig("2026-12-25"), fb("2026-12-22"), fb("2026-12-24", buffer_status="vetoed")]
     slots = tu_lam.plan_week(q, MON)
-    assert [k for k, _ in slots] == ["giuong_sat", "giuong_sat"]
+    assert [k for k, _ in slots] == ["giuong_sat", "giuong_sat", "tro_ly_ai"]
     assert "2026-12-22" not in [d.isoformat() for _, d in slots]  # day already taken by a live item
 
 
@@ -74,6 +75,8 @@ def test_queue_item_passes_ig_reel_checks():
         assert ig_reel.check_item(it) == []
         assert it["is_ai_generated"] is True and it["approved"] is True
         assert tu_lam.channel_of(it) == kenh
+    z = tu_lam.queue_item("20261227-x", "tro_ly_ai", MON, "x")
+    assert z["zernio"]["platform"] == "facebook" and z["instagram"] is False and "buffer" not in z
 
 
 def test_used_topics_never_repeat():

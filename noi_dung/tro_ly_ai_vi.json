@@ -1,0 +1,44 @@
+[
+ {"id": "ai-viec-lap-lai", "seconds_per_slide": 5.5, "source": "anh's service scope (memory kenh_ai SPEC); no capability numbers",
+  "slides": [
+   {"draw": "big", "title": "AI cho xưởng cơ khí", "big": "Bắt đầu từ việc lặp lại", "text": "Nên dùng AI vào việc gì?", "say": "Xưởng nên dùng ây ai vào việc gì trước?"},
+   {"draw": "list", "title": "Việc lặp lại", "items": ["Tóm thông số từ RFQ", "Soạn nháp email, báo cáo", "Ghi chép, nhắc việc"], "text": "Việc ngày nào cũng làm", "say": "Những việc ngày nào cũng làm lại."},
+   {"draw": "list", "title": "Cách làm", "items": ["Chọn 1 việc", "Thử trên dữ liệu mẫu", "Người kiểm kết quả"], "text": "Một việc, thử, rồi kiểm", "say": "Chọn một việc, thử trên dữ liệu mẫu."},
+   {"draw": "big", "title": "Nguyên tắc", "big": "AI làm nháp, người duyệt", "text": "Người luôn duyệt cuối", "say": "Ây ai làm nháp, người duyệt cuối."}],
+  "caption": {"hook": "Xưởng nên dùng AI vào việc gì trước? 🤖", "body": "Bắt đầu từ việc lặp lại mỗi ngày: tóm thông số RFQ, soạn nháp email, ghi chép. Chọn 1 việc, thử trên dữ liệu mẫu, người kiểm kết quả.", "share_who": "chủ xưởng đang tìm hiểu AI", "hashtags": ["#AI", "#xuongcokhi", "#tudonghoa", "#chuyendoiso"]}},
+ {"id": "ai-an-toan-du-lieu", "seconds_per_slide": 5.5, "source": "general data-safety practice; service = setup on customer's own account",
+  "slides": [
+   {"draw": "big", "title": "Dùng AI an toàn", "big": "3 điều về dữ liệu xưởng", "text": "AI và dữ liệu của xưởng", "say": "Ba điều về dữ liệu khi xưởng dùng ây ai."},
+   {"draw": "list", "title": "Điều 1", "items": ["Không dán mật khẩu", "Không dán số tài khoản"], "text": "Không dán mật khẩu", "say": "Không bao giờ dán mật khẩu vào ây ai."},
+   {"draw": "list", "title": "Điều 2", "items": ["Dùng tài khoản của chính xưởng"], "text": "Tài khoản của chính xưởng", "say": "Dùng tài khoản của chính xưởng mình."},
+   {"draw": "list", "title": "Điều 3", "items": ["Kiểm tra trước khi gửi khách"], "text": "Kiểm trước khi gửi khách", "say": "Kiểm tra kỹ trước khi gửi cho khách."}],
+  "caption": {"hook": "Dùng AI trong xưởng: 3 điều về dữ liệu 🔒", "body": "Không dán mật khẩu hay số tài khoản vào AI. Dùng tài khoản của chính xưởng. Kiểm tra kỹ mọi nội dung trước khi gửi khách.", "share_who": "người đang dùng AI cho công việc", "hashtags": ["#AI", "#baomatdulieu", "#xuongcokhi", "#chuyendoiso"]}},
+ {"id": "ai-doc-rfq", "seconds_per_slide": 5.5, "source": "anh's skill doc-rfq-ban-ve-ky-thuat (fields extracted)",
+  "slides": [
+   {"draw": "big", "title": "AI cho xưởng cơ khí", "big": "Đọc RFQ nhanh hơn", "text": "Khách gửi RFQ dài?", "say": "Khách gửi yêu cầu báo giá dài?"},
+   {"draw": "list", "title": "AI tóm thành bảng", "items": ["Vật liệu", "Độ dày", "Xử lý bề mặt", "Số lượng"], "text": "Tóm thành một bảng", "say": "Ây ai tóm vật liệu, độ dày, số lượng."},
+   {"draw": "list", "title": "Và liệt kê", "items": ["Thông tin còn thiếu", "Câu cần hỏi lại khách"], "text": "Chỉ ra chỗ còn thiếu", "say": "Và chỉ ra thông tin còn thiếu."},
+   {"draw": "big", "title": "Nhớ", "big": "Kỹ sư kiểm lại bảng", "text": "Người kiểm trước khi báo", "say": "Kỹ sư kiểm lại trước khi báo khách."}],
+  "caption": {"hook": "Dùng AI đọc RFQ và bản vẽ 📐", "body": "AI tóm vật liệu, độ dày, xử lý bề mặt, số lượng thành một bảng và chỉ ra thông tin còn thiếu. Kỹ sư kiểm lại trước khi trả lời khách.", "share_who": "người xử lý RFQ ở xưởng", "hashtags": ["#AI", "#xuongcokhi", "#baogia", "#tudonghoa"]}},
+ {"id": "ai-kiem-ket-qua", "seconds_per_slide": 5.5, "source": "general practice (human review of AI output)",
+  "slides": [
+   {"draw": "big", "title": "Dùng AI đúng cách", "big": "AI có thể sai", "text": "AI cũng có lúc sai", "say": "Ây ai cũng có lúc sai."},
+   {"draw": "list", "title": "Luôn kiểm", "items": ["Số liệu, kích thước", "Tên vật liệu", "Đơn vị đo"], "text": "Kiểm số và đơn vị", "say": "Luôn kiểm số liệu và đơn vị đo."},
+   {"draw": "list", "title": "Cách kiểm", "items": ["So với bản gốc", "Hỏi lại khi không chắc"], "text": "So với bản gốc", "say": "So lại với bản gốc."},
+   {"draw": "big", "title": "Nguyên tắc", "big": "Người chịu trách nhiệm cuối", "text": "Người duyệt cuối", "say": "Người luôn là người duyệt cuối cùng."}],
+  "caption": {"hook": "AI có thể sai: kiểm 3 thứ này ✅", "body": "Số liệu, kích thước; tên vật liệu; đơn vị đo. So với bản gốc, hỏi lại khi không chắc. Người luôn là người duyệt cuối.", "share_who": "người cùng xưởng đang dùng AI", "hashtags": ["#AI", "#xuongcokhi", "#chatluong", "#chuyendoiso"]}},
+ {"id": "ai-macro-cad", "seconds_per_slide": 5.5, "source": "anh's service scope (AI-driven SolidWorks); no capability numbers",
+  "slides": [
+   {"draw": "big", "title": "AI và phần mềm CAD", "big": "Lặp đi lặp lại trong CAD?", "text": "Thao tác CAD lặp lại?", "say": "Thao tác vẽ lặp đi lặp lại mỗi ngày?"},
+   {"draw": "list", "title": "AI giúp", "items": ["Viết nháp macro", "Đổi tên, xuất file hàng loạt"], "text": "Nháp macro tự động", "say": "Ây ai có thể viết nháp ma crô."},
+   {"draw": "list", "title": "Kỹ sư", "items": ["Chạy thử trên file mẫu", "Kiểm kết quả"], "text": "Thử trên file mẫu", "say": "Kỹ sư chạy thử trên file mẫu."},
+   {"draw": "big", "title": "Lưu ý", "big": "Không chạy trên file gốc", "text": "Luôn giữ bản gốc", "say": "Không chạy thử trên file gốc."}],
+  "caption": {"hook": "Dùng AI cho việc lặp lại trong CAD 💻", "body": "AI viết nháp macro để đổi tên, xuất file hàng loạt. Kỹ sư chạy thử trên file mẫu, kiểm kết quả, và luôn giữ bản gốc.", "share_who": "kỹ sư thiết kế", "hashtags": ["#AI", "#CAD", "#xuongcokhi", "#tudonghoa"]}},
+ {"id": "ai-bat-dau", "seconds_per_slide": 5.5, "source": "general practice",
+  "slides": [
+   {"draw": "big", "title": "Cài AI cho xưởng", "big": "Bắt đầu nhỏ", "text": "Không cần làm hết một lúc", "say": "Cài ây ai cho xưởng, hãy bắt đầu nhỏ."},
+   {"draw": "list", "title": "Tuần 1", "items": ["Chọn 1 người dùng thử", "Chọn 1 việc"], "text": "Một người, một việc", "say": "Một người dùng thử, một việc."},
+   {"draw": "list", "title": "Sau đó", "items": ["Đo thời gian trước và sau", "Thấy lợi mới mở rộng"], "text": "Đo trước và sau", "say": "Đo thời gian trước và sau."},
+   {"draw": "big", "title": "Kết quả", "big": "Có số đo rồi mới mở rộng", "text": "Lợi rõ rồi mới mở rộng", "say": "Thấy lợi rõ rồi mới mở rộng."}],
+  "caption": {"hook": "Cài AI cho xưởng: bắt đầu nhỏ 🌱", "body": "Một người dùng thử, một việc. Đo thời gian trước và sau. Thấy lợi rõ rồi mới mở rộng cho cả xưởng.", "share_who": "chủ xưởng", "hashtags": ["#AI", "#xuongcokhi", "#chuyendoiso", "#tudonghoa"]}}
+]
