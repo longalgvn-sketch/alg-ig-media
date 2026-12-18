@@ -87,6 +87,7 @@ def check_item(item):
     errs += yt_short.check_block(item)
     errs += li_post.check_block(item)
     errs += buffer_post.check_block(item)
+    errs += zernio_post.check_block(item)
     return errs
 
 
@@ -104,7 +105,7 @@ def due_item(queue, today):
     for path, item in queue:
         if item.get("approved") is not True or item["publish_date"] > today:
             continue
-        other = yt_short.pending(item) or li_post.pending(item) or buffer_post.pending(item)
+        other = yt_short.pending(item) or li_post.pending(item) or buffer_post.pending(item) or zernio_post.pending(item)
         if ig_pending(item) or (item.get("status") in ("approved", "published") and other):
             return path, item
     return None, None
@@ -136,7 +137,7 @@ def pair_chat_id(updates, code):
 EXPECTED_BOT = "alg_ig_preview_bot"
 
 
-def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=False):
+def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=False, has_zernio=False):
     """Never promise an auto-post that cannot happen."""
     lines = []
     if yt_short.pending(item):
@@ -145,10 +146,12 @@ def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=F
         lines.append(li_post.preview_line(item, has_li))
     if buffer_post.pending(item):
         lines.append(buffer_post.preview_line(item, has_buffer))
+    if zernio_post.pending(item):
+        lines.append(zernio_post.preview_line(item, has_zernio))
     yt = "".join(f"\n{x}" for x in lines)
     if not ig_pending(item):  # Instagram done by hand, or this video is not for Instagram: only other platforms left
         ig = "KHÔNG đăng (video này không dành cho Instagram)" if item.get("instagram") is False else "đã đăng rồi, KHÔNG đăng lại"
-        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending), ("Buffer", buffer_post.pending)) if f(item))
+        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending), ("Buffer", buffer_post.pending), ("Zernio", zernio_post.pending)) if f(item))
         head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: {ig}. "
                 f"Trả lời HUY để huỷ {where} (có ít nhất {MIN_VETO_MINUTES} phút).")
         return f"{head}{yt}\n\n{item['caption']}"
@@ -360,6 +363,13 @@ def main(mode, dry_run=False):
         print("Buffer schema OK" if ok else "FAIL: Buffer schema differs - fix tools/buffer_post.py before any post")
         notify("Buffer đã nối (khoá đúng)." if ok else "Buffer: khoá đúng nhưng cấu trúc API khác dự kiến, em sửa trước khi đăng.")
         return 0 if ok else 1
+    if mode == "zerniocheck":
+        ok, lines = zernio_post.check(env.get("ZERNIO_API_KEY", "").strip() or None)
+        for ln in lines:
+            print(ln)
+        if ok and zernio_post.has_creds(env):
+            notify("Zernio đã nối (khoá đúng).")
+        return 0 if ok else 1
     if mode == "zernioprobe":  # diagnostics only (public OpenAPI spec + account list), never a post
         for ln in zernio_post.probe(env.get("ZERNIO_API_KEY", "").strip() or None):
             print(ln)
@@ -392,7 +402,8 @@ def main(mode, dry_run=False):
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
         cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env, yt_short.channel_of(item)),
-                              li_post.has_creds(env), buffer_post.has_creds(env))
+                              li_post.has_creds(env), buffer_post.has_creds(env),
+                              zernio_post.has_creds(env))
         if dry_run:
             print("preview dry-run OK")
             return 0
@@ -420,6 +431,8 @@ def main(mode, dry_run=False):
                 item["linkedin_status"] = "vetoed"
             if buffer_post.pending(item):
                 item["buffer_status"] = "vetoed"
+            if zernio_post.pending(item):
+                item["zernio_status"] = "vetoed"
             if ig_pending(item):
                 item["status"] = "vetoed"
             _save(path, item)
@@ -437,6 +450,9 @@ def main(mode, dry_run=False):
             _save(path, item)
         if buffer_post.pending(item):  # independent: its own key, its own failure
             yt_rc = max(yt_rc, buffer_post.publish(item, env, notify))
+            _save(path, item)
+        if zernio_post.pending(item):
+            yt_rc = max(yt_rc, zernio_post.publish(item, env, notify))
             _save(path, item)
         if not ig_pending(item):
             return yt_rc
