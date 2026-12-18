@@ -18,6 +18,7 @@ everything below comes from search snippets of Buffer's own pages = CHƯA KIỂM
 So: `buffercheck` (no post) introspects the schema and FAILS unless every field this file sends exists. No queue item
 gets a "buffer" block before buffercheck has passed on GitHub Actions.
 """
+import base64
 import json
 import urllib.error
 import urllib.request
@@ -224,7 +225,18 @@ def probe(key, data):
         t = describe(key, n) or {}
         flds = t.get("inputFields") or t.get("fields") or []
         lines.append(f"{t.get('kind', 'NOT FOUND')} {n}: " + ", ".join(x["name"] + ":" + str(_base(x["type"])) for x in flds))
-    tus = {"Tus-Resumable": "1.0.0", "Upload-Length": str(len(data))}
+    org = (gql(key, "{ account { organizations { id name } } }").get("account") or {}).get("organizations") or []
+    lines.append(f"organizations: {[(o['id'], o['name']) for o in org]}")
+    if not org:
+        return lines
+    oid = org[0]["id"]
+    chans = gql(key, "query($i: ChannelsInput!) { channels(input: $i) { id name service isDisconnected } }",
+                {"i": {"organizationId": oid}}).get("channels") or []
+    for c in chans:
+        lines.append(f"channel {c['id']} {c['service']} {c['name']} disconnected={c['isDisconnected']}")
+    b64 = lambda v: base64.b64encode(v.encode()).decode()  # noqa: E731  (TUS Upload-Metadata: key base64value)
+    tus = {"Tus-Resumable": "1.0.0", "Upload-Length": str(len(data)),
+           "Upload-Metadata": f"organizationId {b64(oid)},filename {b64('probe.mp4')},filetype {b64('video/mp4')}"}
     st, h, txt = _raw("POST", UPLOADS, key, b"", tus)
     lines.append(f"POST uploads -> {st} {[(k, v) for k, v in h.items() if k.lower() in SHOW]} body={txt}")
     loc = next((v for k, v in h.items() if k.lower() == "location"), None)
