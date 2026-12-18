@@ -13,9 +13,11 @@ YouTube Shorts (anh 16/12 «YouTube Shorts trước»): an item with a "youtube"
   by tools/yt_short.py after the SAME gate (preview today, >= 60 min, no HUY). It is optional per item.
 LinkedIn (anh 16/12, personal profile): an item with a "linkedin" block {visibility} is also posted by tools/li_post.py
   after the SAME gate. licheck = prove LI_ACCESS_TOKEN works + show its days left, no post.
+Buffer (anh 18/12 «Ok làm Buffer», no Meta developer account): an item with a "buffer" block {channel_id, service} is
+  handed to Buffer by tools/buffer_post.py after the SAME gate. buffercheck = introspect Buffer's schema, no post.
 Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_PAIR_CODE,
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN,
-  LI_ACCESS_TOKEN, LI_CLIENT_ID, LI_CLIENT_SECRET.
+  LI_ACCESS_TOKEN, LI_CLIENT_ID, LI_CLIENT_SECRET, BUFFER_API_KEY.
 Docs (opened 16/12/2026): developers.facebook.com/docs/instagram-platform/content-publishing,
   .../reference/refresh_access_token, .../reference/access_token.
 """
@@ -29,6 +31,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import buffer_post
 import li_post
 import yt_short
 
@@ -82,6 +85,7 @@ def check_item(item):
         errs.append("instagram must be true or false")
     errs += yt_short.check_block(item)
     errs += li_post.check_block(item)
+    errs += buffer_post.check_block(item)
     return errs
 
 
@@ -99,7 +103,7 @@ def due_item(queue, today):
     for path, item in queue:
         if item.get("approved") is not True or item["publish_date"] > today:
             continue
-        other = yt_short.pending(item) or li_post.pending(item)
+        other = yt_short.pending(item) or li_post.pending(item) or buffer_post.pending(item)
         if ig_pending(item) or (item.get("status") in ("approved", "published") and other):
             return path, item
     return None, None
@@ -131,17 +135,19 @@ def pair_chat_id(updates, code):
 EXPECTED_BOT = "alg_ig_preview_bot"
 
 
-def preview_caption(item, has_ig_token, has_yt=False, has_li=False):
+def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=False):
     """Never promise an auto-post that cannot happen."""
     lines = []
     if yt_short.pending(item):
         lines.append(yt_short.preview_line(item, has_yt))
     if li_post.pending(item):
         lines.append(li_post.preview_line(item, has_li))
+    if buffer_post.pending(item):
+        lines.append(buffer_post.preview_line(item, has_buffer))
     yt = "".join(f"\n{x}" for x in lines)
     if not ig_pending(item):  # Instagram done by hand, or this video is not for Instagram: only other platforms left
         ig = "KHÔNG đăng (video này không dành cho Instagram)" if item.get("instagram") is False else "đã đăng rồi, KHÔNG đăng lại"
-        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending)) if f(item))
+        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending), ("Buffer", buffer_post.pending)) if f(item))
         head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: {ig}. "
                 f"Trả lời HUY để huỷ {where} (có ít nhất {MIN_VETO_MINUTES} phút).")
         return f"{head}{yt}\n\n{item['caption']}"
@@ -338,6 +344,21 @@ def main(mode, dry_run=False):
         print(f"LinkedIn OK, token {days}")
         notify(f"LinkedIn đã nối: hồ sơ «{name}», khoá {days}. Reel có khối linkedin sẽ tự đăng lúc 9h.")
         return 0
+    if mode == "buffercheck":
+        if not buffer_post.has_creds(env):
+            print("FAIL: BUFFER_API_KEY missing")
+            return 1
+        try:
+            ok, lines = buffer_post.schema_report(env["BUFFER_API_KEY"].strip())
+        except Exception as e:
+            print(f"FAIL buffer: {str(e)[:300]}")
+            notify(f"Buffer CHƯA nối được: {str(e)[:200]}")
+            return 1
+        for ln in lines:
+            print(ln)
+        print("Buffer schema OK" if ok else "FAIL: Buffer schema differs - fix tools/buffer_post.py before any post")
+        notify("Buffer đã nối (khoá đúng)." if ok else "Buffer: khoá đúng nhưng cấu trúc API khác dự kiến, em sửa trước khi đăng.")
+        return 0 if ok else 1
     if mode == "ytcheck":
         if not yt_short.has_creds(env):
             print("FAIL: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN missing")
@@ -358,7 +379,7 @@ def main(mode, dry_run=False):
     print(f"due: {item['id']} ({mode}, dry_run={dry_run})")
     if mode == "preview":
         cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env, yt_short.channel_of(item)),
-                              li_post.has_creds(env))
+                              li_post.has_creds(env), buffer_post.has_creds(env))
         if dry_run:
             print("preview dry-run OK")
             return 0
@@ -384,6 +405,8 @@ def main(mode, dry_run=False):
                 item["youtube_status"] = "vetoed"
             if li_post.pending(item):
                 item["linkedin_status"] = "vetoed"
+            if buffer_post.pending(item):
+                item["buffer_status"] = "vetoed"
             if ig_pending(item):
                 item["status"] = "vetoed"
             _save(path, item)
@@ -398,6 +421,9 @@ def main(mode, dry_run=False):
             _save(path, item)
         if li_post.pending(item):  # independent too: its own token, its own failure
             yt_rc = max(yt_rc, li_post.publish(item, env, notify, yt_short.video_bytes))
+            _save(path, item)
+        if buffer_post.pending(item):  # independent: its own key, its own failure
+            yt_rc = max(yt_rc, buffer_post.publish(item, env, notify))
             _save(path, item)
         if not ig_pending(item):
             return yt_rc
