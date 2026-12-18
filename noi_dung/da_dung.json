@@ -1,1 +1,40 @@
-{"used": []}
+{
+  "used": [
+    {
+      "topic": "dfm-bend-radius",
+      "kenh": "ig",
+      "date": "2026-12-21",
+      "id": "20261221-dfm-bend-radius"
+    },
+    {
+      "topic": "gs-giuong-tang-tre-em",
+      "kenh": "giuong_sat",
+      "date": "2026-12-22",
+      "id": "20261222-gs-giuong-tang-tre-em"
+    },
+    {
+      "topic": "dfm-hole-near-bend",
+      "kenh": "ig",
+      "date": "2026-12-23",
+      "id": "20261223-dfm-hole-near-bend"
+    },
+    {
+      "topic": "gs-siet-bu-long",
+      "kenh": "giuong_sat",
+      "date": "2026-12-24",
+      "id": "20261224-gs-siet-bu-long"
+    },
+    {
+      "topic": "dfm-hole-edge",
+      "kenh": "ig",
+      "date": "2026-12-25",
+      "id": "20261225-dfm-hole-edge"
+    },
+    {
+      "topic": "gs-chong-gi",
+      "kenh": "giuong_sat",
+      "date": "2026-12-26",
+      "id": "20261226-gs-chong-gi"
+    }
+  ]
+}
