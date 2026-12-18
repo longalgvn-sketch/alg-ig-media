@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""tu_lam.py - keep each channel at 3 posts/week when anh sends no new clips (anh 18/12 «ok làm 1 + 2»).
+
+For the coming week (Mon..Sun, VN dates) it counts queue items per channel; for every missing slot it takes the
+next unused topic from noi_dung/<bank>.json, draws diagram slides (Pillow, no paid service, 0 Comfy credits),
+turns them into a voiced Reel with lam_reel (AI voice + on-screen AI label), checks the caption, and writes
+reels/<id>.mp4 + reels/queue/<id>.json (approved, Buffer block). The normal ig-reel gate still applies:
+7h Telegram preview, anh writes HUY to cancel, silence = posted at 9h.
+
+Usage:
+  python3 tools/tu_lam.py lap [--tuan YYYY-MM-DD] [--dry]   # fill next week (or the week of that Monday)
+  python3 tools/tu_lam.py ve TOPIC_ID --kenh ig|giuong_sat --out DIR   # one draft, no queue (preview)
+One JSON summary on stdout. Exit 0 ok / 1 a check failed / 2 bad input.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[1]
+QUEUE = ROOT / "reels" / "queue"
+BANKS = ROOT / "noi_dung"
+LEDGER = BANKS / "da_dung.json"
+RAW = "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/"
+W, H = 1080, 1920
+POSTS_PER_WEEK = 3
+FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_R = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+BG, INK, ACC, OK, BAD, DIM = (14, 42, 71), (255, 255, 255), (245, 158, 11), (34, 197, 94), (239, 68, 68), (90, 120, 150)
+
+# One channel per weekday: ig_reel.py posts ONE due item per day, so channels never share a day.
+CHANNELS = {
+    "ig": {"bank": "dfm_en.json", "voice": "en_US-ryan-high", "days": (0, 2, 4), "lang": "en",
+           "label": "AI voiceover · diagram", "end": ["Send your drawing", "alg-sourcing.com"],
+           "buffer": {"channel_id": "6b24a1c9b77058c04007b1ae", "service": "instagram"}, "instagram": False},
+    "giuong_sat": {"bank": "giuong_sat_vi.json", "voice": "vi_VN-vais1000-medium", "days": (1, 3, 5), "lang": "vi",
+                   "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cần giường sắt?", "Nhắn tin cho Page"],
+                   "buffer": {"channel_id": "6b24a23eb77058c04007c77f", "service": "facebook"}},
+}
+AI_LINE_VI = "🎙️ Giọng đọc tạo bằng AI. Hình: minh hoạ."
+BANNED_VI = [(r"\bgiá\b|\bđồng\b|\bk\b|\btriệu\b|\bnghìn\b", "giá"), (r"\b\d+\s*ngày\b|giao trong", "thời gian giao"),
+             (r"alugos", "ALUGOS")]
+
+
+class TuLamError(Exception):
+    pass
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    m = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(ROOT / "tools"))
+    spec.loader.exec_module(m)
+    return m
+
+
+# ---------- planning (pure) ----------
+def week_of(monday: dt.date) -> list[dt.date]:
+    if monday.weekday() != 0:
+        raise TuLamError(f"{monday} is not a Monday")
+    return [monday + dt.timedelta(days=i) for i in range(7)]
+
+
+def next_monday(today: dt.date) -> dt.date:
+    return today + dt.timedelta(days=7 - today.weekday())
+
+
+def channel_of(item: dict) -> str | None:
+    b = item.get("buffer") or {}
+    for name, c in CHANNELS.items():
+        if b.get("channel_id") == c["buffer"]["channel_id"]:
+            return name
+    if item.get("instagram", True) is not False:
+        return "ig"
+    return None
+
+
+def live(item: dict) -> bool:
+    return item.get("status") not in ("vetoed", "rejected") and item.get("buffer_status") != "vetoed"
+
+
+def plan_week(queue: list[dict], monday: dt.date) -> list[tuple[str, dt.date]]:
+    """Slots (channel, date) to fill so each channel has POSTS_PER_WEEK live items this week, one item per day."""
+    days = week_of(monday)
+    taken = {i["publish_date"] for i in queue if live(i)}
+    out = []
+    for name, c in CHANNELS.items():
+        have = sum(1 for i in queue if live(i) and channel_of(i) == name and i["publish_date"] in {d.isoformat() for d in days})
+        free = [d for d in days if d.weekday() in c["days"] and d.isoformat() not in taken]
+        for d in free[:max(0, POSTS_PER_WEEK - have)]:
+            out.append((name, d))
+            taken.add(d.isoformat())
+    return sorted(out, key=lambda x: x[1])
+
+
+def next_topic(bank: list[dict], used: set[str]) -> dict:
+    for t in bank:
+        if t["id"] not in used:
+            return t
+    raise TuLamError("topic bank used up - add topics to noi_dung/ (no repeats)")
+
+
+# ---------- captions ----------
+def caption_en(t: dict, vm) -> tuple[str, dict]:
+    cap = vm.build_caption(t["caption"], "diagram")
+    return cap, vm.check_caption(cap, vm.banned_names_from_env())
+
+
+def caption_vi(t: dict) -> tuple[str, dict]:
+    c = t["caption"]
+    tags = [x if x.startswith("#") else "#" + x for x in c["hashtags"]]
+    cap = "\n\n".join([c["hook"].strip(), c["body"].strip(),
+                       "📩 Cần giường sắt, giường tầng sắt? Nhắn tin cho Page.",
+                       f"🔁 Chia sẻ cho {c['share_who'].strip().rstrip('.')}.", AI_LINE_VI, " ".join(tags)])
+    n = len(re.findall(r"(?<!\w)#\w+", cap))
+    hits = [why for rx, why in BANNED_VI if re.search(rx, cap, re.I)]
+    return cap, {"hashtags_max_5": {"ok": 1 <= n <= 5, "got": n},
+                 "share_cta": {"ok": "Chia sẻ" in cap, "got": "Chia sẻ" in cap},
+                 "ai_label": {"ok": AI_LINE_VI in cap, "got": AI_LINE_VI in cap},
+                 "contact": {"ok": "Nhắn tin cho Page" in cap, "got": "Nhắn tin cho Page" in cap},
+                 "never_on_post": {"ok": not hits, "got": hits}}
+
+
+# ---------- drawing ----------
+def font(size, bold=True):
+    return ImageFont.truetype(FONT_B if bold else FONT_R, size)
+
+
+def _wrap(d, text, f, width):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        nxt = (cur + " " + w).strip()
+        if d.textlength(nxt, font=f) <= width:
+            cur = nxt
+        else:
+            lines.append(cur)
+            cur = w
+    return lines + ([cur] if cur else [])
+
+
+def _center(d, y, text, f, fill=INK, width=900):
+    for ln in _wrap(d, text, f, width):
+        d.text(((W - d.textlength(ln, font=f)) / 2, y), ln, font=f, fill=fill)
+        y += f.size + 18
+    return y
+
+
+def _arrow(d, a, b, fill=ACC, w=6):
+    d.line([a, b], fill=fill, width=w)
+    for p, q in ((a, b), (b, a)):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        n = max((dx * dx + dy * dy) ** 0.5, 1)
+        ux, uy = dx / n, dy / n
+        d.polygon([q, (q[0] - 26 * ux + 13 * uy, q[1] - 26 * uy - 13 * ux), (q[0] - 26 * ux - 13 * uy, q[1] - 26 * uy + 13 * ux)], fill=fill)
+
+
+def _mark(d, x, y, good):
+    if good:
+        d.line([(x - 30, y), (x - 8, y + 24), (x + 34, y - 28)], fill=OK, width=12)
+    else:
+        d.line([(x - 28, y - 28), (x + 28, y + 28)], fill=BAD, width=12)
+        d.line([(x - 28, y + 28), (x + 28, y - 28)], fill=BAD, width=12)
+
+
+def draw(slide: dict) -> Image.Image:
+    """One 1080x1920 slide. Content stays in y 180..1250 (lam_reel puts scene text at 0.70*H, AI label top right)."""
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 60):
+        d.line([(x, 0), (x, H)], fill=(20, 52, 84), width=1)
+    for y in range(0, H, 60):
+        d.line([(0, y), (W, y)], fill=(20, 52, 84), width=1)
+    kind, title = slide["draw"], slide.get("title", "")
+    if title:
+        _center(d, 190, title, font(64), ACC)
+    L = slide.get("labels", {})
+    if kind == "big":
+        _center(d, 520, slide["big"], font(96), INK, 940)
+    elif kind == "list":
+        y = 420
+        for it in slide["items"]:
+            _mark(d, 130, y + 30, True)
+            for ln in _wrap(d, it, font(52, False), 800):
+                d.text((200, y), ln, font=font(52, False), fill=INK)
+                y += 70
+            y += 40
+    elif kind == "bend":  # L cross-section: quarter arc, inside radius R, thickness t
+        cx, cy, r, t = 420, 900, 110, 60
+        d.rectangle([cx - r - t, 420, cx - r, cy], fill=INK)
+        d.rectangle([cx, cy + r, 920, cy + r + t], fill=INK)
+        d.arc([cx - r - t, cy - r - t, cx + r + t, cy + r + t], 90, 180, fill=INK, width=t)
+        _arrow(d, (cx - r - t - 10, 560), (cx - r + 10, 560))
+        d.text((cx - r - t - 110, 450), L.get("t", "t"), font=font(56), fill=ACC)
+        _arrow(d, (cx, cy), (cx - int(r * 0.7), cy + int(r * 0.7)))
+        d.text((cx + 30, cy - 90), L.get("r", "R = t"), font=font(56), fill=ACC)
+    elif kind == "hole_bend":  # flat flange seen from above: bend line + hole, distance >= 2t + R
+        d.rectangle([150, 420, 930, 1150], outline=INK, width=8)
+        d.line([(150, 560), (930, 560)], fill=DIM, width=6)
+        d.text((160, 480), L.get("bend", "bend line"), font=font(40, False), fill=DIM)
+        hy = 560 + slide.get("gap_px", 300)
+        d.ellipse([480, hy - 70, 620, hy + 70], outline=INK, width=8)
+        _arrow(d, (720, 560), (720, hy - 70))
+        d.text((750, (560 + hy - 70) / 2 - 30), L.get("gap", "≥ 2t + R"), font=font(56), fill=ACC)
+        if "good" in slide:
+            _mark(d, 860, 1080, slide["good"])
+    elif kind == "hole_edge":
+        d.rectangle([150, 420, 930, 1150], outline=INK, width=8)
+        d.ellipse([200 + slide.get("gap_px", 160), 700, 340 + slide.get("gap_px", 160), 840], outline=INK, width=8)
+        _arrow(d, (150, 900), (200 + slide.get("gap_px", 160), 900))
+        d.text((170, 930), L.get("gap", "≥ 1.5t"), font=font(56), fill=ACC)
+        if "good" in slide:
+            _mark(d, 860, 1080, slide["good"])
+    elif kind == "corner":  # sharp vs rounded laser-cut corner
+        d.polygon([(150, 450), (480, 450), (480, 1050), (150, 1050)], outline=INK, width=8)
+        _mark(d, 315, 1150, False)
+        d.rounded_rectangle([600, 450, 930, 1050], radius=60, outline=INK, width=8)
+        d.text((800, 380), L.get("r", "R3"), font=font(56), fill=ACC)
+        _mark(d, 765, 1150, True)
+    elif kind == "relief":  # flange end with a small relief cut at the bend
+        d.rectangle([200, 500, 880, 1100], outline=INK, width=8)
+        d.line([(200, 700), (880, 700)], fill=DIM, width=6)
+        d.rectangle([820, 660, 880, 740], fill=ACC)
+        d.text((560, 760), L.get("relief", "relief cut"), font=font(48), fill=ACC)
+    elif kind == "bed":  # side view of a steel bed frame, joints circled
+        d.rectangle([140, 760, 940, 800], fill=INK)
+        for x in (150, 900):
+            d.rectangle([x, 600, x + 30, 1100], fill=INK)
+        d.rectangle([140, 600, 180, 640], fill=INK)
+        for x, y in ((165, 780), (915, 780)):
+            d.ellipse([x - 55, y - 55, x + 55, y + 55], outline=ACC, width=8)
+        if slide.get("floor"):
+            d.line([(80, 1100), (1000, 1100)], fill=DIM, width=6)
+    else:
+        raise TuLamError(f"unknown draw kind {kind}")
+    return im
+
+
+# ---------- build ----------
+def make_reel(t: dict, kenh: str, out_dir: Path, lam=None) -> dict:
+    c = CHANNELS[kenh]
+    lam = lam or _load("lam_reel")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sec = float(t.get("seconds_per_slide", 5))
+    with tempfile.TemporaryDirectory() as td:
+        lst = Path(td) / "list.txt"
+        lines = []
+        for i, s in enumerate(t["slides"]):
+            p = Path(td) / f"s{i}.png"
+            draw(s).save(p)
+            lines += [f"file '{p}'", f"duration {sec}"]
+        lines.append(f"file '{Path(td) / f's{len(t['slides']) - 1}.png'}'")
+        lst.write_text("\n".join(lines))
+        clip = Path(td) / "clip.mp4"
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+                        "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "20", str(clip)], check=True)
+        n = len(t["slides"])
+        script = {"clip": str(clip), "out": str(out_dir / f"{t['id']}.mp4"), "voice": c["voice"], "ai_label": c["label"],
+                  "scenes": [{"start": round(i * sec, 2), "end": round((i + 1) * sec, 2), "text": s.get("text", ""),
+                              "say": s.get("say", "")} for i, s in enumerate(t["slides"])],
+                  "end_card": {"seconds": 2.5, "lines": c["end"]}}
+        if n * sec < 3:
+            raise TuLamError("too short")
+        rep = lam.build(script)
+    return rep
+
+
+def caption_for(t, kenh):
+    if CHANNELS[kenh]["lang"] == "en":
+        return caption_en(t, _load("video_moi"))
+    return caption_vi(t)
+
+
+def queue_item(item_id: str, kenh: str, day: dt.date, caption: str) -> dict:
+    c = CHANNELS[kenh]
+    it = {"id": item_id, "video_url": RAW + f"{item_id}.mp4", "caption": caption, "publish_date": day.isoformat(),
+          "status": "approved", "approved": True, "is_ai_generated": True,
+          "approved_note": "tu_lam auto filler (anh 18/12 «ok làm 1 + 2»): 7h Telegram preview, HUY cancels",
+          "buffer": dict(c["buffer"]), "source": "tu_lam"}
+    if "instagram" in c:
+        it["instagram"] = c["instagram"]
+    return it
+
+
+def load_used(path=LEDGER) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"used": []}
+
+
+def cmd_lap(a) -> tuple[int, dict]:
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
+    monday = dt.date.fromisoformat(a.tuan) if a.tuan else next_monday(today)
+    queue = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(QUEUE.glob("*.json"))]
+    slots = plan_week(queue, monday)
+    led = load_used()
+    used = {u["topic"] for u in led["used"]}
+    made, ok = [], True
+    for kenh, day in slots:
+        bank = json.loads((BANKS / CHANNELS[kenh]["bank"]).read_text(encoding="utf-8"))
+        t = next_topic(bank, used)
+        item_id = f"{day.strftime('%Y%m%d')}-{t['id']}"
+        cap, checks = caption_for(t, kenh)
+        cap_ok = all(v["ok"] for v in checks.values())
+        row = {"kenh": kenh, "date": day.isoformat(), "topic": t["id"], "caption_ok": cap_ok,
+               "caption_fail": {k: v["got"] for k, v in checks.items() if not v["ok"]}}
+        if a.dry or not cap_ok:
+            ok = ok and cap_ok
+            made.append(row)
+            used.add(t["id"])
+            continue
+        rep = make_reel(t, kenh, ROOT / "reels")
+        (ROOT / "reels" / f"{t['id']}.mp4").rename(ROOT / "reels" / f"{item_id}.mp4")
+        row["reel_ok"] = rep["ok"]
+        row["checks"] = {k: v["got"] for k, v in rep["checks"].items()}
+        if rep["ok"]:
+            (QUEUE / f"{item_id}.json").write_text(json.dumps(queue_item(item_id, kenh, day, cap), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            led["used"].append({"topic": t["id"], "kenh": kenh, "date": day.isoformat(), "id": item_id})
+            LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ok = ok and rep["ok"]
+        used.add(t["id"])
+        made.append(row)
+    return (0 if ok else 1), {"ok": ok, "week": monday.isoformat(), "slots": len(slots), "made": made, "dry": a.dry}
+
+
+def cmd_ve(a) -> tuple[int, dict]:
+    bank = json.loads((BANKS / CHANNELS[a.kenh]["bank"]).read_text(encoding="utf-8"))
+    t = next((x for x in bank if x["id"] == a.topic), None)
+    if not t:
+        raise TuLamError(f"no topic {a.topic}")
+    out = Path(a.out)
+    rep = make_reel(t, a.kenh, out)
+    cap, checks = caption_for(t, a.kenh)
+    (out / f"{t['id']}_CAPTION.txt").write_text(cap, encoding="utf-8")
+    for i, s in enumerate(t["slides"]):
+        draw(s).save(out / f"{t['id']}_slide{i + 1}.png")
+    ok = rep["ok"] and all(v["ok"] for v in checks.values())
+    return (0 if ok else 1), {"ok": ok, "mp4": rep["out"], "checks": {k: v["got"] for k, v in rep["checks"].items()},
+                              "caption": {k: v["ok"] for k, v in checks.items()}}
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    lp = sub.add_parser("lap")
+    lp.add_argument("--tuan")
+    lp.add_argument("--dry", action="store_true")
+    ve = sub.add_parser("ve")
+    ve.add_argument("topic")
+    ve.add_argument("--kenh", choices=CHANNELS, required=True)
+    ve.add_argument("--out", required=True)
+    a = p.parse_args(argv)
+    try:
+        rc, out = cmd_lap(a) if a.cmd == "lap" else cmd_ve(a)
+    except (TuLamError, ValueError, KeyError) as e:
+        print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())
