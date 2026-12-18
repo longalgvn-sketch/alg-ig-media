@@ -90,3 +90,47 @@ def test_vi_caption_blocks_price_words():
     t = {"caption": {"hook": "Giá chỉ 2 triệu", "body": "x", "share_who": "ai đó", "hashtags": ["#a"]}}
     _, checks = tu_lam.caption_vi(t)
     assert not checks["never_on_post"]["ok"]
+
+
+MD = "kenh: giuong_sat\nai: true\n\nTopic: x\n\n## Caption\nGiường tầng mới 🛏️\n\n📩 Nhắn tin cho Page.\n\n🔁 Chia sẻ cho bạn.\n\n🎙️ Giọng đọc AI.\n\n#giuongsat\n\n## Sources\nKATO\n"
+
+
+def test_parse_inbox_header_and_caption():
+    info = tu_lam.parse_inbox(MD)
+    assert info["kenh"] == "giuong_sat" and info["ai"] is True
+    assert info["caption"].startswith("Giường tầng mới") and "Sources" not in info["caption"]
+    assert all(v["ok"] for v in tu_lam.check_vi(info["caption"]).values())
+
+
+def test_studio_inbox_preferred_over_diagram(tmp_path, monkeypatch):
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "queue").mkdir()
+    (tmp_path / "inbox" / "20261228-studio.md").write_text(MD, encoding="utf-8")
+    monkeypatch.setattr(tu_lam, "INBOX", tmp_path / "inbox")
+    monkeypatch.setattr(tu_lam, "QUEUE", tmp_path / "queue")
+    monkeypatch.setattr(tu_lam, "LEDGER", tmp_path / "led.json")
+    monkeypatch.setattr(tu_lam, "check_inbox", lambda info, mp4: {"x": {"ok": True, "got": 1}})
+
+    class A:
+        tuan, dry = "2026-12-28", True
+    rc, out = tu_lam.cmd_lap(A())
+    gs = [m["topic"] for m in out["made"] if m["kenh"] == "giuong_sat"]
+    assert gs[0] == "inbox:20261228-studio" and gs[1:] and not gs[1].startswith("inbox:")
+    assert rc == 0
+
+
+def test_bad_studio_item_falls_back_and_is_reported(tmp_path, monkeypatch):
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "queue").mkdir()
+    (tmp_path / "inbox" / "20261228-bad.md").write_text(MD, encoding="utf-8")
+    monkeypatch.setattr(tu_lam, "INBOX", tmp_path / "inbox")
+    monkeypatch.setattr(tu_lam, "QUEUE", tmp_path / "queue")
+    monkeypatch.setattr(tu_lam, "LEDGER", tmp_path / "led.json")
+    monkeypatch.setattr(tu_lam, "check_inbox", lambda info, mp4: {"len_3_60s": {"ok": False, "got": 75}})
+
+    class A:
+        tuan, dry = "2026-12-28", True
+    rc, out = tu_lam.cmd_lap(A())
+    bad = [m for m in out["made"] if m["topic"] == "inbox:20261228-bad"]
+    assert rc == 1 and bad[0]["caption_fail"] == {"len_3_60s": 75}
+    assert sum(1 for m in out["made"] if m["kenh"] == "giuong_sat" and not m["topic"].startswith("inbox:")) == 3
