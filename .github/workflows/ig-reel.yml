@@ -47,6 +47,9 @@ jobs:
           # anh 16/12: YouTube PAUSED on every channel (an earlier channel of his was terminated by YouTube; terminated
           # creators may not use or create other channels). Resume only after anh confirms YouTube granted a new channel.
           YT_PAUSED: "true"
+          # anh 18/12 «ok bật lại YouTube kênh ALG, anh chịu rủi ro»: only the ALG channel (@alg-vietnam) is resumed;
+          # every other channel (ai_vi) stays paused. Never create or connect another channel.
+          YT_RESUMED_CHANNELS: "alg"
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

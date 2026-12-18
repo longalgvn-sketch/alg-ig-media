@@ -270,8 +270,9 @@ def main(mode, dry_run=False):
     today = now.strftime("%Y-%m-%d")
     queue = load_queue()
     yt_short.PAUSED = env.get("YT_PAUSED", "").strip().lower() == "true"
+    yt_short.RESUMED = {c.strip() for c in env.get("YT_RESUMED_CHANNELS", "").split(",") if c.strip()}
     if yt_short.PAUSED:
-        print("YouTube PAUSED (YT_PAUSED=true): Instagram only")
+        print(f"YouTube PAUSED (YT_PAUSED=true) except resumed channels: {sorted(yt_short.RESUMED) or 'none'}")
     for p, it in queue:
         errs = check_item(it)
         if errs:

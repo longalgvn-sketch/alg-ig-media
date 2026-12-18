@@ -269,3 +269,16 @@ def test_paused_uploads_nothing_and_youtube_only_item_not_due(monkeypatch, tmp_p
         assert "youtube_video_id" not in json.loads(f.read_text())
     finally:
         yt_short.PAUSED = False
+
+
+# --- anh 18/12 «ok bật lại YouTube kênh ALG»: only ALG resumed, ai_vi stays paused ---------------------
+def test_only_alg_channel_resumed():
+    wf = (ROOT / ".github" / "workflows" / "ig-reel.yml").read_text()
+    assert 'YT_RESUMED_CHANNELS: "alg"' in wf
+    yt_short.PAUSED, yt_short.RESUMED = True, {"alg"}
+    try:
+        assert yt_short.pending(dict(ITEM))                      # ALG (no channel) uploads
+        assert not yt_short.pending(dict(AI_ITEM))               # ai_vi stays paused
+        assert yt_short.publish(dict(AI_ITEM), {**ENV_YT, "YT_REFRESH_TOKEN_AI_VI": "r"}, [].append) == 0
+    finally:
+        yt_short.PAUSED, yt_short.RESUMED = False, set()

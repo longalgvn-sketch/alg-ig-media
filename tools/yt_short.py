@@ -68,11 +68,16 @@ def check_block(item):
     return errs
 
 
-PAUSED = False  # set from env YT_PAUSED by ig_reel.main; when True nothing is due or uploaded on YouTube
+PAUSED = False  # set from env YT_PAUSED by ig_reel.main; when True nothing is due or uploaded on YouTube ...
+RESUMED = set()  # ... except channels anh resumed by name (env YT_RESUMED_CHANNELS, "alg" = default ALG channel)
+
+
+def paused_for(item):
+    return PAUSED and ((item.get("youtube") or {}).get("channel") or "alg") not in RESUMED
 
 
 def pending(item):
-    if PAUSED:
+    if paused_for(item):
         return False
     return (isinstance(item.get("youtube"), dict) and not item.get("youtube_video_id")
             and item.get("youtube_status") not in ("vetoed", "uploaded"))
@@ -175,8 +180,8 @@ def read_status(token, vid, call=None):
 
 def publish(item, env, notify, call=None, fetch=None):
     """Upload one item, record the result in item. Returns 0 ok / 1 failed (item stays pending for a retry)."""
-    if PAUSED:
-        print("YouTube PAUSED - nothing uploaded")
+    if paused_for(item):
+        print("YouTube PAUSED for this channel - nothing uploaded")
         return 0
     ch = channel_of(item)
     if not has_creds(env, ch):
