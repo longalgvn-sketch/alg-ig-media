@@ -385,6 +385,11 @@ def main(mode, dry_run=False):
         for ln in zernio_post.probe(env.get("ZERNIO_API_KEY", "").strip() or None):
             print(ln)
         return 0
+    if mode == "kenhcheck":  # list channel/account ids for every Buffer/Zernio key, never a post or upload
+        ok, lines = kenh_them.accounts(env)
+        for ln in lines:
+            print(ln)
+        return 0 if ok else 1
     if mode == "bufferprobe":  # diagnostics only: channel types + one upload of a repo video, never a post
         if not buffer_post.has_creds(env):
             print("FAIL: BUFFER_API_KEY missing")

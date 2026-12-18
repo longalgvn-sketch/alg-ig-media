@@ -14,13 +14,21 @@ Facts, ĐÃ KIỂM on GitHub Actions 18/12/2026 (buffercheck + zernioprobe logs)
 CHƯA KIỂM: the first real post on each platform; whether TikTok needs more fields (privacy/consent) through Zernio.
 """
 import json
+import re
 import time
 
 import buffer_post
 import zernio_post
 
-PLATFORMS = ("tiktok", "threads", "linkedin")
-NAME = {"tiktok": "TikTok", "threads": "Threads", "linkedin": "LinkedIn"}
+PLATFORMS = ("tiktok", "threads", "linkedin", "facebook")
+NAME = {"tiktok": "TikTok", "threads": "Threads", "linkedin": "LinkedIn", "facebook": "Page Facebook"}
+# anh 18/12: a 2nd Buffer Free account (Page Ná In 3D + Threads) -> entry "key": "BUFFER_API_KEY_2". Only these
+# secret NAMES are accepted (never a key value); default = BUFFER_API_KEY / ZERNIO_API_KEY.
+KEY_RE = {"buffer": re.compile(r"^BUFFER_API_KEY(_[2-9])?$"), "zernio": re.compile(r"^ZERNIO_API_KEY(_[2-9])?$")}
+
+
+def key_name(t):
+    return t.get("key") or f"{t['via'].upper()}_API_KEY"
 
 
 def _id(t):
@@ -44,6 +52,8 @@ def check_block(item):
             errs.append('kenh_them entry must be {"via": "buffer", "channel_id": ...} or {"via": "zernio", "account_id": ...}'
                         ' with platform tiktok|threads|linkedin')
             continue
+        if "key" in t and not KEY_RE[t["via"]].match(str(t["key"])):
+            errs.append(f"kenh_them key must name a secret like {t['via'].upper()}_API_KEY_2, got {str(t['key'])[:20]!r}")
         if _key(t) in seen:
             errs.append(f"kenh_them lists {_key(t)} twice")
         seen.add(_key(t))
@@ -62,7 +72,7 @@ def pending(item):
 
 
 def has_creds(env, t):
-    return buffer_post.has_creds(env) if t["via"] == "buffer" else zernio_post.has_creds(env)
+    return bool(env.get(key_name(t), "").strip())
 
 
 def preview_lines(item, env):
@@ -72,7 +82,7 @@ def preview_lines(item, env):
         if has_creds(env, t):
             out.append(f"{via} → {NAME[t['platform']]}: gửi lúc 9h nếu không HUY.")
         else:
-            out.append(f"{via} → {NAME[t['platform']]}: CHƯA gửi được, thiếu {t['via'].upper()}_API_KEY.")
+            out.append(f"{via} → {NAME[t['platform']]}: CHƯA gửi được, thiếu {key_name(t)}.")
     return out
 
 
@@ -85,17 +95,23 @@ def buffer_input(item, t, asset_id):
     meta = {}
     if t["platform"] == "tiktok":
         meta = {"tiktok": {"isAiGenerated": item.get("is_ai_generated") is True}}
+    elif t["platform"] == "facebook":
+        meta = {"facebook": {"type": "reel"}}
     return {"text": item["caption"], "channelId": t["channel_id"], "mode": "shareNow", "schedulingType": "automatic",
             "assets": {"video": {"id": asset_id}}, **({"metadata": meta} if meta else {})}
 
 
 def zernio_body(item, t):
+    plat = {"platform": t["platform"], "accountId": t["account_id"]}
+    if t["platform"] == "facebook":
+        plat["platformSpecificData"] = {"contentType": "reel", "isAiGenerated": item.get("is_ai_generated") is True}
     return {"content": item["caption"], "mediaItems": [{"type": "video", "url": item["video_url"]}],
-            "platforms": [{"platform": t["platform"], "accountId": t["account_id"]}], "publishNow": True}
+            "platforms": [plat], "publishNow": True}
 
 
 def _buffer_one(item, t, key, state, call=None, data_of=None, raw=None):
-    if "asset" not in state:  # one upload per run, reused for every Buffer target
+    state = state.setdefault(key_name(t), {})  # one upload + schema read per Buffer account per run
+    if "asset" not in state:
         if not data_of:
             import yt_short
             data_of = yt_short.video_bytes
@@ -137,15 +153,15 @@ def publish(item, env, notify, call=None, data_of=None, raw=None, post=None, sav
     for t in todo(item):
         where = f"{t['via'].capitalize()} → {NAME[t['platform']]}"
         if not has_creds(env, t):
-            notify(f"KHÔNG gửi {item['id']} {where}: thiếu {t['via'].upper()}_API_KEY")
+            notify(f"KHÔNG gửi {item['id']} {where}: thiếu {key_name(t)}")
             print(f"FAIL kenh_them {where}: key missing")
             rc = 1
             continue
         try:
             if t["via"] == "buffer":
-                pid = _buffer_one(item, t, env["BUFFER_API_KEY"].strip(), state, call, data_of, raw)
+                pid = _buffer_one(item, t, env[key_name(t)].strip(), state, call, data_of, raw)
             else:
-                pid = _zernio_one(item, t, env["ZERNIO_API_KEY"].strip(), post)
+                pid = _zernio_one(item, t, env[key_name(t)].strip(), post)
         except Exception as e:
             notify(f"LỖI gửi {item['id']} {where}: {str(e)[:300]}")
             print(f"FAIL kenh_them {where}: {str(e)[:300]}")
@@ -158,3 +174,32 @@ def publish(item, env, notify, call=None, data_of=None, raw=None, post=None, sav
         notify(f"Đã gửi Reel {item['id']} {where}, đăng ngay.")
         print(f"kenh_them {where} post {pid}")
     return rc
+
+
+def accounts(env, call=None, get=None):
+    """kenhcheck (no post, no upload): for every Buffer/Zernio key present, list the channel/account ids to put in
+    kenh_them entries. Returns (ok, lines); never prints a key."""
+    lines, ok = [], True
+    for name in sorted(k for k in env if KEY_RE["buffer"].match(k) and env[k].strip()):
+        try:
+            key = env[name].strip()
+            oid = buffer_post.organization_id(key, call)
+            q = "query($i: ChannelsInput!) { channels(input: $i) { id name service isDisconnected } }"
+            for c in buffer_post.gql(key, q, {"i": {"organizationId": oid}}, call).get("channels") or []:
+                lines.append(f"{name}: buffer channel {c['id']} {c['service']} {c['name']} disconnected={c['isDisconnected']}")
+        except Exception as e:
+            ok = False
+            lines.append(f"FAIL {name}: {str(e)[:200]}")
+    for name in sorted(k for k in env if KEY_RE["zernio"].match(k) and env[k].strip()):
+        st, txt = (get or zernio_post._get)(zernio_post.BASE + "/v1/accounts", env[name].strip())
+        if st != 200:
+            ok = False
+            lines.append(f"FAIL {name}: /v1/accounts -> {st} {txt[:200]}")
+            continue
+        data = json.loads(txt)
+        for a in (data.get("accounts", data) if isinstance(data, dict) else data) or []:
+            lines.append(f"{name}: zernio account {a.get('_id')} {a.get('platform')} "
+                         f"{a.get('displayName') or a.get('username') or a.get('name')}")
+    if not lines:
+        ok, lines = False, ["FAIL: no BUFFER_API_KEY* / ZERNIO_API_KEY* secret set"]
+    return ok, lines
