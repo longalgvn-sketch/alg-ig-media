@@ -108,6 +108,7 @@ def test_upload_sends_org_metadata_and_fails_closed():
     log = []
     assert buffer_post.upload("bufkey-SECRET", "o1", b"abc", fake_raw(log)) == "asset9"
     assert log[0][2]["Upload-Length"] == "3" and "organizationId bzE=" in log[0][2]["Upload-Metadata"]
+    assert "filename " in log[0][2]["Upload-Metadata"]  # live server 18/12: 400 «Expected "filename"» without it
     assert log[1][0] == "PATCH" and log[1][1].endswith("/U1")
     import pytest
     with pytest.raises(RuntimeError):
