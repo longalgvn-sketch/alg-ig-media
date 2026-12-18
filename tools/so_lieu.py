@@ -5,6 +5,11 @@ Counts only: this tool reads NUMBERS about our own posts and channels. It never 
 (project rule: customer messages are only counted).
 
 Modes:
+  dem     weekly (so-lieu.yml): for every posted queue item 3..60 days old, read its numbers per platform and write
+          reels/so_lieu.json = {posts: {item: {kenh, topic, loai, so: {target: {metric: n}}, diem}}, diem_loai: {kenh: {loai: avg}}}.
+          tu_lam then picks unused topics of the best-scoring «loai» first (tools/tu_lam.py next_topic).
+          Sources (field names found at run time by introspection / official endpoints; CHƯA KIỂM until the first real run):
+          Buffer GraphQL post(input) metric fields, Zernio GET /v1/analytics?postId=, YouTube videos.list part=statistics.
   probe   discovery on the runner: Buffer schema around post metrics, Zernio analytics/follower endpoints,
           YouTube channel statistics. Prints field names, value TYPES and HTTP codes only, never values.
 One line per finding on stdout. Exit 0.
@@ -132,6 +137,169 @@ def probe(env, gcall=None, zget=None, ycall=None):
     return lines
 
 
+DEEP_T = "{ kind name ofType { kind name ofType { kind name ofType { kind name } } } }"
+FIELDS_Q = "query($n: String!) { __type(name: $n) { name kind inputFields { name type " + DEEP_T + " } fields { name args { name } type " + DEEP_T + " } } }"
+VIEW = re.compile(r"view|impression|reach|play", re.I)
+SCALAR = ("SCALAR", "ENUM")
+
+
+def _leaf(t):
+    while t.get("ofType"):
+        t = t["ofType"]
+    return t
+
+
+def _ftype(key, name, gcall):
+    return buffer_post.gql(key, FIELDS_Q, {"n": name}, gcall).get("__type") or {}
+
+
+def _selection(key, tname, gcall, depth=0, only_metric=False):
+    """Scalar leaves under tname (3 levels), only metric-like fields at the top of Post. '' when none."""
+    if depth > 3:
+        return ""
+    parts = []
+    for f in _ftype(key, tname, gcall).get("fields") or []:
+        if f.get("args"):
+            continue
+        lf = _leaf(f["type"])
+        if only_metric and not (METRIC.search(f["name"]) or METRIC.search(lf.get("name") or "")):
+            continue
+        if lf["kind"] in SCALAR:
+            if lf.get("name") in ("Int", "Float") or depth:
+                parts.append(f["name"])
+        elif lf["kind"] == "OBJECT":
+            sub = _selection(key, lf["name"], gcall, depth + 1)
+            if sub:
+                parts.append(f"{f['name']} {{ {sub} }}")
+    return " ".join(parts)
+
+
+def buffer_post_query(key, gcall=None):
+    """(query, input type) to read one post's metrics, built from the live schema; None if nothing metric-like."""
+    q = _ftype(key, "Query", gcall)
+    f = next((x for x in q.get("fields") or [] if x["name"] == "post"), None)
+    if not f:
+        return None
+    raw = buffer_post.gql(key, "query { __type(name: \"Query\") { fields { name args { name type " + DEEP_T + " } } } }", None, gcall)
+    arg = next((a for x in raw["__type"]["fields"] if x["name"] == "post" for a in x["args"] if a["name"] == "input"), None)
+    sel = _selection(key, _leaf(f["type"])["name"], gcall, only_metric=True)
+    if not arg or not sel:
+        return None
+    return f"query($i: {_tname(arg['type'])}) {{ post(input: $i) {{ {sel} }} }}"
+
+
+def numbers(v, prefix=""):
+    """Flatten every int/float leaf to {path: n}; strings are dropped (no text is ever kept)."""
+    out = {}
+    if isinstance(v, dict):
+        for k, x in v.items():
+            out.update(numbers(x, f"{prefix}{k}." if not isinstance(x, (int, float)) or isinstance(x, bool) else f"{prefix}{k}"))
+    elif isinstance(v, list):
+        for i, x in enumerate(v[:20]):
+            if isinstance(x, dict) and isinstance(x.get("name") or x.get("type") or x.get("key"), str) and isinstance(x.get("value"), (int, float)):
+                out[f"{prefix}{x.get('name') or x.get('type') or x.get('key')}"] = x["value"]
+            else:
+                out.update(numbers(x, f"{prefix}{i}."))
+    elif isinstance(v, (int, float)) and not isinstance(v, bool):
+        out[prefix.rstrip(".")] = v
+    return out
+
+
+def diem(so: dict) -> float:
+    """One score per post: sum over platforms of its best view-like number; platforms without one add likes+comments+shares."""
+    total = 0.0
+    for nums in so.values():
+        views = [n for k, n in nums.items() if VIEW.search(k)]
+        total += max(views) if views else sum(n for k, n in nums.items() if re.search(r"like|comment|share|save|reaction", k, re.I))
+    return total
+
+
+def targets(item):
+    """[(label, how, key-env, post id)] for every platform this item was posted to."""
+    out = []
+    if item.get("buffer_post_id"):
+        out.append((f"buffer:{(item.get('buffer') or {}).get('service', '?')}", "buffer", "BUFFER_API_KEY", item["buffer_post_id"]))
+    for t in item.get("kenh_them") or []:
+        pid = (item.get("kenh_them_sent") or {}).get(f"{t['via']}:{t.get('channel_id') or t.get('account_id')}")
+        if pid:
+            out.append((f"{t['via']}:{t['platform']}", t["via"], t.get("key") or ("BUFFER_API_KEY" if t["via"] == "buffer" else "ZERNIO_API_KEY"), pid))
+    if item.get("zernio_post_id"):
+        out.append((f"zernio:{(item.get('zernio') or {}).get('platform', '?')}", "zernio", "ZERNIO_API_KEY", item["zernio_post_id"]))
+    if item.get("youtube_video_id"):
+        out.append(("youtube", "youtube", "YT_REFRESH_TOKEN", item["youtube_video_id"]))
+    return out
+
+
+def read_numbers(how, key, pid, env, gcall=None, zget=None, ycall=None, cache=None):
+    cache = {} if cache is None else cache
+    if how == "buffer":
+        if ("q", key) not in cache:
+            cache[("q", key)] = buffer_post_query(key, gcall)
+        q = cache[("q", key)]
+        return numbers(buffer_post.gql(key, q, {"i": {"id": pid}}, gcall).get("post") or {}) if q else {}
+    if how == "zernio":
+        st, txt = (zget or zernio_post._get)(f"{ZBASE}/v1/analytics?postId={pid}", key)
+        if st != 200:
+            raise RuntimeError(f"Zernio analytics HTTP {st}")
+        return numbers(json.loads(txt))
+    if how == "youtube":
+        import yt_short
+        call = ycall or yt_short.request
+        if "yt" not in cache:
+            cache["yt"] = yt_short.access_token(env, call)
+        _, _, r = call("GET", f"{YT_API}/videos?part=statistics&id={pid}", None, {"Authorization": f"Bearer {cache['yt']}"})
+        st = ((r.get("items") or [{}])[0]).get("statistics") or {}
+        return {k: int(v) for k, v in st.items() if str(v).isdigit()}
+    return {}
+
+
+def ledger_topics(root):
+    led = json.loads((root / "noi_dung" / "da_dung.json").read_text(encoding="utf-8")).get("used", [])
+    by_id = {u["id"]: u for u in led}
+    loai = {}
+    for p in (root / "noi_dung").glob("*.json"):
+        if p.name == "da_dung.json":
+            continue
+        for t in json.loads(p.read_text(encoding="utf-8")):
+            loai[t["id"]] = t.get("loai", "khac")
+    return by_id, loai
+
+
+def run_dem(root, env, today, gcall=None, zget=None, ycall=None):
+    import datetime as dt
+    by_id, loai = ledger_topics(root)
+    out_p = root / "reels" / "so_lieu.json"
+    state = json.loads(out_p.read_text(encoding="utf-8")) if out_p.exists() else {"posts": {}}
+    errors, cache = [], {}
+    for p in sorted((root / "reels" / "queue").glob("*.json")):
+        item = json.loads(p.read_text(encoding="utf-8"))
+        age = (today - dt.date.fromisoformat(item["publish_date"])).days
+        if not 3 <= age <= 60:
+            continue
+        so = {}
+        for label, how, kname, pid in targets(item):
+            key = env.get(kname, "").strip()
+            if how != "youtube" and not key:
+                continue
+            try:
+                so[label] = read_numbers(how, key, pid, env, gcall, zget, ycall, cache)
+            except (RuntimeError, ValueError, KeyError) as e:
+                errors.append(f"{item['id']} {label}: {str(e)[:120]}")
+        if not so:
+            continue
+        u = by_id.get(item["id"], {})
+        topic = u.get("topic", "")
+        state["posts"][item["id"]] = {"kenh": u.get("kenh", "khac"), "topic": topic, "loai": loai.get(topic, "khac"),
+                                      "date": item["publish_date"], "so": so, "diem": diem(so)}
+    agg = {}
+    for v in state["posts"].values():
+        agg.setdefault(v["kenh"], {}).setdefault(v["loai"], []).append(v["diem"])
+    state["diem_loai"] = {k: {l: round(sum(x) / len(x), 1) for l, x in d.items()} for k, d in agg.items()}
+    state["updated"] = today.isoformat()
+    out_p.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return state, errors
+
+
 def main(argv=None, env=None):
     argv = sys.argv[1:] if argv is None else argv
     env = os.environ if env is None else env
@@ -141,7 +309,11 @@ def main(argv=None, env=None):
             print(ln)
         return 0
     if mode == "dem":
-        print("dem: not built yet (needs probe results)")
+        import datetime as dt
+        from pathlib import Path
+        today = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
+        state, errors = run_dem(Path(__file__).resolve().parents[1], env, today)
+        print(json.dumps({"posts": len(state["posts"]), "diem_loai": state["diem_loai"], "errors": errors}, ensure_ascii=False))
         return 0
     print(f"unknown mode {mode}")
     return 2
