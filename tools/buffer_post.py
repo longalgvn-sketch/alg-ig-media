@@ -23,6 +23,7 @@ import urllib.error
 import urllib.request
 
 API = "https://api.buffer.com"
+UPLOADS = "https://uploads.buffer.com/uploads"  # buffer.com/resources/api-media-uploads (snippet): POST with Upload-Length
 SERVICES = ("instagram", "facebook")
 # Field paths this file sends; buffercheck proves each exists before the first real post.
 NEEDED = {
@@ -199,3 +200,39 @@ def publish(item, env, notify, call=None):
     notify(f"Đã gửi Reel {item['id']} sang Buffer ({item['buffer']['service']}), Buffer đăng ngay.")
     print(f"buffer post {post_id}")
     return 0
+
+
+def _raw(method, url, key, body=b"", headers=None):
+    """One HTTP call; returns (status, headers dict, text). Never raises on HTTP errors, never prints the key."""
+    h = {"Authorization": f"Bearer {key}", **(headers or {})}
+    req = urllib.request.Request(url, data=body if method != "HEAD" else None, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return r.status, dict(r.headers), r.read().decode(errors="replace")[:800]
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read().decode(errors="replace")[:800]
+
+
+SHOW = ("location", "upload-offset", "upload-length", "tus-resumable", "tus-version", "tus-extension", "content-type")
+
+
+def probe(key, data):
+    """Diagnostics, NO post: types needed to list channels, then the upload step (TUS 1.0.0 style: POST Upload-Length,
+    PATCH offset+octet-stream). An upload never attached to a post is deleted by Buffer after 7 days."""
+    lines = []
+    for n in ("ChannelsInput", "Account", "Organization", "Channel", "AssetsInput"):
+        t = describe(key, n) or {}
+        flds = t.get("inputFields") or t.get("fields") or []
+        lines.append(f"{t.get('kind', 'NOT FOUND')} {n}: " + ", ".join(x["name"] + ":" + str(_base(x["type"])) for x in flds))
+    tus = {"Tus-Resumable": "1.0.0", "Upload-Length": str(len(data))}
+    st, h, txt = _raw("POST", UPLOADS, key, b"", tus)
+    lines.append(f"POST uploads -> {st} {[(k, v) for k, v in h.items() if k.lower() in SHOW]} body={txt}")
+    loc = next((v for k, v in h.items() if k.lower() == "location"), None)
+    if st in (200, 201) and loc:
+        url = loc if loc.startswith("http") else "https://uploads.buffer.com" + loc
+        st, h, txt = _raw("PATCH", url, key, data, {"Tus-Resumable": "1.0.0", "Upload-Offset": "0",
+                                                    "Content-Type": "application/offset+octet-stream"})
+        lines.append(f"PATCH -> {st} {[(k, v) for k, v in h.items() if k.lower() in SHOW]} body={txt}")
+        st, h, txt = _raw("HEAD", url, key)
+        lines.append(f"HEAD -> {st} {[(k, v) for k, v in h.items() if k.lower() in SHOW]}")
+    return lines

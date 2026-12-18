@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: pair | preview | publish | ytcheck | licheck | buffercheck
+        description: pair | preview | publish | ytcheck | licheck | buffercheck | bufferprobe
         default: preview
       dry_run:
         description: "true = no Telegram send / no Instagram call"
