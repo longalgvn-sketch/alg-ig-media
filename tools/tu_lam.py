@@ -43,9 +43,12 @@ CHANNELS = {
     "ig": {"bank": "dfm_en.json", "voice": "en_US-ryan-high", "days": (0, 2, 4), "lang": "en",
            "label": "AI voiceover · diagram", "end": ["Send your drawing", "alg-sourcing.com"],
            "buffer": {"channel_id": "6b24a1c9b77058c04007b1ae", "service": "instagram"}, "instagram": False,
-           # anh 18/12: same ALG EN video also to TikTok @algsourcing (Buffer) + anh's personal LinkedIn (Zernio)
+           # anh 18/12: same ALG EN video also to TikTok @algsourcing (Buffer), anh's personal LinkedIn (Zernio), Threads
            "kenh_them": [{"via": "buffer", "channel_id": "6b24ba7eb77058c04008e873", "platform": "tiktok"},
-                         {"via": "zernio", "account_id": "6b24ba3db86b6f37c8cd4513", "platform": "linkedin"}]},
+                         {"via": "zernio", "account_id": "6b24ba3db86b6f37c8cd4513", "platform": "linkedin"},
+                         # Threads @algsourcing lives in the 2nd Buffer account (anh 18/12)
+                         {"via": "buffer", "channel_id": "6b24bc8bb77058c04008f578", "platform": "threads",
+                          "key": "BUFFER_API_KEY_2"}]},
     "giuong_sat": {"bank": "giuong_sat_vi.json", "voice": "vi_VN-vais1000-medium", "days": (1, 3, 5), "lang": "vi",
                    "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cần giường sắt?", "Nhắn tin cho Page"],
                    "buffer": {"channel_id": "6b24a23eb77058c04007c77f", "service": "facebook"},

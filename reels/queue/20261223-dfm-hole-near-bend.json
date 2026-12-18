@@ -28,6 +28,12 @@
       "via": "zernio",
       "account_id": "6b24ba3db86b6f37c8cd4513",
       "platform": "linkedin"
+    },
+    {
+      "via": "buffer",
+      "channel_id": "6b24bc8bb77058c04008f578",
+      "platform": "threads",
+      "key": "BUFFER_API_KEY_2"
     }
   ]
 }
