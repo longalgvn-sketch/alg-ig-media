@@ -194,3 +194,13 @@ def test_probe_never_posts(monkeypatch):
     lines = buffer_post.probe("bufkey-SECRET", b"mp4")
     assert [m for m, _ in seen] == ["POST", "PATCH", "HEAD"] and all("uploads.buffer.com" in u for _, u in seen)
     assert not any("createPost" in q for q, _ in FakeBuffer().calls) and "bufkey-SECRET" not in " ".join(lines)
+
+
+def test_short_veto_window_needs_a_note():
+    today = "2026-12-18"
+    base = {**ITEM, "preview_date": today, "preview_sent_at": T0}
+    gate = lambda it: ig_reel.publish_gate(it, today, T0 + 180, "42", [], True)[0]  # noqa: E731
+    assert gate(base) == "skip"  # default 60 min
+    assert gate({**base, "min_veto_minutes": 2}) == "skip"  # no note -> default kept
+    assert gate({**base, "min_veto_minutes": 2, "min_veto_note": "anh asked"}) == "publish"
+    assert gate({**base, "min_veto_minutes": -5, "min_veto_note": "x"}) == "skip"
