@@ -1,0 +1,95 @@
+"""Extra channels (TikTok via Buffer, LinkedIn via Zernio): same gate, HUY cancels, a retry never re-posts (no network)."""
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
+import ig_reel  # noqa: E402
+import kenh_them  # noqa: E402
+import zernio_post  # noqa: E402
+from test_buffer_post import ENV, T0, FakeBuffer, _env, _queue  # noqa: E402
+
+TT = {"via": "buffer", "channel_id": "tt1", "platform": "tiktok"}
+LI = {"via": "zernio", "account_id": "li1", "platform": "linkedin"}
+ITEM = {"id": "x", "video_url": "https://raw.githubusercontent.com/a/b/main/x.mp4", "caption": "Steel bed. Voice made with AI.",
+        "publish_date": "2000-01-01", "status": "approved", "approved": True, "is_ai_generated": True,
+        "instagram": False, "kenh_them": [TT, LI]}
+ENV2 = {**ENV, "ZERNIO_API_KEY": "zkey-SECRET"}
+
+
+def fake_post(log, status=201):
+    def post(url, key, body, idem):
+        assert key == "zkey-SECRET"
+        log.append((url, body, idem))
+        return status, json.dumps({"post": {"_id": "z7"}}) if status == 201 else '{"error": "bad"}'
+    return post
+
+
+def test_check_block():
+    assert kenh_them.check_block(ITEM) == [] and ig_reel.check_item(ITEM) == []
+    assert kenh_them.check_block({**ITEM, "kenh_them": []})
+    assert kenh_them.check_block({**ITEM, "kenh_them": [{**TT, "platform": "myspace"}]})
+    assert kenh_them.check_block({**ITEM, "kenh_them": [{"via": "buffer", "platform": "tiktok"}]})  # no id
+    assert kenh_them.check_block({**ITEM, "kenh_them": [TT, TT]})  # would double-post
+    assert kenh_them.check_block({k: v for k, v in ITEM.items() if k != "kenh_them"}) == []
+
+
+def test_publish_each_target_once(monkeypatch):
+    fake, zlog, said = FakeBuffer(), [], []
+    _queue(monkeypatch, Path(__import__("tempfile").mkdtemp()), ITEM, [], fake)
+    it = json.loads(json.dumps(ITEM))
+    assert kenh_them.publish(it, ENV2, said.append, post=fake_post(zlog)) == 0
+    q, v = fake.calls[-1]
+    assert v["input"]["channelId"] == "tt1" and v["input"]["mode"] == "shareNow"
+    assert v["input"]["metadata"] == {"tiktok": {"isAiGenerated": True}}
+    assert v["input"]["assets"] == {"video": {"id": "asset9"}}
+    url, body, idem = zlog[0]
+    assert body["platforms"] == [{"platform": "linkedin", "accountId": "li1"}] and body["publishNow"] is True
+    assert idem == "alg-x-linkedin"
+    assert it["kenh_them_sent"] == {"buffer:tt1": "p9", "zernio:li1": "z7"} and not kenh_them.pending(it)
+    n = len(fake.calls)
+    assert kenh_them.publish(it, ENV2, said.append, post=fake_post(zlog)) == 0  # retry: nothing new
+    assert len(fake.calls) == n and len(zlog) == 1
+
+
+def test_one_failure_does_not_block_other(monkeypatch):
+    fake, zlog, said = FakeBuffer(), [], []
+    _queue(monkeypatch, Path(__import__("tempfile").mkdtemp()), ITEM, [], fake)
+    it = json.loads(json.dumps(ITEM))
+    assert kenh_them.publish(it, ENV2, said.append, post=fake_post(zlog, status=400)) == 1
+    assert it["kenh_them_sent"] == {"buffer:tt1": "p9"} and kenh_them.pending(it)
+    assert any("LỖI" in s and "LinkedIn" in s for s in said)
+    it2 = json.loads(json.dumps(ITEM))
+    assert kenh_them.publish(it2, ENV, said.append, post=fake_post(zlog)) == 1  # no Zernio key: refuse, say so
+    assert any("thiếu ZERNIO_API_KEY" in s for s in said)
+
+
+def test_main_same_gate_and_huy(monkeypatch, tmp_path):
+    _env(monkeypatch, ENV2)
+    monkeypatch.setenv("ZERNIO_API_KEY", "zkey-SECRET")
+    zlog = []
+    monkeypatch.setattr(zernio_post, "_post", fake_post(zlog))
+    fake = FakeBuffer()
+    _queue(monkeypatch, tmp_path, ITEM, [], fake)  # no preview today -> nothing sent
+    assert ig_reel.main("publish") == 0
+    assert not fake.calls and not zlog
+    today = datetime.fromtimestamp(T0 + 2 * 3600, ig_reel.VN).strftime("%Y-%m-%d")
+    monkeypatch.setattr(ig_reel, "datetime", type("D", (), {"now": staticmethod(lambda tz=None: datetime.fromtimestamp(T0 + 2 * 3600, tz)),
+                                                         "strptime": staticmethod(datetime.strptime)}))
+    prev = {**ITEM, "preview_date": today, "preview_sent_at": T0}
+    path = _queue(monkeypatch, tmp_path, prev, [], fake)
+    assert ig_reel.main("publish") == 0
+    assert set(json.loads(path.read_text())["kenh_them_sent"]) == {"buffer:tt1", "zernio:li1"}
+    huy = [{"message": {"chat": {"id": 42}, "date": T0 + 60, "text": "HUY"}}]
+    fake2, zlog[:] = FakeBuffer(), []
+    path = _queue(monkeypatch, tmp_path, prev, huy, fake2)
+    assert ig_reel.main("publish") == 0
+    assert json.loads(path.read_text())["kenh_them_status"] == "vetoed" and not fake2.calls and not zlog
+
+
+def test_preview_lines():
+    t = ig_reel.preview_caption(ITEM, False, env=ENV)
+    assert "Buffer → TikTok: gửi lúc 9h" in t and "Zernio → LinkedIn: CHƯA gửi được" in t and "HUY" in t

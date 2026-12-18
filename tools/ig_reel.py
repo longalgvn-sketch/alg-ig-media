@@ -15,6 +15,8 @@ LinkedIn (anh 16/12, personal profile): an item with a "linkedin" block {visibil
   after the SAME gate. licheck = prove LI_ACCESS_TOKEN works + show its days left, no post.
 Buffer (anh 18/12 «Ok làm Buffer», no Meta developer account): an item with a "buffer" block {channel_id, service} is
   handed to Buffer by tools/buffer_post.py after the SAME gate. buffercheck = introspect Buffer's schema, no post.
+Extra channels (anh 18/12): an item with a "kenh_them" list (TikTok via Buffer, LinkedIn via Zernio, ...) is posted by
+  tools/kenh_them.py after the SAME gate; each target is recorded in kenh_them_sent, so a retry never re-posts it.
 Secrets come only from env (GitHub Secrets): IG_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_PAIR_CODE,
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN,
   LI_ACCESS_TOKEN, LI_CLIENT_ID, LI_CLIENT_SECRET, BUFFER_API_KEY.
@@ -35,6 +37,7 @@ import buffer_post
 import li_post
 import yt_short
 import zernio_post
+import kenh_them
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "reels" / "queue"
@@ -88,6 +91,7 @@ def check_item(item):
     errs += li_post.check_block(item)
     errs += buffer_post.check_block(item)
     errs += zernio_post.check_block(item)
+    errs += kenh_them.check_block(item)
     return errs
 
 
@@ -105,7 +109,8 @@ def due_item(queue, today):
     for path, item in queue:
         if item.get("approved") is not True or item["publish_date"] > today:
             continue
-        other = yt_short.pending(item) or li_post.pending(item) or buffer_post.pending(item) or zernio_post.pending(item)
+        other = yt_short.pending(item) or li_post.pending(item) or buffer_post.pending(item) or zernio_post.pending(item) \
+            or kenh_them.pending(item)
         if ig_pending(item) or (item.get("status") in ("approved", "published") and other):
             return path, item
     return None, None
@@ -137,7 +142,7 @@ def pair_chat_id(updates, code):
 EXPECTED_BOT = "alg_ig_preview_bot"
 
 
-def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=False, has_zernio=False):
+def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=False, has_zernio=False, env=None):
     """Never promise an auto-post that cannot happen."""
     lines = []
     if yt_short.pending(item):
@@ -148,10 +153,12 @@ def preview_caption(item, has_ig_token, has_yt=False, has_li=False, has_buffer=F
         lines.append(buffer_post.preview_line(item, has_buffer))
     if zernio_post.pending(item):
         lines.append(zernio_post.preview_line(item, has_zernio))
+    lines += kenh_them.preview_lines(item, env or {})
     yt = "".join(f"\n{x}" for x in lines)
     if not ig_pending(item):  # Instagram done by hand, or this video is not for Instagram: only other platforms left
         ig = "KHÔNG đăng (video này không dành cho Instagram)" if item.get("instagram") is False else "đã đăng rồi, KHÔNG đăng lại"
-        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending), ("Buffer", buffer_post.pending), ("Zernio", zernio_post.pending)) if f(item))
+        where = "/".join(n for n, f in (("YouTube", yt_short.pending), ("LinkedIn", li_post.pending), ("Buffer", buffer_post.pending), ("Zernio", zernio_post.pending),
+                                               ("kênh thêm", kenh_them.pending)) if f(item))
         head = (f"[XEM TRƯỚC] {item['id']}\nInstagram: {ig}. "
                 f"Trả lời HUY để huỷ {where} (có ít nhất {MIN_VETO_MINUTES} phút).")
         return f"{head}{yt}\n\n{item['caption']}"
@@ -406,7 +413,7 @@ def main(mode, dry_run=False):
     if mode == "preview":
         cap = preview_caption(item, bool(env.get("IG_ACCESS_TOKEN")), yt_short.has_creds(env, yt_short.channel_of(item)),
                               li_post.has_creds(env), buffer_post.has_creds(env),
-                              zernio_post.has_creds(env))
+                              zernio_post.has_creds(env), env)
         if dry_run:
             print("preview dry-run OK")
             return 0
@@ -436,6 +443,7 @@ def main(mode, dry_run=False):
                 item["buffer_status"] = "vetoed"
             if zernio_post.pending(item):
                 item["zernio_status"] = "vetoed"
+            kenh_them.veto(item)
             if ig_pending(item):
                 item["status"] = "vetoed"
             _save(path, item)
@@ -456,6 +464,9 @@ def main(mode, dry_run=False):
             _save(path, item)
         if zernio_post.pending(item):
             yt_rc = max(yt_rc, zernio_post.publish(item, env, notify))
+            _save(path, item)
+        if kenh_them.pending(item):  # TikTok/LinkedIn/Threads (anh 18/12): own keys, own failures
+            yt_rc = max(yt_rc, kenh_them.publish(item, env, notify))
             _save(path, item)
         if not ig_pending(item):
             return yt_rc
