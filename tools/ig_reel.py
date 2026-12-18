@@ -34,6 +34,7 @@ from pathlib import Path
 import buffer_post
 import li_post
 import yt_short
+import zernio_post
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "reels" / "queue"
@@ -359,6 +360,10 @@ def main(mode, dry_run=False):
         print("Buffer schema OK" if ok else "FAIL: Buffer schema differs - fix tools/buffer_post.py before any post")
         notify("Buffer đã nối (khoá đúng)." if ok else "Buffer: khoá đúng nhưng cấu trúc API khác dự kiến, em sửa trước khi đăng.")
         return 0 if ok else 1
+    if mode == "zernioprobe":  # diagnostics only (public OpenAPI spec + account list), never a post
+        for ln in zernio_post.probe(env.get("ZERNIO_API_KEY", "").strip() or None):
+            print(ln)
+        return 0
     if mode == "bufferprobe":  # diagnostics only: channel types + one upload of a repo video, never a post
         if not buffer_post.has_creds(env):
             print("FAIL: BUFFER_API_KEY missing")
