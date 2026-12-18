@@ -4,6 +4,9 @@ Stdlib only. Called by ig_reel.py after the SAME fail-closed gate (7h Telegram p
 Queue item opt-in list (the old single "buffer"/"zernio" blocks stay as they are):
   "kenh_them": [{"via": "buffer", "channel_id": "<Buffer channel id>", "platform": "tiktok"|"threads"|"linkedin"},
                 {"via": "zernio", "account_id": "<Zernio account id>", "platform": "linkedin"|"tiktok"|"threads"}]
+Optional per entry: "caption": "<text>" replaces the item caption for that target only (e.g. a short Threads text).
+  Threads text must be <= 500 UTF-8 bytes (official Threads Posts docs: 500-char limit, emoji counted as UTF-8 bytes);
+  check_block refuses a longer one so the item never fails at 9h.
 Written back: kenh_them_sent = {"<via>:<id>": "<post id>"} after EACH success (a retry never re-posts a sent target),
               kenh_them_status = "vetoed" on HUY.
 
@@ -24,6 +27,7 @@ PLATFORMS = ("tiktok", "threads", "linkedin", "facebook")
 NAME = {"tiktok": "TikTok", "threads": "Threads", "linkedin": "LinkedIn", "facebook": "Page Facebook"}
 # anh 18/12: a 2nd Buffer Free account (Page Ná In 3D + Threads) -> entry "key": "BUFFER_API_KEY_2". Only these
 # secret NAMES are accepted (never a key value); default = BUFFER_API_KEY / ZERNIO_API_KEY.
+THREADS_MAX_BYTES = 500
 KEY_RE = {"buffer": re.compile(r"^BUFFER_API_KEY(_[2-9])?$"), "zernio": re.compile(r"^ZERNIO_API_KEY(_[2-9])?$")}
 
 
@@ -54,10 +58,44 @@ def check_block(item):
             continue
         if "key" in t and not KEY_RE[t["via"]].match(str(t["key"])):
             errs.append(f"kenh_them key must name a secret like {t['via'].upper()}_API_KEY_2, got {str(t['key'])[:20]!r}")
+        if "caption" in t and (not isinstance(t["caption"], str) or not t["caption"].strip()):
+            errs.append(f"kenh_them {_key(t)} caption must be non-empty text")
+        elif t["platform"] == "threads" and len(text_for(item, t).encode("utf-8")) > THREADS_MAX_BYTES:
+            errs.append(f"kenh_them {_key(t)}: Threads text is {len(text_for(item, t).encode('utf-8'))} bytes, max "
+                        f"{THREADS_MAX_BYTES}; add a short \"caption\" to this entry")
         if _key(t) in seen:
             errs.append(f"kenh_them lists {_key(t)} twice")
         seen.add(_key(t))
     return errs
+
+
+def text_for(item, t):
+    """Text posted to one target: the entry's own caption if set, else the item caption."""
+    return t.get("caption") or item.get("caption", "")
+
+
+def short_threads(caption):
+    """Shorten a caption for Threads (<= THREADS_MAX_BYTES): drop the ✅ selling lines, then the 🔁 share line, then
+    hashtags from the end, then body paragraphs from the end (the first, the contact and the AI-label lines stay).
+    Returns None if it still does not fit."""
+    def size(ps):
+        return len("\n\n".join(ps).encode("utf-8"))
+    ps = [p for p in caption.split("\n\n") if p.strip()]
+    for drop in ("✅", "🔁"):
+        if size(ps) > THREADS_MAX_BYTES:
+            ps = [p for p in ps if not p.lstrip().startswith(drop)]
+    if size(ps) > THREADS_MAX_BYTES and ps and ps[-1].lstrip().startswith("#"):
+        tags = ps[-1].split()
+        while tags and size(ps[:-1] + [" ".join(tags)]) > THREADS_MAX_BYTES:
+            tags.pop()
+        ps = ps[:-1] + ([" ".join(tags)] if tags else [])
+    keep = ("👉", "🎙️", "#", "✉")
+    i = len(ps) - 1
+    while size(ps) > THREADS_MAX_BYTES and i > 0:
+        if not ps[i].lstrip().startswith(keep) and "alg-sourcing.com" not in ps[i]:
+            ps.pop(i)
+        i -= 1
+    return "\n\n".join(ps) if size(ps) <= THREADS_MAX_BYTES else None
 
 
 def todo(item):
@@ -97,7 +135,7 @@ def buffer_input(item, t, asset_id):
         meta = {"tiktok": {"isAiGenerated": item.get("is_ai_generated") is True}}
     elif t["platform"] == "facebook":
         meta = {"facebook": {"type": "reel"}}
-    return {"text": item["caption"], "channelId": t["channel_id"], "mode": "shareNow", "schedulingType": "automatic",
+    return {"text": text_for(item, t), "channelId": t["channel_id"], "mode": "shareNow", "schedulingType": "automatic",
             "assets": {"video": {"id": asset_id}}, **({"metadata": meta} if meta else {})}
 
 
@@ -105,7 +143,7 @@ def zernio_body(item, t):
     plat = {"platform": t["platform"], "accountId": t["account_id"]}
     if t["platform"] == "facebook":
         plat["platformSpecificData"] = {"contentType": "reel", "isAiGenerated": item.get("is_ai_generated") is True}
-    return {"content": item["caption"], "mediaItems": [{"type": "video", "url": item["video_url"]}],
+    return {"content": text_for(item, t), "mediaItems": [{"type": "video", "url": item["video_url"]}],
             "platforms": [plat], "publishNow": True}
 
 

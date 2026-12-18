@@ -363,6 +363,13 @@ def queue_item(item_id: str, kenh: str, day: dt.date, caption: str) -> dict:
         it["instagram"] = c["instagram"]
     if "kenh_them" in c:
         it["kenh_them"] = [dict(t) for t in c["kenh_them"]]
+        kt = _load("kenh_them")
+        for t in it["kenh_them"]:  # Threads max 500 UTF-8 bytes (official docs) -> own short text
+            if t["platform"] == "threads" and len(caption.encode("utf-8")) > kt.THREADS_MAX_BYTES:
+                short = kt.short_threads(caption)
+                if not short:
+                    raise TuLamError(f"{item_id}: caption too long for Threads even after shortening")
+                t["caption"] = short
     return it
 
 
