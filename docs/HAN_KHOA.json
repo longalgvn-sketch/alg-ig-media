@@ -1,5 +1,5 @@
 {
-  "_note": "Expiry dates of API keys that no API reports (Buffer/Zernio expose none: buffercheck/zernioprobe 18/12). The 7h preview run sends anh a Telegram warning from 7 days before. When anh makes a new key, update the date here by PR. BUFFER_API_KEY: made 18/12 ~10h VN, length unknown -> worst case 30 days.",
-  "BUFFER_API_KEY": "2027-01-17",
+  "_note": "Expiry dates of API keys that no API reports (Buffer/Zernio expose none: buffercheck/zernioprobe 18/12). The 7h preview run sends anh a Telegram warning from 7 days before. When anh makes a new key, update the date here by PR. 18/12 12h VN: anh replaced BOTH Buffer keys with 1-year keys (Buffer shows Dec 18, 2027).",
+  "BUFFER_API_KEY": "2027-12-18",
   "BUFFER_API_KEY_2": "2027-12-18"
 }
