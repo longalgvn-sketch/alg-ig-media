@@ -203,3 +203,22 @@ def accounts(env, call=None, get=None):
     if not lines:
         ok, lines = False, ["FAIL: no BUFFER_API_KEY* / ZERNIO_API_KEY* secret set"]
     return ok, lines
+
+
+def expiry_warnings(today, path, env=None, days=7):
+    """Keys whose expiry no API reports (docs/HAN_KHOA.json, dates YYYY-MM-DD). Returns Telegram lines for keys that end
+    within `days` (or already ended); a key never set in env is skipped. Bad file -> one warning line, never a crash."""
+    import datetime as dt
+    try:
+        data = json.loads(open(path, encoding="utf-8").read())
+        out = []
+        for name, d in sorted(data.items()):
+            if name.startswith("_") or (env is not None and not str(env.get(name, "")).strip()):
+                continue
+            left = (dt.date.fromisoformat(d) - dt.date.fromisoformat(today)).days
+            if left <= days:
+                out.append(f"⚠️ Khoá {name} {'đã hết hạn' if left < 0 else f'còn {left} ngày'} ({d}). Anh tạo khoá mới, "
+                           f"dán vào GitHub Secrets cùng tên, rồi báo em sửa ngày trong docs/HAN_KHOA.json.")
+        return out
+    except Exception as e:
+        return [f"⚠️ docs/HAN_KHOA.json lỗi: {str(e)[:100]}"]

@@ -127,3 +127,19 @@ def test_kenhcheck_lists_every_key(monkeypatch, capsys):
     assert ok and lines == ["ZERNIO_API_KEY: zernio account a1 linkedin Long"]
     assert kenh_them.accounts({})[0] is False
     assert not any("bufkey-SECRET" in ln for ln in lines)
+
+
+def test_key_expiry_warnings(tmp_path):
+    f = tmp_path / "h.json"
+    f.write_text(json.dumps({"_note": "x", "BUFFER_API_KEY": "2027-01-17", "BUFFER_API_KEY_2": "2027-12-18"}))
+    env = {"BUFFER_API_KEY": "k", "BUFFER_API_KEY_2": "k2"}
+    assert kenh_them.expiry_warnings("2027-01-09", f, env) == []
+    w = kenh_them.expiry_warnings("2027-01-10", f, env)
+    assert len(w) == 1 and "BUFFER_API_KEY còn 7 ngày" in w[0]
+    assert "đã hết hạn" in kenh_them.expiry_warnings("2027-01-18", f, env)[0]
+    assert kenh_them.expiry_warnings("2027-12-11", f, {"BUFFER_API_KEY_2": "k2"})[0].startswith("⚠️ Khoá BUFFER_API_KEY_2 còn 7 ngày")
+    assert kenh_them.expiry_warnings("2027-12-11", f, {}) == []  # key not set: no nag
+    f.write_text("{bad")
+    assert "lỗi" in kenh_them.expiry_warnings("2027-01-01", f, env)[0]
+    real = json.loads((ROOT / "docs" / "HAN_KHOA.json").read_text())  # the real file parses and has dates
+    assert all(len(v) == 10 for k, v in real.items() if not k.startswith("_"))
