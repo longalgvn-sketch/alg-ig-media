@@ -37,14 +37,21 @@ FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_R = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BG, INK, ACC, OK, BAD, DIM = (14, 42, 71), (255, 255, 255), (245, 158, 11), (34, 197, 94), (239, 68, 68), (90, 120, 150)
 
-# One channel per weekday: ig_reel.py posts ONE due item per day, so channels never share a day.
+# One channel per weekday: ig_reel.py posts ONE due item per day, so channels never share a day
+# (3 + 3 + 1 = 7 days; more posts/week for «Trợ lý AI» needs ig_reel to post several items a day).
 CHANNELS = {
     "ig": {"bank": "dfm_en.json", "voice": "en_US-ryan-high", "days": (0, 2, 4), "lang": "en",
            "label": "AI voiceover · diagram", "end": ["Send your drawing", "alg-sourcing.com"],
            "buffer": {"channel_id": "6b24a1c9b77058c04007b1ae", "service": "instagram"}, "instagram": False},
     "giuong_sat": {"bank": "giuong_sat_vi.json", "voice": "vi_VN-vais1000-medium", "days": (1, 3, 5), "lang": "vi",
                    "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cần giường sắt?", "Nhắn tin cho Page"],
-                   "buffer": {"channel_id": "6b24a23eb77058c04007c77f", "service": "facebook"}},
+                   "buffer": {"channel_id": "6b24a23eb77058c04007c77f", "service": "facebook"},
+                   "cta": "📩 Cần giường sắt, giường tầng sắt? Nhắn tin cho Page."},
+    # anh 18/12: Page «Trợ lý AI» (AI setup service, VN) via Zernio. Never the Claude name/logo (Anthropic trademark).
+    "tro_ly_ai": {"bank": "tro_ly_ai_vi.json", "voice": "vi_VN-vais1000-medium", "days": (6,), "per_week": 1,
+                  "lang": "vi", "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cài AI cho xưởng?", "Nhắn tin cho Page"],
+                  "zernio": {"account_id": "6b24b2e8b3fab7293d031e2c", "platform": "facebook"}, "instagram": False,
+                  "cta": "📩 Cần cài hệ thống AI cho xưởng? Nhắn tin cho Page."},
 }
 AI_LINE_VI = "🎙️ Giọng đọc tạo bằng AI. Hình: minh hoạ."
 BANNED_VI = [(r"\bgiá\b|\bđồng\b|\bk\b|\btriệu\b|\bnghìn\b", "giá"), (r"\b\d+\s*ngày\b|giao trong", "thời gian giao"),
@@ -75,9 +82,11 @@ def next_monday(today: dt.date) -> dt.date:
 
 
 def channel_of(item: dict) -> str | None:
-    b = item.get("buffer") or {}
+    b, z = item.get("buffer") or {}, item.get("zernio") or {}
     for name, c in CHANNELS.items():
-        if b.get("channel_id") == c["buffer"]["channel_id"]:
+        if b and b.get("channel_id") == (c.get("buffer") or {}).get("channel_id"):
+            return name
+        if z and z.get("account_id") == (c.get("zernio") or {}).get("account_id"):
             return name
     if item.get("instagram", True) is not False:
         return "ig"
@@ -96,7 +105,7 @@ def plan_week(queue: list[dict], monday: dt.date) -> list[tuple[str, dt.date]]:
     for name, c in CHANNELS.items():
         have = sum(1 for i in queue if live(i) and channel_of(i) == name and i["publish_date"] in {d.isoformat() for d in days})
         free = [d for d in days if d.weekday() in c["days"] and d.isoformat() not in taken]
-        for d in free[:max(0, POSTS_PER_WEEK - have)]:
+        for d in free[:max(0, c.get("per_week", POSTS_PER_WEEK) - have)]:
             out.append((name, d))
             taken.add(d.isoformat())
     return sorted(out, key=lambda x: x[1])
@@ -115,11 +124,11 @@ def caption_en(t: dict, vm) -> tuple[str, dict]:
     return cap, vm.check_caption(cap, vm.banned_names_from_env())
 
 
-def caption_vi(t: dict) -> tuple[str, dict]:
+def caption_vi(t: dict, cta: str = CHANNELS["giuong_sat"]["cta"]) -> tuple[str, dict]:
     c = t["caption"]
     tags = [x if x.startswith("#") else "#" + x for x in c["hashtags"]]
     cap = "\n\n".join([c["hook"].strip(), c["body"].strip(),
-                       "📩 Cần giường sắt, giường tầng sắt? Nhắn tin cho Page.",
+                       cta,
                        f"🔁 Chia sẻ cho {c['share_who'].strip().rstrip('.')}.", AI_LINE_VI, " ".join(tags)])
     n = len(re.findall(r"(?<!\w)#\w+", cap))
     hits = [why for rx, why in BANNED_VI if re.search(rx, cap, re.I)]
@@ -276,7 +285,7 @@ def make_reel(t: dict, kenh: str, out_dir: Path, lam=None) -> dict:
 def caption_for(t, kenh):
     if CHANNELS[kenh]["lang"] == "en":
         return caption_en(t, _load("video_moi"))
-    return caption_vi(t)
+    return caption_vi(t, CHANNELS[kenh]["cta"])
 
 
 def queue_item(item_id: str, kenh: str, day: dt.date, caption: str) -> dict:
@@ -284,7 +293,10 @@ def queue_item(item_id: str, kenh: str, day: dt.date, caption: str) -> dict:
     it = {"id": item_id, "video_url": RAW + f"{item_id}.mp4", "caption": caption, "publish_date": day.isoformat(),
           "status": "approved", "approved": True, "is_ai_generated": True,
           "approved_note": "tu_lam auto filler (anh 18/12 «ok làm 1 + 2»): 7h Telegram preview, HUY cancels",
-          "buffer": dict(c["buffer"]), "source": "tu_lam"}
+          "source": "tu_lam"}
+    for k in ("buffer", "zernio"):
+        if k in c:
+            it[k] = dict(c[k])
     if "instagram" in c:
         it["instagram"] = c["instagram"]
     return it
