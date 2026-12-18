@@ -344,6 +344,10 @@ def main(mode, dry_run=False):
         if warn:
             print("linkedin token: expiry warning sent")
             notify(warn)
+    if mode == "preview" and not dry_run:  # Buffer/Zernio keys: no API reports expiry -> dates in docs/HAN_KHOA.json
+        for warn in kenh_them.expiry_warnings(today, ROOT / "docs" / "HAN_KHOA.json", env):
+            print("api key: expiry warning sent")
+            notify(warn)
     if mode == "licheck":
         if not li_post.has_creds(env):
             print("FAIL: LI_ACCESS_TOKEN missing")
