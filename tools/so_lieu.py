@@ -8,8 +8,8 @@ Modes:
   dem     weekly (so-lieu.yml): for every posted queue item 3..60 days old, read its numbers per platform and write
           reels/so_lieu.json = {posts: {item: {kenh, topic, loai, so: {target: {metric: n}}, diem}}, diem_loai: {kenh: {loai: avg}}}.
           tu_lam then picks unused topics of the best-scoring «loai» first (tools/tu_lam.py next_topic).
-          Sources (field names found at run time by introspection / official endpoints; CHƯA KIỂM until the first real run):
-          Buffer GraphQL post(input) metric fields, Zernio GET /v1/analytics?postId=, YouTube videos.list part=statistics.
+          Sources (probe on the runner 18/12, ĐÃ KIỂM field names): Buffer GraphQL post(input) { metrics { type value } }
+          (types incl. views, reach, impressions, likes, comments, shares, saves, follows), Zernio GET /v1/analytics?postId=, YouTube videos.list part=statistics.
   probe   discovery on the runner: Buffer schema around post metrics, Zernio analytics/follower endpoints,
           YouTube channel statistics. Prints field names, value TYPES and HTTP codes only, never values.
 One line per finding on stdout. Exit 0.
@@ -196,8 +196,9 @@ def numbers(v, prefix=""):
             out.update(numbers(x, f"{prefix}{k}." if not isinstance(x, (int, float)) or isinstance(x, bool) else f"{prefix}{k}"))
     elif isinstance(v, list):
         for i, x in enumerate(v[:20]):
-            if isinstance(x, dict) and isinstance(x.get("name") or x.get("type") or x.get("key"), str) and isinstance(x.get("value"), (int, float)):
-                out[f"{prefix}{x.get('name') or x.get('type') or x.get('key')}"] = x["value"]
+            lab = x.get("type") or x.get("name") or x.get("key") if isinstance(x, dict) else None
+            if isinstance(lab, str) and isinstance(x.get("value"), (int, float)):  # Buffer PostMetric {type, value}
+                out[f"{prefix}{lab}"] = x["value"]
             else:
                 out.update(numbers(x, f"{prefix}{i}."))
     elif isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -205,13 +206,41 @@ def numbers(v, prefix=""):
     return out
 
 
+FOLLOW_W = 20  # ý của em: anh's goal is followers, so one new follow counts as 20 views
+
+
 def diem(so: dict) -> float:
-    """One score per post: sum over platforms of its best view-like number; platforms without one add likes+comments+shares."""
+    """One score per post: per platform its best view-like number (else likes+comments+shares), plus 20 x new follows."""
     total = 0.0
     for nums in so.values():
         views = [n for k, n in nums.items() if VIEW.search(k)]
         total += max(views) if views else sum(n for k, n in nums.items() if re.search(r"like|comment|share|save|reaction", k, re.I))
+        total += FOLLOW_W * sum(n for k, n in nums.items() if re.search(r"follow", k, re.I) and not re.search(r"rate|percent", k, re.I))
     return total
+
+
+def followers(env, zget=None, ycall=None):
+    """Channel follower totals (numbers only): Zernio /v1/accounts/follower-stats currentFollowers, YouTube subscriberCount."""
+    out = {}
+    key = env.get("ZERNIO_API_KEY", "").strip()
+    if key:
+        st, txt = (zget or zernio_post._get)(f"{ZBASE}/v1/accounts/follower-stats", key)
+        if st == 200:
+            for a in json.loads(txt).get("accounts") or []:
+                if isinstance(a.get("currentFollowers"), int):
+                    out[f"zernio:{a.get('platform')}:{a.get('_id')}"] = a["currentFollowers"]
+    if env.get("YT_REFRESH_TOKEN"):
+        import yt_short
+        call = ycall or yt_short.request
+        try:
+            tok = yt_short.access_token(env, call)
+            _, _, r = call("GET", f"{YT_API}/channels?part=statistics&mine=true", None, {"Authorization": f"Bearer {tok}"})
+            sc = ((r.get("items") or [{}])[0].get("statistics") or {}).get("subscriberCount")
+            if str(sc).isdigit():
+                out["youtube:alg"] = int(sc)
+        except RuntimeError:
+            pass
+    return out
 
 
 def targets(item):
@@ -312,8 +341,16 @@ def main(argv=None, env=None):
         import datetime as dt
         from pathlib import Path
         today = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
-        state, errors = run_dem(Path(__file__).resolve().parents[1], env, today)
-        print(json.dumps({"posts": len(state["posts"]), "diem_loai": state["diem_loai"], "errors": errors}, ensure_ascii=False))
+        root = Path(__file__).resolve().parents[1]
+        state, errors = run_dem(root, env, today)
+        try:  # channel follower totals per week (numbers only), next to the per-post scores
+            f = followers(env)
+            if f:
+                state.setdefault("nguoi_theo_doi", {})[today.isoformat()] = f
+                (root / "reels" / "so_lieu.json").write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        except (RuntimeError, ValueError) as e:
+            errors.append(f"followers: {str(e)[:120]}")
+        print(json.dumps({"posts": len(state["posts"]), "diem_loai": state["diem_loai"], "followers": state.get("nguoi_theo_doi", {}).get(today.isoformat()), "errors": errors}, ensure_ascii=False))
         return 0
     print(f"unknown mode {mode}")
     return 2
