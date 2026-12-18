@@ -186,7 +186,7 @@ def upload(key, org_id, data, raw=None):
     raw = raw or _raw
     b64 = lambda v: base64.b64encode(v.encode()).decode()  # noqa: E731
     st, h, txt = raw("POST", UPLOADS, key, b"", {"Tus-Resumable": "1.0.0", "Upload-Length": str(len(data)),
-                                                  "Upload-Metadata": f"organizationId {b64(org_id)},filetype {b64('video/mp4')}"})
+                                                  "Upload-Metadata": f"organizationId {b64(org_id)},filename {b64('reel.mp4')},filetype {b64('video/mp4')}"})
     loc = next((v for k, v in h.items() if k.lower() == "location"), None)
     if st != 201 or not loc:
         raise RuntimeError(f"upload start {st}: {txt[:200]}")
