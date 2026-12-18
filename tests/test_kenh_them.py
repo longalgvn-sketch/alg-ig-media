@@ -48,7 +48,7 @@ def test_publish_each_target_once(monkeypatch):
     assert v["input"]["assets"] == {"video": {"id": "asset9"}}
     url, body, idem = zlog[0]
     assert body["platforms"] == [{"platform": "linkedin", "accountId": "li1"}] and body["publishNow"] is True
-    assert idem == "alg-x-linkedin"
+    assert idem == "alg-x-linkedin-li1"
     assert it["kenh_them_sent"] == {"buffer:tt1": "p9", "zernio:li1": "z7"} and not kenh_them.pending(it)
     n = len(fake.calls)
     assert kenh_them.publish(it, ENV2, said.append, post=fake_post(zlog)) == 0  # retry: nothing new

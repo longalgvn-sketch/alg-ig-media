@@ -121,7 +121,7 @@ def _buffer_one(item, t, key, state, call=None, data_of=None, raw=None):
 
 def _zernio_one(item, t, key, post=None):
     st, txt = (post or zernio_post._post)(zernio_post.BASE + "/v1/posts", key, zernio_body(item, t),
-                                          f"alg-{item['id']}-{t['platform']}")
+                                          f"alg-{item['id']}-{t['platform']}-{t['account_id']}")
     try:
         pid = (json.loads(txt).get("post") or {}).get("_id")
     except ValueError:
@@ -131,7 +131,7 @@ def _zernio_one(item, t, key, post=None):
     return pid
 
 
-def publish(item, env, notify, call=None, data_of=None, raw=None, post=None):
+def publish(item, env, notify, call=None, data_of=None, raw=None, post=None, save=None):
     """Post every unsent target. Returns 0 if all ok, 1 if any failed (the others still post)."""
     rc, state = 0, {}
     for t in todo(item):
@@ -153,6 +153,8 @@ def publish(item, env, notify, call=None, data_of=None, raw=None, post=None):
             continue
         item.setdefault("kenh_them_sent", {})[_key(t)] = pid
         item["kenh_them_sent_at"] = int(time.time())
+        if save:  # on disk before the next target: a killed run never forgets a sent post
+            save()
         notify(f"Đã gửi Reel {item['id']} {where}, đăng ngay.")
         print(f"kenh_them {where} post {pid}")
     return rc

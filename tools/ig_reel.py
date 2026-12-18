@@ -466,7 +466,7 @@ def main(mode, dry_run=False):
             yt_rc = max(yt_rc, zernio_post.publish(item, env, notify))
             _save(path, item)
         if kenh_them.pending(item):  # TikTok/LinkedIn/Threads (anh 18/12): own keys, own failures
-            yt_rc = max(yt_rc, kenh_them.publish(item, env, notify))
+            yt_rc = max(yt_rc, kenh_them.publish(item, env, notify, save=lambda: _save(path, item)))
             _save(path, item)
         if not ig_pending(item):
             return yt_rc
