@@ -62,6 +62,8 @@ def test_bank_valid_captions_pass_and_slides_draw(kenh):
         assert len(cap) <= ig_reel.IG_CAPTION_MAX
         for s in t["slides"]:
             assert len(s["say"].split()) <= 13, (t["id"], s["say"])
+            # lam_reel wraps at 26 chars; ffmpeg on GitHub runners draws the newline as a box glyph
+            assert len(s["text"]) <= 26, (t["id"], s["text"])
             im = tu_lam.draw(s)
             assert im.size == (1080, 1920)
 

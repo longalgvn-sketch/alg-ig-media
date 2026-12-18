@@ -3,7 +3,7 @@
   "source": "CPSC bunk bed alert (archived pdf) + AAP healthychildren.org bunk bed safety + Nationwide Children's",
   "slides": [
    {"draw": "big", "title": "Giường tầng cho bé", "big": "3 điều bố mẹ cần nhớ", "text": "An toàn giường tầng", "say": "Ba điều cần nhớ khi cho bé ngủ giường tầng."},
-   {"draw": "list", "title": "Điều 1", "items": ["Trẻ dưới 6 tuổi không ngủ tầng trên"], "text": "Bé dưới 6 tuổi ngủ tầng dưới", "say": "Bé dưới sáu tuổi nên ngủ tầng dưới."},
+   {"draw": "list", "title": "Điều 1", "items": ["Trẻ dưới 6 tuổi không ngủ tầng trên"], "text": "Dưới 6 tuổi: tầng dưới", "say": "Bé dưới sáu tuổi nên ngủ tầng dưới."},
    {"draw": "list", "title": "Điều 2", "items": ["Tầng trên có lan can hai bên", "Lan can cao hơn mặt đệm"], "text": "Lan can hai bên tầng trên", "say": "Tầng trên cần lan can ở cả hai bên."},
    {"draw": "list", "title": "Điều 3", "items": ["Không đặt gần quạt trần", "Kê sát góc phòng"], "text": "Tránh xa quạt trần", "say": "Đặt giường xa quạt trần."}],
   "caption": {"hook": "Giường tầng cho bé: 3 điều cần nhớ 🛏️", "body": "Bé dưới 6 tuổi nên ngủ tầng dưới. Tầng trên cần lan can cả hai bên, cao hơn mặt đệm. Đặt giường xa quạt trần. (Theo khuyến cáo của CPSC và Viện Nhi khoa Hoa Kỳ AAP.)", "share_who": "bố mẹ đang chọn giường tầng cho con", "hashtags": ["#giuongtang", "#giuongsat", "#antoantreem", "#noithat"]}},
@@ -18,7 +18,7 @@
   "slides": [
    {"draw": "big", "title": "Mẹo dùng giường sắt", "big": "Giữ giường sắt bền đẹp", "text": "Chăm giường sắt", "say": "Cách giữ giường sắt luôn bền đẹp."},
    {"draw": "list", "title": "Lau đúng cách", "items": ["Lau khăn ẩm", "Lau lại bằng khăn khô"], "text": "Lau ẩm rồi lau khô", "say": "Lau bằng khăn ẩm, rồi lau lại cho khô."},
-   {"draw": "bed", "title": "Chân giường", "floor": true, "text": "Không để nước đọng ở chân giường", "say": "Đừng để nước đọng ở chân giường."},
+   {"draw": "bed", "title": "Chân giường", "floor": true, "text": "Không để nước đọng", "say": "Đừng để nước đọng ở chân giường."},
    {"draw": "list", "title": "Vết xước sơn", "items": ["Dặm sơn sớm", "Tránh để lâu"], "text": "Xước sơn: dặm sớm", "say": "Có vết xước sơn thì dặm lại sớm."}],
   "caption": {"hook": "3 thói quen giữ giường sắt bền đẹp ✨", "body": "Lau khăn ẩm rồi lau khô, không để nước đọng ở chân giường, và dặm sơn sớm khi có vết xước.", "share_who": "người đang dùng giường sắt", "hashtags": ["#giuongsat", "#meovat", "#noithat", "#giadinh"]}},
  {"id": "gs-ke-phang", "seconds_per_slide": 5.5, "source": "general care (no numeric claim)",
@@ -38,7 +38,7 @@
  {"id": "gs-chon-dem", "seconds_per_slide": 5.5, "source": "AAP healthychildren.org (mattress fit, guardrail above mattress)",
   "slides": [
    {"draw": "big", "title": "Chọn đệm", "big": "Đệm vừa khung giường", "text": "Chọn đệm cho giường sắt", "say": "Chọn đệm sao cho vừa khung giường?"},
-   {"draw": "list", "title": "Bước 1", "items": ["Đo lòng khung giường"], "text": "Đo lòng khung, không đo ngoài", "say": "Đo phần lòng khung, không đo mép ngoài."},
+   {"draw": "list", "title": "Bước 1", "items": ["Đo lòng khung giường"], "text": "Đo lòng khung giường", "say": "Đo phần lòng khung, không đo mép ngoài."},
    {"draw": "list", "title": "Bước 2", "items": ["Đệm vừa khít", "Không hở mép"], "text": "Vừa khít, không hở", "say": "Đệm nên vừa khít, không hở mép."},
    {"draw": "list", "title": "Giường tầng", "items": ["Lan can vẫn cao hơn mặt đệm"], "text": "Đệm không cao quá lan can", "say": "Giường tầng thì lan can phải cao hơn mặt đệm."}],
   "caption": {"hook": "Chọn đệm cho giường sắt: đo đúng chỗ 🛏️", "body": "Đo lòng khung giường, chọn đệm vừa khít không hở mép. Với giường tầng, lan can phải cao hơn mặt đệm (khuyến cáo của Viện Nhi khoa Hoa Kỳ AAP).", "share_who": "người sắp mua đệm", "hashtags": ["#giuongsat", "#giuongtang", "#noithat", "#meovat"]}}
