@@ -1,11 +1,11 @@
 {
   "id": "20261219-na-ban-bia",
-  "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261219-na-ban-bia.mp4",
+  "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261219-na-ban-bia-v2.mp4",
   "caption": "Ná in 3D bắn thử bia 🎯 Tiếng ná, tiếng trúng bia, quay thật không chỉnh tiếng.\n\nChỉ bắn bia ở nơi an toàn, không bắn vào người và động vật.\nDành cho người từ 18 tuổi.\n\n📩 Nhắn tin cho Page để đặt hàng.\n🔁 Thấy hay thì chia sẻ cho bạn bè mê ná nhé!\n\n#nain3d #nacaosu #banbia #in3d",
   "publish_date": "2026-12-19",
   "status": "approved",
-  "approved": false,
-  "approved_note": "PAUSED anh 19/12 10:44 VN «e bảo phim làm sao cho chuyên nghiệp»: wait for QS_PHIM pro re-edit + anh's look before posting.",
+  "approved": true,
+  "approved_note": "anh Long 20/12 10:54 VN «TRẢ LỜI GỘP: ok đăng video Ná bản 2». v2 = QS_KENH pro re-edit (v1 paused 19/12). Telegram preview, HUY cancels.",
   "is_ai_generated": false,
   "instagram": false,
   "kenh_them": [
@@ -16,5 +16,5 @@
       "key": "BUFFER_API_KEY_2"
     }
   ],
-  "source": "QS_PHIM PR 57 from anh's Drive clip 1r8Y_LStXSvMOJJVD5OSisBw3hpqJDIZj"
+  "source": "v2 by QS_KENH from anh's Drive clip 1r8Y_LStXSvMOJJVD5OSisBw3hpqJDIZj (v1: QS_PHIM PR 57)"
 }
