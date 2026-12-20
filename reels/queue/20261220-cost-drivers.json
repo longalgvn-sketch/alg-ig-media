@@ -44,5 +44,18 @@
   },
   "youtube_note": "anh 18/12 «6 kênh ALG»: same video on ALG YouTube Shorts",
   "preview_date": "2026-12-20",
-  "preview_sent_at": 1797727087
+  "preview_sent_at": 1797727087,
+  "youtube_video_id": "5RBDtiOF3bM",
+  "youtube_status": "uploaded",
+  "youtube_privacy": "public",
+  "youtube_upload_status": "uploaded",
+  "buffer_post_id": "6b273dcd8853afb10bffc57a",
+  "buffer_status": "sent",
+  "kenh_them_sent": {
+    "buffer:6b24ba7eb77058c04008e873": "6b273dd9ba690c34a114e11b",
+    "zernio:6b24ba3db86b6f37c8cd4513": "6b273de45a8a9fe8394e0855",
+    "buffer:6b24bc8bb77058c04008f578": "6b273def425e7504c4763f28",
+    "buffer:6b24c8d6b77058c0400a0d1a": "6b273dfacdca2b4c2a541615"
+  },
+  "kenh_them_sent_at": 1797733889
 }
