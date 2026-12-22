@@ -3,7 +3,7 @@
   "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261222-gs-giuong-tang-tre-em.mp4",
   "caption": "Giường tầng cho bé: 3 điều cần nhớ 🛏️\n\nBé dưới 6 tuổi nên ngủ tầng dưới. Tầng trên cần lan can cả hai bên, cao hơn mặt đệm. Đặt giường xa quạt trần. (Theo khuyến cáo của CPSC và Viện Nhi khoa Hoa Kỳ AAP.)\n\n📩 Cần giường sắt, giường tầng sắt? Nhắn tin cho Page.\n\n🔁 Chia sẻ cho bố mẹ đang chọn giường tầng cho con.\n\n🎙️ Giọng đọc tạo bằng AI. Hình: minh hoạ.\n\n#giuongtang #giuongsat #antoantreem #noithat",
   "publish_date": "2026-12-22",
-  "status": "approved",
+  "status": "vetoed",
   "approved": true,
   "is_ai_generated": true,
   "approved_note": "tu_lam auto filler (anh 18/12 «ok làm 1 + 2»): 7h Telegram preview, HUY cancels",
@@ -13,5 +13,7 @@
   },
   "source": "tu_lam",
   "preview_date": "2026-12-22",
-  "preview_sent_at": 1797907053
+  "preview_sent_at": 1797907053,
+  "buffer_status": "vetoed",
+  "veto_note": "anh 22/12: no bunk beds, only one hotel bed model -> wrong product, never post"
 }
