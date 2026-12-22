@@ -60,6 +60,7 @@ def test_bank_valid_captions_pass_and_slides_draw(kenh):
         assert t.get("source"), t["id"]
         cap, checks = tu_lam.caption_for(t, kenh)
         assert all(v["ok"] for v in checks.values()), (t["id"], checks)
+        assert tu_lam.wrong_product(t, kenh) == [], t["id"]
         assert len(cap) <= ig_reel.IG_CAPTION_MAX
         for s in t["slides"]:
             assert len(s["say"].split()) <= 13, (t["id"], s["say"])
@@ -134,3 +135,9 @@ def test_bad_studio_item_falls_back_and_is_reported(tmp_path, monkeypatch):
     bad = [m for m in out["made"] if m["topic"] == "inbox:20261228-bad"]
     assert rc == 1 and bad[0]["caption_fail"] == {"len_3_60s": 75}
     assert sum(1 for m in out["made"] if m["kenh"] == "giuong_sat" and not m["topic"].startswith("inbox:")) == 3
+
+
+def test_steel_bed_never_bunk_beds():  # anh 22/12: only one hotel bed model
+    t = {"slides": [{"say": "Giường tầng cho bé"}], "caption": {}}
+    assert tu_lam.wrong_product(t, "giuong_sat")
+    assert "tầng" not in tu_lam.CHANNELS["giuong_sat"]["cta"]
