@@ -55,7 +55,9 @@ CHANNELS = {
     "giuong_sat": {"bank": "giuong_sat_vi.json", "voice": "vi_VN-vais1000-medium", "days": (1, 3, 5), "lang": "vi",
                    "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cần giường sắt?", "Nhắn tin cho Page"],
                    "buffer": {"channel_id": "6b24a23eb77058c04007c77f", "service": "facebook"},
-                   "cta": "📩 Cần giường sắt, giường tầng sắt? Nhắn tin cho Page."},
+                   "cta": "📩 Cần giường sắt cho khách sạn? Nhắn tin cho Page.",
+                   # anh 22/12: ONE product, a hotel steel bed. No bunk beds / other bed types, ever.
+                   "never": r"giường\s*tầng|giuongtang|bunk|trẻ em|tre em|cho bé"},
     # anh 18/12: Page «Trợ lý AI» (AI setup service, VN) via Zernio. Never the Claude name/logo (Anthropic trademark).
     "tro_ly_ai": {"bank": "tro_ly_ai_vi.json", "voice": "vi_VN-vais1000-medium", "days": (6,), "per_week": 1,
                   "lang": "vi", "label": "Giọng đọc AI · hình minh hoạ", "end": ["Cài AI cho xưởng?", "Nhắn tin cho Page"],
@@ -151,6 +153,13 @@ def caption_vi(t: dict, cta: str = CHANNELS["giuong_sat"]["cta"]) -> tuple[str, 
                        cta,
                        f"🔁 Chia sẻ cho {c['share_who'].strip().rstrip('.')}.", AI_LINE_VI, " ".join(tags)])
     return cap, check_vi(cap)
+
+
+def wrong_product(t: dict, kenh: str) -> list[str]:
+    rx = CHANNELS[kenh].get("never")
+    if not rx:
+        return []
+    return sorted(set(m.group(0) for m in re.finditer(rx, json.dumps(t, ensure_ascii=False), re.I)))
 
 
 def check_vi(cap: str, need_ai: bool = True) -> dict:
@@ -424,6 +433,8 @@ def cmd_lap(a) -> tuple[int, dict]:
         t = next_topic(bank, used, load_diem(kenh))
         item_id = f"{day.strftime('%Y%m%d')}-{t['id']}"
         cap, checks = caption_for(t, kenh)
+        bad = wrong_product(t, kenh)
+        checks["product"] = {"ok": not bad, "got": bad}
         cap_ok = all(v["ok"] for v in checks.values())
         row = {"kenh": kenh, "date": day.isoformat(), "topic": t["id"], "caption_ok": cap_ok,
                "caption_fail": {k: v["got"] for k, v in checks.items() if not v["ok"]}}

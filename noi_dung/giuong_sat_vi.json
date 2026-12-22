@@ -1,45 +1,317 @@
 [
- {"id": "gs-giuong-tang-tre-em", "loai": "an_toan", "seconds_per_slide": 5.5,
-  "source": "CPSC bunk bed alert (archived pdf) + AAP healthychildren.org bunk bed safety + Nationwide Children's",
+ {
+  "id": "gs-siet-bu-long",
+  "loai": "bao_tri",
+  "seconds_per_slide": 5.5,
+  "source": "general care (no numeric claim)",
   "slides": [
-   {"draw": "big", "title": "Giường tầng cho bé", "big": "3 điều bố mẹ cần nhớ", "text": "An toàn giường tầng", "say": "Ba điều cần nhớ khi cho bé ngủ giường tầng."},
-   {"draw": "list", "title": "Điều 1", "items": ["Trẻ dưới 6 tuổi không ngủ tầng trên"], "text": "Dưới 6 tuổi: tầng dưới", "say": "Bé dưới sáu tuổi nên ngủ tầng dưới."},
-   {"draw": "list", "title": "Điều 2", "items": ["Tầng trên có lan can hai bên", "Lan can cao hơn mặt đệm"], "text": "Lan can hai bên tầng trên", "say": "Tầng trên cần lan can ở cả hai bên."},
-   {"draw": "list", "title": "Điều 3", "items": ["Không đặt gần quạt trần", "Kê sát góc phòng"], "text": "Tránh xa quạt trần", "say": "Đặt giường xa quạt trần."}],
-  "caption": {"hook": "Giường tầng cho bé: 3 điều cần nhớ 🛏️", "body": "Bé dưới 6 tuổi nên ngủ tầng dưới. Tầng trên cần lan can cả hai bên, cao hơn mặt đệm. Đặt giường xa quạt trần. (Theo khuyến cáo của CPSC và Viện Nhi khoa Hoa Kỳ AAP.)", "share_who": "bố mẹ đang chọn giường tầng cho con", "hashtags": ["#giuongtang", "#giuongsat", "#antoantreem", "#noithat"]}},
- {"id": "gs-siet-bu-long", "loai": "bao_tri", "seconds_per_slide": 5.5, "source": "general care (no numeric claim)",
+   {
+    "draw": "big",
+    "title": "Mẹo dùng giường sắt",
+    "big": "Giường kêu cót két?",
+    "text": "Giường kêu khi nằm?",
+    "say": "Giường sắt kêu cót két khi nằm?"
+   },
+   {
+    "draw": "bed",
+    "title": "Kiểm tra mối nối",
+    "text": "Xem các bu lông ở góc",
+    "say": "Kiểm tra bu lông ở các góc giường."
+   },
+   {
+    "draw": "list",
+    "title": "Cách làm",
+    "items": [
+     "Dùng đúng cỡ cờ lê",
+     "Siết vừa tay, không quá lực"
+    ],
+    "text": "Siết lại vừa tay",
+    "say": "Siết lại vừa tay, đừng quá lực."
+   },
+   {
+    "draw": "big",
+    "title": "Thói quen tốt",
+    "big": "Kiểm tra lại định kỳ",
+    "text": "Giường chắc, ngủ êm",
+    "say": "Thỉnh thoảng kiểm tra lại là đủ."
+   }
+  ],
+  "caption": {
+   "hook": "Giường sắt kêu cót két? Thử cách này 🔧",
+   "body": "Phần lớn là do bu lông ở mối nối bị lỏng. Dùng đúng cỡ cờ lê, siết lại vừa tay, và kiểm tra lại định kỳ.",
+   "share_who": "người đang dùng giường sắt",
+   "hashtags": [
+    "#giuongsat",
+    "#meovat",
+    "#noithat",
+    "#khachsan"
+   ]
+  }
+ },
+ {
+  "id": "gs-chong-gi",
+  "loai": "bao_tri",
+  "seconds_per_slide": 5.5,
+  "source": "general care (no numeric claim)",
   "slides": [
-   {"draw": "big", "title": "Mẹo dùng giường sắt", "big": "Giường kêu cót két?", "text": "Giường kêu khi nằm?", "say": "Giường sắt kêu cót két khi nằm?"},
-   {"draw": "bed", "title": "Kiểm tra mối nối", "text": "Xem các bu lông ở góc", "say": "Kiểm tra bu lông ở các góc giường."},
-   {"draw": "list", "title": "Cách làm", "items": ["Dùng đúng cỡ cờ lê", "Siết vừa tay, không quá lực"], "text": "Siết lại vừa tay", "say": "Siết lại vừa tay, đừng quá lực."},
-   {"draw": "big", "title": "Thói quen tốt", "big": "Kiểm tra lại định kỳ", "text": "Giường chắc, ngủ êm", "say": "Thỉnh thoảng kiểm tra lại là đủ."}],
-  "caption": {"hook": "Giường sắt kêu cót két? Thử cách này 🔧", "body": "Phần lớn là do bu lông ở mối nối bị lỏng. Dùng đúng cỡ cờ lê, siết lại vừa tay, và kiểm tra lại định kỳ.", "share_who": "người đang dùng giường sắt", "hashtags": ["#giuongsat", "#meovat", "#noithat", "#giadinh"]}},
- {"id": "gs-chong-gi", "loai": "bao_tri", "seconds_per_slide": 5.5, "source": "general care (no numeric claim)",
+   {
+    "draw": "big",
+    "title": "Mẹo dùng giường sắt",
+    "big": "Giữ giường sắt bền đẹp",
+    "text": "Chăm giường sắt",
+    "say": "Cách giữ giường sắt luôn bền đẹp."
+   },
+   {
+    "draw": "list",
+    "title": "Lau đúng cách",
+    "items": [
+     "Lau khăn ẩm",
+     "Lau lại bằng khăn khô"
+    ],
+    "text": "Lau ẩm rồi lau khô",
+    "say": "Lau bằng khăn ẩm, rồi lau lại cho khô."
+   },
+   {
+    "draw": "bed",
+    "title": "Chân giường",
+    "floor": true,
+    "text": "Không để nước đọng",
+    "say": "Đừng để nước đọng ở chân giường."
+   },
+   {
+    "draw": "list",
+    "title": "Vết xước sơn",
+    "items": [
+     "Dặm sơn sớm",
+     "Tránh để lâu"
+    ],
+    "text": "Xước sơn: dặm sớm",
+    "say": "Có vết xước sơn thì dặm lại sớm."
+   }
+  ],
+  "caption": {
+   "hook": "3 thói quen giữ giường sắt bền đẹp ✨",
+   "body": "Lau khăn ẩm rồi lau khô, không để nước đọng ở chân giường, và dặm sơn sớm khi có vết xước.",
+   "share_who": "người đang dùng giường sắt",
+   "hashtags": [
+    "#giuongsat",
+    "#meovat",
+    "#noithat",
+    "#khachsan"
+   ]
+  }
+ },
+ {
+  "id": "gs-ke-phang",
+  "loai": "bao_tri",
+  "seconds_per_slide": 5.5,
+  "source": "general care (no numeric claim)",
   "slides": [
-   {"draw": "big", "title": "Mẹo dùng giường sắt", "big": "Giữ giường sắt bền đẹp", "text": "Chăm giường sắt", "say": "Cách giữ giường sắt luôn bền đẹp."},
-   {"draw": "list", "title": "Lau đúng cách", "items": ["Lau khăn ẩm", "Lau lại bằng khăn khô"], "text": "Lau ẩm rồi lau khô", "say": "Lau bằng khăn ẩm, rồi lau lại cho khô."},
-   {"draw": "bed", "title": "Chân giường", "floor": true, "text": "Không để nước đọng", "say": "Đừng để nước đọng ở chân giường."},
-   {"draw": "list", "title": "Vết xước sơn", "items": ["Dặm sơn sớm", "Tránh để lâu"], "text": "Xước sơn: dặm sớm", "say": "Có vết xước sơn thì dặm lại sớm."}],
-  "caption": {"hook": "3 thói quen giữ giường sắt bền đẹp ✨", "body": "Lau khăn ẩm rồi lau khô, không để nước đọng ở chân giường, và dặm sơn sớm khi có vết xước.", "share_who": "người đang dùng giường sắt", "hashtags": ["#giuongsat", "#meovat", "#noithat", "#giadinh"]}},
- {"id": "gs-ke-phang", "loai": "bao_tri", "seconds_per_slide": 5.5, "source": "general care (no numeric claim)",
+   {
+    "draw": "big",
+    "title": "Mẹo dùng giường sắt",
+    "big": "Giường bị cập kênh?",
+    "text": "Giường không đứng vững?",
+    "say": "Giường bị cập kênh khi nằm?"
+   },
+   {
+    "draw": "bed",
+    "title": "Kiểm tra mặt sàn",
+    "floor": true,
+    "text": "Kê trên sàn phẳng",
+    "say": "Kê giường trên chỗ sàn phẳng."
+   },
+   {
+    "draw": "list",
+    "title": "Kiểm tra",
+    "items": [
+     "Các chân chạm sàn đều",
+     "Bu lông các góc đã siết"
+    ],
+    "text": "Chân đều, bu lông chắc",
+    "say": "Xem các chân có chạm sàn đều không."
+   },
+   {
+    "draw": "big",
+    "title": "Xong",
+    "big": "Giường vững, ngủ ngon",
+    "text": "Đơn giản vậy thôi",
+    "say": "Vậy là giường đứng vững."
+   }
+  ],
+  "caption": {
+   "hook": "Giường sắt bị cập kênh? Kiểm tra 2 điều 👇",
+   "body": "Kê giường trên sàn phẳng, xem các chân có chạm sàn đều không, và siết lại bu lông các góc.",
+   "share_who": "người đang dùng giường sắt",
+   "hashtags": [
+    "#giuongsat",
+    "#meovat",
+    "#noithat",
+    "#khachsan"
+   ]
+  }
+ },
+ {
+  "id": "gs-do-phong",
+  "loai": "chon_mua",
+  "seconds_per_slide": 5.5,
+  "source": "general advice (no numeric claim)",
   "slides": [
-   {"draw": "big", "title": "Mẹo dùng giường sắt", "big": "Giường bị cập kênh?", "text": "Giường không đứng vững?", "say": "Giường bị cập kênh khi nằm?"},
-   {"draw": "bed", "title": "Kiểm tra mặt sàn", "floor": true, "text": "Kê trên sàn phẳng", "say": "Kê giường trên chỗ sàn phẳng."},
-   {"draw": "list", "title": "Kiểm tra", "items": ["Các chân chạm sàn đều", "Bu lông các góc đã siết"], "text": "Chân đều, bu lông chắc", "say": "Xem các chân có chạm sàn đều không."},
-   {"draw": "big", "title": "Xong", "big": "Giường vững, ngủ ngon", "text": "Đơn giản vậy thôi", "say": "Vậy là giường đứng vững."}],
-  "caption": {"hook": "Giường sắt bị cập kênh? Kiểm tra 2 điều 👇", "body": "Kê giường trên sàn phẳng, xem các chân có chạm sàn đều không, và siết lại bu lông các góc.", "share_who": "người đang dùng giường sắt", "hashtags": ["#giuongsat", "#meovat", "#noithat", "#giadinh"]}},
- {"id": "gs-do-phong", "loai": "chon_mua", "seconds_per_slide": 5.5, "source": "general advice (no numeric claim)",
+   {
+    "draw": "big",
+    "title": "Trước khi chọn giường",
+    "big": "Đo phòng trước đã",
+    "text": "Đo trước, mua sau",
+    "say": "Trước khi chọn giường, hãy đo phòng."
+   },
+   {
+    "draw": "list",
+    "title": "Đo gì?",
+    "items": [
+     "Chiều dài, chiều rộng phòng",
+     "Vị trí cửa, cửa sổ"
+    ],
+    "text": "Dài, rộng, cửa ra vào",
+    "say": "Đo chiều dài, chiều rộng và chỗ cửa."
+   },
+   {
+    "draw": "list",
+    "title": "Chừa lối đi",
+    "items": [
+     "Chừa lối đi quanh giường",
+     "Cửa tủ mở được"
+    ],
+    "text": "Chừa lối đi",
+    "say": "Nhớ chừa lối đi quanh giường."
+   },
+   {
+    "draw": "list",
+    "title": "Khách sạn",
+    "items": [
+     "Tính số phòng, số giường",
+     "Chừa chỗ cho xe dọn phòng"
+    ],
+    "text": "Chừa lối cho dọn phòng",
+    "say": "Khách sạn thì chừa lối cho dọn phòng."
+   }
+  ],
+  "caption": {
+   "hook": "Đo phòng trước khi chọn giường 📏",
+   "body": "Đo dài, rộng phòng, vị trí cửa, chừa lối đi quanh giường. Với khách sạn, chừa cả lối cho xe dọn phòng.",
+   "share_who": "người sắp mua giường",
+   "hashtags": [
+    "#giuongsat",
+    "#khachsan",
+    "#noithat",
+    "#meovat"
+   ]
+  }
+ },
+ {
+  "id": "gs-chon-dem",
+  "loai": "chon_mua",
+  "seconds_per_slide": 5.5,
+  "source": "general advice (no numeric claim)",
   "slides": [
-   {"draw": "big", "title": "Trước khi chọn giường", "big": "Đo phòng trước đã", "text": "Đo trước, mua sau", "say": "Trước khi chọn giường, hãy đo phòng."},
-   {"draw": "list", "title": "Đo gì?", "items": ["Chiều dài, chiều rộng phòng", "Vị trí cửa, cửa sổ"], "text": "Dài, rộng, cửa ra vào", "say": "Đo chiều dài, chiều rộng và chỗ cửa."},
-   {"draw": "list", "title": "Chừa lối đi", "items": ["Chừa lối đi quanh giường", "Cửa tủ mở được"], "text": "Chừa lối đi", "say": "Nhớ chừa lối đi quanh giường."},
-   {"draw": "list", "title": "Giường tầng", "items": ["Đo chiều cao trần", "Xa quạt trần"], "text": "Giường tầng: đo cả trần", "say": "Giường tầng thì đo cả chiều cao trần."}],
-  "caption": {"hook": "Đo phòng trước khi chọn giường 📏", "body": "Đo dài, rộng phòng, vị trí cửa, chừa lối đi quanh giường. Nếu là giường tầng, đo cả chiều cao trần và tránh quạt trần.", "share_who": "người sắp mua giường", "hashtags": ["#giuongsat", "#giuongtang", "#noithat", "#meovat"]}},
- {"id": "gs-chon-dem", "loai": "chon_mua", "seconds_per_slide": 5.5, "source": "AAP healthychildren.org (mattress fit, guardrail above mattress)",
+   {
+    "draw": "big",
+    "title": "Chọn đệm",
+    "big": "Đệm vừa khung giường",
+    "text": "Chọn đệm cho giường sắt",
+    "say": "Chọn đệm sao cho vừa khung giường?"
+   },
+   {
+    "draw": "list",
+    "title": "Bước 1",
+    "items": [
+     "Đo lòng khung giường"
+    ],
+    "text": "Đo lòng khung giường",
+    "say": "Đo phần lòng khung, không đo mép ngoài."
+   },
+   {
+    "draw": "list",
+    "title": "Bước 2",
+    "items": [
+     "Đệm vừa khít",
+     "Không hở mép"
+    ],
+    "text": "Vừa khít, không hở",
+    "say": "Đệm nên vừa khít, không hở mép."
+   },
+   {
+    "draw": "list",
+    "title": "Mẹo",
+    "items": [
+     "Đo nhiều giường cùng lúc",
+     "Ghi số đo vào sổ"
+    ],
+    "text": "Ghi số đo lại",
+    "say": "Ghi số đo lại để đặt cho nhiều phòng."
+   }
+  ],
+  "caption": {
+   "hook": "Chọn đệm cho giường sắt: đo đúng chỗ 🛏️",
+   "body": "Đo lòng khung giường, chọn đệm vừa khít không hở mép. Đặt cho nhiều phòng thì ghi số đo lại.",
+   "share_who": "người sắp mua đệm",
+   "hashtags": [
+    "#giuongsat",
+    "#khachsan",
+    "#noithat",
+    "#meovat"
+   ]
+  }
+ },
+ {
+  "id": "gs-khach-san-dat-hang",
+  "seconds_per_slide": 5.5,
+  "source": "general ordering checklist (no numeric claim)",
   "slides": [
-   {"draw": "big", "title": "Chọn đệm", "big": "Đệm vừa khung giường", "text": "Chọn đệm cho giường sắt", "say": "Chọn đệm sao cho vừa khung giường?"},
-   {"draw": "list", "title": "Bước 1", "items": ["Đo lòng khung giường"], "text": "Đo lòng khung giường", "say": "Đo phần lòng khung, không đo mép ngoài."},
-   {"draw": "list", "title": "Bước 2", "items": ["Đệm vừa khít", "Không hở mép"], "text": "Vừa khít, không hở", "say": "Đệm nên vừa khít, không hở mép."},
-   {"draw": "list", "title": "Giường tầng", "items": ["Lan can vẫn cao hơn mặt đệm"], "text": "Đệm không cao quá lan can", "say": "Giường tầng thì lan can phải cao hơn mặt đệm."}],
-  "caption": {"hook": "Chọn đệm cho giường sắt: đo đúng chỗ 🛏️", "body": "Đo lòng khung giường, chọn đệm vừa khít không hở mép. Với giường tầng, lan can phải cao hơn mặt đệm (khuyến cáo của Viện Nhi khoa Hoa Kỳ AAP).", "share_who": "người sắp mua đệm", "hashtags": ["#giuongsat", "#giuongtang", "#noithat", "#meovat"]}}
+   {
+    "draw": "big",
+    "title": "Giường sắt khách sạn",
+    "big": "Đặt giường cho khách sạn",
+    "text": "Cần gửi gì cho xưởng?",
+    "say": "Đặt giường sắt cho khách sạn, cần gửi gì?"
+   },
+   {
+    "draw": "list",
+    "title": "Gửi cho xưởng",
+    "items": [
+     "Kích thước đệm",
+     "Số lượng giường"
+    ],
+    "text": "Kích thước và số lượng",
+    "say": "Kích thước đệm và số lượng giường."
+   },
+   {
+    "draw": "list",
+    "title": "Thêm",
+    "items": [
+     "Màu sơn mong muốn",
+     "Khu vực nhận hàng"
+    ],
+    "text": "Màu sơn, nơi nhận",
+    "say": "Màu sơn và khu vực nhận hàng."
+   },
+   {
+    "draw": "big",
+    "title": "Xong",
+    "big": "Xưởng trả lời qua tin nhắn",
+    "text": "Nhắn tin cho Page",
+    "say": "Nhắn tin cho Page, xưởng sẽ trả lời."
+   }
+  ],
+  "caption": {
+   "hook": "Đặt giường sắt cho khách sạn: gửi gì cho xưởng? 🛏️",
+   "body": "Kích thước đệm, số lượng giường, màu sơn mong muốn và khu vực nhận hàng. Xưởng trả lời qua tin nhắn.",
+   "share_who": "người đang chọn giường cho khách sạn",
+   "hashtags": [
+    "#giuongsat",
+    "#khachsan",
+    "#noithat"
+   ]
+  },
+  "loai": "chon_mua"
+ }
 ]
