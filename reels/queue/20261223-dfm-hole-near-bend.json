@@ -3,8 +3,8 @@
   "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261223-dfm-hole-near-bend.mp4",
   "caption": "Hole next to a bend? Check this first 🔩\n\nOur rule: hole edge to bend line at least 2t + R (t = thickness, R = inside radius). If it can't fit, move the hole, lengthen the flange or add a relief.\n\n✅ Metal fabrication & sheet metal sourcing in Vietnam\n✅ Built to your drawing\n\nHave a design in mind? Send your drawing 👉 alg-sourcing.com\n\n🔁 Share this with someone who draws brackets and enclosures.\n\n🎙️ Voiceover generated with AI. Video: diagram.\n\n#sheetmetal #dfm #metalfabrication #productdesign #vietnammanufacturing",
   "publish_date": "2026-12-23",
-  "status": "approved",
-  "approved": true,
+  "status": "vetoed",
+  "approved": false,
   "is_ai_generated": true,
   "approved_note": "tu_lam auto filler (anh 18/12 «ok làm 1 + 2»): 7h Telegram preview, HUY cancels",
   "buffer": {
@@ -44,5 +44,8 @@
     }
   ],
   "preview_date": "2026-12-23",
-  "preview_sent_at": 1797986248
+  "preview_sent_at": 1797986248,
+  "buffer_status": "vetoed",
+  "youtube_status": "vetoed",
+  "veto_note": "anh 23/12: video does not follow the correct process -> held for fact re-check (all channels)"
 }
