@@ -3,8 +3,8 @@
   "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261221-dfm-bend-radius.mp4",
   "caption": "Bend radius = sheet thickness 📐\n\nA rule we use on bent steel parts: inside radius R = 1 × t, written on every bent part (2 mm → R2, 3 mm → R3). Shown here as a simple diagram.\n\n✅ Metal fabrication & sheet metal sourcing in Vietnam\n✅ Built to your drawing\n\nHave a design in mind? Send your drawing 👉 alg-sourcing.com\n\n🔁 Share this with someone who designs sheet metal parts.\n\n🎙️ Voiceover generated with AI. Video: diagram.\n\n#sheetmetal #dfm #metalfabrication #mechanicalengineering #vietnammanufacturing",
   "publish_date": "2026-12-27",
-  "status": "approved",
-  "approved": true,
+  "status": "vetoed",
+  "approved": false,
   "is_ai_generated": true,
   "approved_note": "tu_lam auto filler (anh 18/12 «ok làm 1 + 2»): 7h Telegram preview, HUY cancels | moved 21->27/12: 21/12 already holds the Trợ lý AI Reel (one item per day)",
   "buffer": {
@@ -42,5 +42,8 @@
       "platform": "facebook",
       "key": "BUFFER_API_KEY_2"
     }
-  ]
+  ],
+  "buffer_status": "vetoed",
+  "youtube_status": "vetoed",
+  "veto_note": "anh 23/12: DFM tips must come from crawled public sources; held until remade"
 }

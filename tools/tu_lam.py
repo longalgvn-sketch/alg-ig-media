@@ -122,6 +122,17 @@ def plan_week(queue: list[dict], monday: dt.date) -> list[tuple[str, dt.date]]:
     return sorted(out, key=lambda x: x[1])
 
 
+# anh 23/12 «video không đúng quy trình, cào lại dữ liệu»: technical tips must rest on a crawled, opened public source
+# (https URL in "source"), not on our own unapproved skill rules. Topics without one are skipped (filler slot stays empty).
+NEED_URL_SOURCE = {"ig"}
+
+
+def sourced(bank: list[dict], kenh: str) -> list[dict]:
+    if kenh not in NEED_URL_SOURCE:
+        return bank
+    return [t for t in bank if "https://" in str(t.get("source", ""))]
+
+
 def next_topic(bank: list[dict], used: set[str], diem: dict | None = None) -> dict:
     """Next unused topic. With diem (reels/so_lieu.json diem_loai[kenh], anh 18/12 «ok làm cả 2») the topic whose
     «loai» scored best goes first; a loai with no numbers yet gets the average, so new kinds still get tried."""
@@ -429,8 +440,13 @@ def cmd_lap(a) -> tuple[int, dict]:
             break
         if took:
             continue
-        bank = json.loads((BANKS / CHANNELS[kenh]["bank"]).read_text(encoding="utf-8"))
-        t = next_topic(bank, used, load_diem(kenh))
+        bank = sourced(json.loads((BANKS / CHANNELS[kenh]["bank"]).read_text(encoding="utf-8")), kenh)
+        try:
+            t = next_topic(bank, used, load_diem(kenh))
+        except TuLamError as e:  # no sourced topic left for this channel: skip the slot, keep the others going
+            made.append({"kenh": kenh, "date": day.isoformat(), "topic": None, "caption_ok": False,
+                         "caption_fail": {"bank": str(e)}})
+            continue
         item_id = f"{day.strftime('%Y%m%d')}-{t['id']}"
         cap, checks = caption_for(t, kenh)
         bad = wrong_product(t, kenh)
