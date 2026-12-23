@@ -111,6 +111,7 @@ def test_studio_inbox_preferred_over_diagram(tmp_path, monkeypatch):
     monkeypatch.setattr(tu_lam, "QUEUE", tmp_path / "queue")
     monkeypatch.setattr(tu_lam, "LEDGER", tmp_path / "led.json")
     monkeypatch.setattr(tu_lam, "check_inbox", lambda info, mp4: {"x": {"ok": True, "got": 1}})
+    monkeypatch.setattr(tu_lam, "DIAGRAM_FILLER", True)  # fallback logic, used when diagrams are re-enabled
 
     class A:
         tuan, dry = "2026-12-28", True
@@ -128,6 +129,7 @@ def test_bad_studio_item_falls_back_and_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(tu_lam, "QUEUE", tmp_path / "queue")
     monkeypatch.setattr(tu_lam, "LEDGER", tmp_path / "led.json")
     monkeypatch.setattr(tu_lam, "check_inbox", lambda info, mp4: {"len_3_60s": {"ok": False, "got": 75}})
+    monkeypatch.setattr(tu_lam, "DIAGRAM_FILLER", True)
 
     class A:
         tuan, dry = "2026-12-28", True
@@ -147,3 +149,19 @@ def test_ig_needs_crawled_url_source():  # anh 23/12: no tips from our own unapp
     bank = [{"id": "a", "source": "skill thiet-ke-kim-loai-tam A4"}, {"id": "b", "source": "https://www.xometry.com/x"}]
     assert [x["id"] for x in tu_lam.sourced(bank, "ig")] == ["b"]
     assert len(tu_lam.sourced(bank, "giuong_sat")) == 2
+
+
+def test_diagram_filler_paused_only_studio_videos(tmp_path, monkeypatch):  # anh 23/12: no voice+text-only fillers
+    assert tu_lam.DIAGRAM_FILLER is False
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "queue").mkdir()
+    (tmp_path / "inbox" / "20261228-studio.md").write_text(MD, encoding="utf-8")
+    monkeypatch.setattr(tu_lam, "INBOX", tmp_path / "inbox")
+    monkeypatch.setattr(tu_lam, "QUEUE", tmp_path / "queue")
+    monkeypatch.setattr(tu_lam, "LEDGER", tmp_path / "led.json")
+    monkeypatch.setattr(tu_lam, "check_inbox", lambda info, mp4: {"x": {"ok": True, "got": 1}})
+
+    class A:
+        tuan, dry = "2026-12-28", True
+    rc, out = tu_lam.cmd_lap(A())
+    assert [m["topic"] for m in out["made"]] == ["inbox:20261228-studio"]

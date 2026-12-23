@@ -122,6 +122,10 @@ def plan_week(queue: list[dict], monday: dt.date) -> list[tuple[str, dt.date]]:
     return sorted(out, key=lambda x: x[1])
 
 
+# anh 23/12 «video e làm chỉ thấy giọng nói và chữ»: voice + text diagram fillers are paused on every channel.
+# Only studio/inbox videos are queued until the new moving-visual style is approved; set True to re-enable.
+DIAGRAM_FILLER = False
+
 # anh 23/12 «video không đúng quy trình, cào lại dữ liệu»: technical tips must rest on a crawled, opened public source
 # (https URL in "source"), not on our own unapproved skill rules. Topics without one are skipped (filler slot stays empty).
 NEED_URL_SOURCE = {"ig"}
@@ -455,7 +459,7 @@ def cmd_lap(a) -> tuple[int, dict]:
                 LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             took = True
             break
-        if took:
+        if took or not DIAGRAM_FILLER:
             continue
         bank = sourced(json.loads((BANKS / CHANNELS[kenh]["bank"]).read_text(encoding="utf-8")), kenh)
         try:
