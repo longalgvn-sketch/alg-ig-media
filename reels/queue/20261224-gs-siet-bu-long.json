@@ -3,13 +3,15 @@
   "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261224-gs-siet-bu-long.mp4",
   "caption": "Giường sắt kêu cót két? Thử cách này 🔧\n\nPhần lớn là do bu lông ở mối nối bị lỏng. Dùng đúng cỡ cờ lê, siết lại vừa tay, và kiểm tra lại định kỳ.\n\n📩 Cần giường sắt cho khách sạn? Nhắn tin cho Page.\n\n🔁 Chia sẻ cho người đang dùng giường sắt.\n\n🎙️ Giọng đọc tạo bằng AI. Hình: minh hoạ.\n\n#giuongsat #meovat #noithat #khachsan",
   "publish_date": "2026-12-24",
-  "status": "approved",
-  "approved": true,
+  "status": "vetoed",
+  "approved": false,
   "is_ai_generated": true,
   "approved_note": "tu_lam auto filler (anh 18/12 «ok làm 1 + 2»): 7h Telegram preview, HUY cancels",
   "buffer": {
     "channel_id": "6b24a23eb77058c04007c77f",
     "service": "facebook"
   },
-  "source": "tu_lam"
+  "source": "tu_lam",
+  "buffer_status": "vetoed",
+  "veto_note": "anh 23/12: voice + text only is not good enough; remake with real moving visuals (faceless pro style)"
 }
