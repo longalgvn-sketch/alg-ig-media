@@ -141,3 +141,9 @@ def test_steel_bed_never_bunk_beds():  # anh 22/12: only one hotel bed model
     t = {"slides": [{"say": "Giường tầng cho bé"}], "caption": {}}
     assert tu_lam.wrong_product(t, "giuong_sat")
     assert "tầng" not in tu_lam.CHANNELS["giuong_sat"]["cta"]
+
+
+def test_ig_needs_crawled_url_source():  # anh 23/12: no tips from our own unapproved rules
+    bank = [{"id": "a", "source": "skill thiet-ke-kim-loai-tam A4"}, {"id": "b", "source": "https://www.xometry.com/x"}]
+    assert [x["id"] for x in tu_lam.sourced(bank, "ig")] == ["b"]
+    assert len(tu_lam.sourced(bank, "giuong_sat")) == 2
