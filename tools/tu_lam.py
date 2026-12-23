@@ -130,7 +130,7 @@ NEED_URL_SOURCE = {"ig"}
 def sourced(bank: list[dict], kenh: str) -> list[dict]:
     if kenh not in NEED_URL_SOURCE:
         return bank
-    return [t for t in bank if "https://" in str(t.get("source", ""))]
+    return [t for t in bank if "https://" in str(t.get("source", "")) and not t.get("hold")]
 
 
 def next_topic(bank: list[dict], used: set[str], diem: dict | None = None) -> dict:
@@ -332,6 +332,23 @@ def draw(slide: dict) -> Image.Image:
         d.line([(200, 700), (880, 700)], fill=DIM, width=6)
         d.rectangle([820, 660, 880, 740], fill=ACC)
         d.text((560, 760), L.get("relief", "relief cut"), font=font(48), fill=ACC)
+    elif kind == "press":  # press brake side view: punch above, sheet on a V-die, hole inside the die opening
+        y = 760
+        d.polygon([(540, y - 20), (470, 430), (610, 430)], fill=DIM)  # punch
+        d.text((640, 440), L.get("punch", "punch"), font=font(44, False), fill=DIM)
+        d.polygon([(250, y + 30), (830, y + 30), (830, 1100), (250, 1100)], fill=(60, 90, 120))
+        d.polygon([(420, y + 30), (660, y + 30), (540, y + 170)], fill=BG)  # V opening
+        d.rectangle([120, y - 10, 960, y + 20], fill=INK)  # sheet
+        hx = slide.get("hole_x", 470)
+        d.rectangle([hx - 22, y - 12, hx + 22, y + 22], fill=BAD if slide.get("bad", True) else OK)
+        _arrow(d, (420, y + 230), (660, y + 230))
+        d.text((430, y + 250), L.get("v", "die opening"), font=font(44), fill=ACC)
+        d.text((hx - 60, y - 90), L.get("hole", "hole"), font=font(44), fill=BAD if slide.get("bad", True) else OK)
+    elif kind == "teardrop":  # round hole before bending vs stretched hole after
+        d.ellipse([200, 600, 400, 800], outline=INK, width=10)
+        d.text((215, 840), L.get("a", "before"), font=font(48), fill=OK)
+        d.ellipse([640, 560, 820, 860], outline=BAD, width=10)
+        d.text((660, 900), L.get("b", "after"), font=font(48), fill=BAD)
     elif kind == "bed":  # side view of a steel bed frame, joints circled
         d.rectangle([140, 760, 940, 800], fill=INK)
         for x in (150, 900):
