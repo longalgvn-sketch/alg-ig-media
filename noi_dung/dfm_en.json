@@ -1,59 +1,573 @@
 [
- {"id": "dfm-bend-radius", "loai": "dfm_rule", "source": "skill thiet-ke-kim-loai-tam A2 (ALG shop rule)",
+ {
+  "id": "dfm-bend-radius",
+  "loai": "dfm_rule",
+  "source": "skill thiet-ke-kim-loai-tam A2 (ALG shop rule)",
   "slides": [
-   {"draw": "big", "title": "Sheet metal tip", "big": "Pick your bend radius on purpose", "text": "Bend radius matters", "say": "Quick sheet metal tip on bend radius."},
-   {"draw": "bend", "title": "Inside bend radius", "labels": {"t": "t", "r": "R = t"}, "text": "Rule of thumb: R = 1 × t", "say": "Our rule of thumb: inside radius equals sheet thickness."},
-   {"draw": "list", "title": "Examples", "items": ["2 mm sheet → R2", "3 mm sheet → R3", "4 mm sheet → R4"], "text": "Write R on every bent part", "say": "Two millimetre sheet, R two. Three millimetre, R three."},
-   {"draw": "big", "title": "And one more", "big": "No sharp inside bends", "text": "Model it as a real bend", "say": "No sharp inside corners. Model it as a real bend."}],
-  "caption": {"hook": "Bend radius = sheet thickness 📐", "body": "A rule we use on bent steel parts: inside radius R = 1 × t, written on every bent part (2 mm → R2, 3 mm → R3). Shown here as a simple diagram.", "share_who": "designs sheet metal parts", "hashtags": ["#sheetmetal", "#dfm", "#metalfabrication", "#mechanicalengineering", "#vietnammanufacturing"]}},
- {"id": "dfm-hole-near-bend", "loai": "dfm_rule", "source": "skill thiet-ke-kim-loai-tam A4 (ALG shop rule)",
+   {
+    "draw": "big",
+    "title": "Sheet metal tip",
+    "big": "Pick your bend radius on purpose",
+    "text": "Bend radius matters",
+    "say": "Quick sheet metal tip on bend radius."
+   },
+   {
+    "draw": "bend",
+    "title": "Inside bend radius",
+    "labels": {
+     "t": "t",
+     "r": "R = t"
+    },
+    "text": "Rule of thumb: R = 1 × t",
+    "say": "Our rule of thumb: inside radius equals sheet thickness."
+   },
+   {
+    "draw": "list",
+    "title": "Examples",
+    "items": [
+     "2 mm sheet → R2",
+     "3 mm sheet → R3",
+     "4 mm sheet → R4"
+    ],
+    "text": "Write R on every bent part",
+    "say": "Two millimetre sheet, R two. Three millimetre, R three."
+   },
+   {
+    "draw": "big",
+    "title": "And one more",
+    "big": "No sharp inside bends",
+    "text": "Model it as a real bend",
+    "say": "No sharp inside corners. Model it as a real bend."
+   }
+  ],
+  "caption": {
+   "hook": "Bend radius = sheet thickness 📐",
+   "body": "A rule we use on bent steel parts: inside radius R = 1 × t, written on every bent part (2 mm → R2, 3 mm → R3). Shown here as a simple diagram.",
+   "share_who": "designs sheet metal parts",
+   "hashtags": [
+    "#sheetmetal",
+    "#dfm",
+    "#metalfabrication",
+    "#mechanicalengineering",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-hole-near-bend",
+  "loai": "dfm_rule",
+  "source": "skill thiet-ke-kim-loai-tam A4 (ALG shop rule)",
   "slides": [
-   {"draw": "big", "title": "Sheet metal tip", "big": "Holes too close to a bend", "text": "Where should the hole go?", "say": "Where should a hole go near a bend?"},
-   {"draw": "hole_bend", "title": "Too close", "gap_px": 110, "labels": {"gap": "too close"}, "good": false, "text": "Too close: hole stretches", "say": "Too close, and the hole can stretch out of shape."},
-   {"draw": "hole_bend", "title": "Our rule", "gap_px": 330, "labels": {"gap": "≥ 2t + R"}, "good": true, "text": "Hole to bend ≥ 2t + R", "say": "Keep the hole edge at least two t plus R from the bend."},
-   {"draw": "list", "title": "Can't move it?", "items": ["Move the hole", "Make the flange longer", "Add a bend relief"], "text": "Or change the part", "say": "Otherwise, lengthen the flange or add a bend relief."}],
-  "caption": {"hook": "Hole next to a bend? Check this first 🔩", "body": "Our rule: hole edge to bend line at least 2t + R (t = thickness, R = inside radius). If it can't fit, move the hole, lengthen the flange or add a relief.", "share_who": "draws brackets and enclosures", "hashtags": ["#sheetmetal", "#dfm", "#metalfabrication", "#productdesign", "#vietnammanufacturing"]}},
- {"id": "dfm-hole-edge", "loai": "dfm_rule", "source": "skill thiet-ke-kim-loai-tam A4 (ALG shop rule)",
+   {
+    "draw": "big",
+    "title": "Sheet metal tip",
+    "big": "Holes too close to a bend",
+    "text": "Where should the hole go?",
+    "say": "Where should a hole go near a bend?"
+   },
+   {
+    "draw": "hole_bend",
+    "title": "Too close",
+    "gap_px": 110,
+    "labels": {
+     "gap": "too close"
+    },
+    "good": false,
+    "text": "Too close: hole stretches",
+    "say": "Too close, and the hole can stretch out of shape."
+   },
+   {
+    "draw": "hole_bend",
+    "title": "Our rule",
+    "gap_px": 330,
+    "labels": {
+     "gap": "≥ 2t + R"
+    },
+    "good": true,
+    "text": "Hole to bend ≥ 2t + R",
+    "say": "Keep the hole edge at least two t plus R from the bend."
+   },
+   {
+    "draw": "list",
+    "title": "Can't move it?",
+    "items": [
+     "Move the hole",
+     "Make the flange longer",
+     "Add a bend relief"
+    ],
+    "text": "Or change the part",
+    "say": "Otherwise, lengthen the flange or add a bend relief."
+   }
+  ],
+  "caption": {
+   "hook": "Hole next to a bend? Check this first 🔩",
+   "body": "Our rule: hole edge to bend line at least 2t + R (t = thickness, R = inside radius). If it can't fit, move the hole, lengthen the flange or add a relief.",
+   "share_who": "draws brackets and enclosures",
+   "hashtags": [
+    "#sheetmetal",
+    "#dfm",
+    "#metalfabrication",
+    "#productdesign",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-hole-edge",
+  "loai": "dfm_rule",
+  "source": "skill thiet-ke-kim-loai-tam A4 (ALG shop rule)",
   "slides": [
-   {"draw": "big", "title": "Sheet metal tip", "big": "How close can a hole be to the edge?", "text": "Hole near a free edge", "say": "How close can a hole sit to the edge?"},
-   {"draw": "hole_edge", "title": "Too close", "gap_px": 25, "labels": {"gap": "too close"}, "good": false, "text": "A thin web is weak", "say": "A very thin strip of metal is weak."},
-   {"draw": "hole_edge", "title": "Our rule", "gap_px": 170, "labels": {"gap": "≥ 1.5t"}, "good": true, "text": "Hole to edge ≥ 1.5t", "say": "Keep at least one and a half t to the edge."},
-   {"draw": "big", "title": "Example", "big": "2 mm sheet → 3 mm minimum", "text": "Check before you send", "say": "For two millimetre sheet, that is three millimetres."}],
-  "caption": {"hook": "Holes near the edge: keep 1.5 × t 📏", "body": "A rule we check on every flat part: hole edge to the free edge of the sheet at least 1.5 × thickness. For 2 mm sheet that is 3 mm.", "share_who": "designs laser-cut parts", "hashtags": ["#sheetmetal", "#lasercutting", "#dfm", "#metalfabrication", "#vietnammanufacturing"]}},
- {"id": "dfm-laser-corners", "loai": "dfm_rule", "source": "skill thiet-ke-kim-loai-tam A3 (ALG shop rule)",
+   {
+    "draw": "big",
+    "title": "Sheet metal tip",
+    "big": "How close can a hole be to the edge?",
+    "text": "Hole near a free edge",
+    "say": "How close can a hole sit to the edge?"
+   },
+   {
+    "draw": "hole_edge",
+    "title": "Too close",
+    "gap_px": 25,
+    "labels": {
+     "gap": "too close"
+    },
+    "good": false,
+    "text": "A thin web is weak",
+    "say": "A very thin strip of metal is weak."
+   },
+   {
+    "draw": "hole_edge",
+    "title": "Our rule",
+    "gap_px": 170,
+    "labels": {
+     "gap": "≥ 1.5t"
+    },
+    "good": true,
+    "text": "Hole to edge ≥ 1.5t",
+    "say": "Keep at least one and a half t to the edge."
+   },
+   {
+    "draw": "big",
+    "title": "Example",
+    "big": "2 mm sheet → 3 mm minimum",
+    "text": "Check before you send",
+    "say": "For two millimetre sheet, that is three millimetres."
+   }
+  ],
+  "caption": {
+   "hook": "Holes near the edge: keep 1.5 × t 📏",
+   "body": "A rule we check on every flat part: hole edge to the free edge of the sheet at least 1.5 × thickness. For 2 mm sheet that is 3 mm.",
+   "share_who": "designs laser-cut parts",
+   "hashtags": [
+    "#sheetmetal",
+    "#lasercutting",
+    "#dfm",
+    "#metalfabrication",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-laser-corners",
+  "loai": "dfm_rule",
+  "source": "skill thiet-ke-kim-loai-tam A3 (ALG shop rule)",
   "slides": [
-   {"draw": "big", "title": "Laser cutting tip", "big": "Sharp corner or round corner?", "text": "Outer corners on cut parts", "say": "Sharp corner, or round corner?"},
-   {"draw": "corner", "title": "Outer corners", "labels": {"r": "R3"}, "text": "Outer corners: R3 or more", "say": "Our rule: every outer laser cut corner gets R three or more."},
-   {"draw": "list", "title": "Exceptions", "items": ["Weld edges", "Mating edges"], "text": "Mark them on the drawing", "say": "Exceptions are weld or mating edges. Mark them."},
-   {"draw": "big", "title": "Why", "big": "Safer to handle, neater edges", "text": "Small change, better part", "say": "Rounded corners are safer to handle."}],
-  "caption": {"hook": "Round the corners on laser-cut parts ✂️", "body": "Our rule: every outer corner R3 minimum, except edges that are welded or mate with another part. Mark those exceptions on the drawing.", "share_who": "designs laser-cut parts", "hashtags": ["#lasercutting", "#sheetmetal", "#dfm", "#metalfabrication", "#vietnammanufacturing"]}},
- {"id": "dfm-rfq-checklist", "loai": "rfq", "source": "skill doc-rfq-ban-ve-ky-thuat (fields extracted from every RFQ)",
+   {
+    "draw": "big",
+    "title": "Laser cutting tip",
+    "big": "Sharp corner or round corner?",
+    "text": "Outer corners on cut parts",
+    "say": "Sharp corner, or round corner?"
+   },
+   {
+    "draw": "corner",
+    "title": "Outer corners",
+    "labels": {
+     "r": "R3"
+    },
+    "text": "Outer corners: R3 or more",
+    "say": "Our rule: every outer laser cut corner gets R three or more."
+   },
+   {
+    "draw": "list",
+    "title": "Exceptions",
+    "items": [
+     "Weld edges",
+     "Mating edges"
+    ],
+    "text": "Mark them on the drawing",
+    "say": "Exceptions are weld or mating edges. Mark them."
+   },
+   {
+    "draw": "big",
+    "title": "Why",
+    "big": "Safer to handle, neater edges",
+    "text": "Small change, better part",
+    "say": "Rounded corners are safer to handle."
+   }
+  ],
+  "caption": {
+   "hook": "Round the corners on laser-cut parts ✂️",
+   "body": "Our rule: every outer corner R3 minimum, except edges that are welded or mate with another part. Mark those exceptions on the drawing.",
+   "share_who": "designs laser-cut parts",
+   "hashtags": [
+    "#lasercutting",
+    "#sheetmetal",
+    "#dfm",
+    "#metalfabrication",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-rfq-checklist",
+  "loai": "rfq",
+  "source": "skill doc-rfq-ban-ve-ky-thuat (fields extracted from every RFQ)",
   "slides": [
-   {"draw": "big", "title": "Sourcing tip", "big": "What to send with your RFQ", "text": "Get an accurate quote", "say": "What should you send with a quote request?"},
-   {"draw": "list", "title": "The basics", "items": ["Material grade", "Thickness", "Surface finish"], "text": "Material + thickness", "say": "Material grade, thickness, and surface finish."},
-   {"draw": "list", "title": "Plus", "items": ["Quantity", "2D drawing (PDF)", "3D file (STEP)"], "text": "Quantity + drawing + 3D", "say": "Quantity, a PDF drawing, and a STEP file."},
-   {"draw": "big", "title": "Result", "big": "Fewer questions back and forth", "text": "Missing info = more emails", "say": "Missing details mean more questions."}],
-  "caption": {"hook": "Sending an RFQ? Include these 6 things 📋", "body": "Material grade, thickness, surface finish, quantity, a 2D drawing (PDF) and a 3D file (STEP). These are the fields we read first on every request.", "share_who": "buys custom metal parts", "hashtags": ["#sourcing", "#procurement", "#sheetmetal", "#metalfabrication", "#vietnammanufacturing"]}},
- {"id": "dfm-bend-relief", "loai": "dfm_rule", "source": "skill thiet-ke-kim-loai-tam A4 (relief option)",
+   {
+    "draw": "big",
+    "title": "Sourcing tip",
+    "big": "What to send with your RFQ",
+    "text": "Get an accurate quote",
+    "say": "What should you send with a quote request?"
+   },
+   {
+    "draw": "list",
+    "title": "The basics",
+    "items": [
+     "Material grade",
+     "Thickness",
+     "Surface finish"
+    ],
+    "text": "Material + thickness",
+    "say": "Material grade, thickness, and surface finish."
+   },
+   {
+    "draw": "list",
+    "title": "Plus",
+    "items": [
+     "Quantity",
+     "2D drawing (PDF)",
+     "3D file (STEP)"
+    ],
+    "text": "Quantity + drawing + 3D",
+    "say": "Quantity, a PDF drawing, and a STEP file."
+   },
+   {
+    "draw": "big",
+    "title": "Result",
+    "big": "Fewer questions back and forth",
+    "text": "Missing info = more emails",
+    "say": "Missing details mean more questions."
+   }
+  ],
+  "caption": {
+   "hook": "Sending an RFQ? Include these 6 things 📋",
+   "body": "Material grade, thickness, surface finish, quantity, a 2D drawing (PDF) and a 3D file (STEP). These are the fields we read first on every request.",
+   "share_who": "buys custom metal parts",
+   "hashtags": [
+    "#sourcing",
+    "#procurement",
+    "#sheetmetal",
+    "#metalfabrication",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-bend-relief",
+  "loai": "dfm_rule",
+  "source": "skill thiet-ke-kim-loai-tam A4 (relief option)",
   "slides": [
-   {"draw": "big", "title": "Sheet metal tip", "big": "What is a bend relief?", "text": "Bend relief, explained", "say": "What is a bend relief?"},
-   {"draw": "relief", "title": "A small cut", "labels": {"relief": "relief cut"}, "text": "A small cut at bend end", "say": "A small cut where the bend meets the edge."},
-   {"draw": "list", "title": "Use it when", "items": ["A bend stops at an edge", "A hole can't move away"], "text": "When there is no room", "say": "Use it when the bend runs into an edge."},
-   {"draw": "big", "title": "In CAD", "big": "Add it in the sheet metal feature", "text": "Let CAD place it", "say": "Add it in the sheet metal feature."}],
-  "caption": {"hook": "Bend relief in 20 seconds 🛠️", "body": "A small cut at the end of a bend line, used when a bend runs into an edge or a hole can't be moved away. Add it in the sheet metal feature, not by hand.", "share_who": "is learning sheet metal design", "hashtags": ["#sheetmetal", "#dfm", "#cad", "#metalfabrication", "#vietnammanufacturing"]}},
- {"id": "dfm-flat-pattern", "loai": "dfm_rule", "source": "skill thiet-ke-kim-loai-tam A2, A5",
+   {
+    "draw": "big",
+    "title": "Sheet metal tip",
+    "big": "What is a bend relief?",
+    "text": "Bend relief, explained",
+    "say": "What is a bend relief?"
+   },
+   {
+    "draw": "relief",
+    "title": "A small cut",
+    "labels": {
+     "relief": "relief cut"
+    },
+    "text": "A small cut at bend end",
+    "say": "A small cut where the bend meets the edge."
+   },
+   {
+    "draw": "list",
+    "title": "Use it when",
+    "items": [
+     "A bend stops at an edge",
+     "A hole can't move away"
+    ],
+    "text": "When there is no room",
+    "say": "Use it when the bend runs into an edge."
+   },
+   {
+    "draw": "big",
+    "title": "In CAD",
+    "big": "Add it in the sheet metal feature",
+    "text": "Let CAD place it",
+    "say": "Add it in the sheet metal feature."
+   }
+  ],
+  "caption": {
+   "hook": "Bend relief in 20 seconds 🛠️",
+   "body": "A small cut at the end of a bend line, used when a bend runs into an edge or a hole can't be moved away. Add it in the sheet metal feature, not by hand.",
+   "share_who": "is learning sheet metal design",
+   "hashtags": [
+    "#sheetmetal",
+    "#dfm",
+    "#cad",
+    "#metalfabrication",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-flat-pattern",
+  "loai": "dfm_rule",
+  "source": "skill thiet-ke-kim-loai-tam A2, A5",
   "slides": [
-   {"draw": "big", "title": "CAD tip", "big": "Don't hand-calculate flat lengths", "text": "Flat patterns from CAD", "say": "Do not hand calculate flat lengths."},
-   {"draw": "list", "title": "Instead", "items": ["Build it with sheet metal features", "Let CAD unfold it"], "text": "Sheet metal features only", "say": "Build the part with sheet metal features."},
-   {"draw": "list", "title": "Then", "items": ["Export the flat pattern (DXF)", "Send it with the 3D file"], "text": "Export the flat pattern", "say": "Then export the flat pattern as a DXF."},
-   {"draw": "big", "title": "Not this", "big": "An extrude with arcs is not a bend", "text": "It won't unfold", "say": "An extrude with arcs will not unfold."}],
-  "caption": {"hook": "Flat pattern: let CAD do the math 💻", "body": "Build bent parts with sheet metal features so they unfold to a valid flat pattern, then export the DXF. An extruded profile with arcs looks bent but won't unfold.", "share_who": "models parts in CAD", "hashtags": ["#sheetmetal", "#cad", "#solidworks", "#dfm", "#vietnammanufacturing"]}},
- {"id": "dfm-tolerances", "loai": "dfm_rule", "source": "ISO 2768-1 general tolerance classes (public standard)",
+   {
+    "draw": "big",
+    "title": "CAD tip",
+    "big": "Don't hand-calculate flat lengths",
+    "text": "Flat patterns from CAD",
+    "say": "Do not hand calculate flat lengths."
+   },
+   {
+    "draw": "list",
+    "title": "Instead",
+    "items": [
+     "Build it with sheet metal features",
+     "Let CAD unfold it"
+    ],
+    "text": "Sheet metal features only",
+    "say": "Build the part with sheet metal features."
+   },
+   {
+    "draw": "list",
+    "title": "Then",
+    "items": [
+     "Export the flat pattern (DXF)",
+     "Send it with the 3D file"
+    ],
+    "text": "Export the flat pattern",
+    "say": "Then export the flat pattern as a DXF."
+   },
+   {
+    "draw": "big",
+    "title": "Not this",
+    "big": "An extrude with arcs is not a bend",
+    "text": "It won't unfold",
+    "say": "An extrude with arcs will not unfold."
+   }
+  ],
+  "caption": {
+   "hook": "Flat pattern: let CAD do the math 💻",
+   "body": "Build bent parts with sheet metal features so they unfold to a valid flat pattern, then export the DXF. An extruded profile with arcs looks bent but won't unfold.",
+   "share_who": "models parts in CAD",
+   "hashtags": [
+    "#sheetmetal",
+    "#cad",
+    "#solidworks",
+    "#dfm",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "dfm-tolerances",
+  "loai": "dfm_rule",
+  "source": "ISO 2768-1 general tolerance classes (public standard)",
   "slides": [
-   {"draw": "big", "title": "Drawing tip", "big": "One line that saves many questions", "text": "General tolerances", "say": "One line on your drawing saves many questions."},
-   {"draw": "list", "title": "ISO 2768-1 classes", "items": ["f  fine", "m  medium", "c  coarse", "v  very coarse"], "text": "Pick one class", "say": "ISO 2768 part one has four classes."},
-   {"draw": "list", "title": "On the title block", "items": ["e.g. ISO 2768-m", "Tight tolerances only where needed"], "text": "Put it in the title block", "say": "Write one class in the title block."},
-   {"draw": "big", "title": "Then", "big": "Call out tight tolerances one by one", "text": "Only where fits need it", "say": "Add tight tolerances only where a fit needs them."}],
-  "caption": {"hook": "Put a general tolerance on your drawing 📐", "body": "ISO 2768-1 has four classes: f, m, c, v. One class in the title block covers every untoleranced size; call out tight tolerances only where a fit needs them.", "share_who": "makes technical drawings", "hashtags": ["#engineeringdrawing", "#tolerances", "#sheetmetal", "#dfm", "#vietnammanufacturing"]}},
- {"id": "cost-drivers", "loai": "cost", "source": "anh Long's own article 18/12 (thread «Post price-drivers article»), no prices on post", "seconds_per_slide": 6, "slides": [{"draw": "big", "title": "Sourcing tip", "big": "What drives the cost of a metal part?", "text": "5 cost drivers", "say": "What drives the cost of a custom metal part? Five things."}, {"draw": "list", "title": "Cost drivers 1 to 3", "items": ["Material & thickness", "Process steps: cuts, bends, setups, welds", "Tolerances"], "text": "Material, steps, limits", "say": "Material and thickness. Process steps. And tolerances."}, {"draw": "list", "title": "Cost drivers 4 and 5", "items": ["Finishing: coating, plating, anodizing", "Quantity & export packing"], "text": "Finishing and quantity", "say": "Finishing. Then quantity and export packing."}, {"draw": "big", "title": "Before you compare quotes", "big": "Send your drawing for a cost review", "text": "We review before quoting", "say": "Send your drawing. We point out the main cost drivers first."}], "caption": {"hook": "What drives the cost of a custom metal part?", "body": "Material, process steps, tolerances, finishing and quantity.", "share_who": "compares supplier quotes", "hashtags": ["#VietnamSourcing", "#MechanicalSourcing", "#SheetMetal", "#CNCMachining", "#CostReduction"]}}
+   {
+    "draw": "big",
+    "title": "Drawing tip",
+    "big": "One line that saves many questions",
+    "text": "General tolerances",
+    "say": "One line on your drawing saves many questions."
+   },
+   {
+    "draw": "list",
+    "title": "ISO 2768-1 classes",
+    "items": [
+     "f  fine",
+     "m  medium",
+     "c  coarse",
+     "v  very coarse"
+    ],
+    "text": "Pick one class",
+    "say": "ISO 2768 part one has four classes."
+   },
+   {
+    "draw": "list",
+    "title": "On the title block",
+    "items": [
+     "e.g. ISO 2768-m",
+     "Tight tolerances only where needed"
+    ],
+    "text": "Put it in the title block",
+    "say": "Write one class in the title block."
+   },
+   {
+    "draw": "big",
+    "title": "Then",
+    "big": "Call out tight tolerances one by one",
+    "text": "Only where fits need it",
+    "say": "Add tight tolerances only where a fit needs them."
+   }
+  ],
+  "caption": {
+   "hook": "Put a general tolerance on your drawing 📐",
+   "body": "ISO 2768-1 has four classes: f, m, c, v. One class in the title block covers every untoleranced size; call out tight tolerances only where a fit needs them.",
+   "share_who": "makes technical drawings",
+   "hashtags": [
+    "#engineeringdrawing",
+    "#tolerances",
+    "#sheetmetal",
+    "#dfm",
+    "#vietnammanufacturing"
+   ]
+  }
+ },
+ {
+  "id": "cost-drivers",
+  "loai": "cost",
+  "source": "anh Long's own article 18/12 (thread «Post price-drivers article»), no prices on post",
+  "seconds_per_slide": 6,
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Sourcing tip",
+    "big": "What drives the cost of a metal part?",
+    "text": "5 cost drivers",
+    "say": "What drives the cost of a custom metal part? Five things."
+   },
+   {
+    "draw": "list",
+    "title": "Cost drivers 1 to 3",
+    "items": [
+     "Material & thickness",
+     "Process steps: cuts, bends, setups, welds",
+     "Tolerances"
+    ],
+    "text": "Material, steps, limits",
+    "say": "Material and thickness. Process steps. And tolerances."
+   },
+   {
+    "draw": "list",
+    "title": "Cost drivers 4 and 5",
+    "items": [
+     "Finishing: coating, plating, anodizing",
+     "Quantity & export packing"
+    ],
+    "text": "Finishing and quantity",
+    "say": "Finishing. Then quantity and export packing."
+   },
+   {
+    "draw": "big",
+    "title": "Before you compare quotes",
+    "big": "Send your drawing for a cost review",
+    "text": "We review before quoting",
+    "say": "Send your drawing. We point out the main cost drivers first."
+   }
+  ],
+  "caption": {
+   "hook": "What drives the cost of a custom metal part?",
+   "body": "Material, process steps, tolerances, finishing and quantity.",
+   "share_who": "compares supplier quotes",
+   "hashtags": [
+    "#VietnamSourcing",
+    "#MechanicalSourcing",
+    "#SheetMetal",
+    "#CNCMachining",
+    "#CostReduction"
+   ]
+  }
+ },
+ {
+  "id": "dfm-hole-bend-process",
+  "loai": "dfm_rule",
+  "hold": true,
+  "source": "https://nargesa.com/en/videos/video-solutions-bending-sheet-metal-holes-without-deformation ; https://sendcutsend.com/blog/avoid-deformation-bent-sheet-metal/ (search snippets 23/12, pages blocked in cloud net)",
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Sheet metal process",
+    "big": "Why holes near a bend stretch",
+    "text": "Hole near a bend?",
+    "say": "Why does a hole near a bend stretch?"
+   },
+   {
+    "draw": "hole_bend",
+    "title": "Step 1: laser cut",
+    "gap_px": 110,
+    "labels": {
+     "bend": "bend line",
+     "gap": ""
+    },
+    "text": "Holes are cut in the flat",
+    "say": "First, the flat blank and its holes are laser cut."
+   },
+   {
+    "draw": "press",
+    "title": "Step 2: press brake",
+    "labels": {
+     "v": "die opening",
+     "hole": "hole"
+    },
+    "text": "Then it is bent on a V-die",
+    "say": "Then the punch presses it into a V die."
+   },
+   {
+    "draw": "teardrop",
+    "title": "Result",
+    "labels": {
+     "a": "before",
+     "b": "after"
+    },
+    "text": "In the die, holes stretch",
+    "say": "A hole inside the die opening stretches out of round."
+   },
+   {
+    "draw": "list",
+    "title": "Fixes",
+    "items": [
+     "Move the hole out of the die zone",
+     "Move the bend line",
+     "Add a laser relief cut"
+    ],
+    "text": "Move it, or relieve it",
+    "say": "Move the hole or the bend, or add a relief cut."
+   },
+   {
+    "draw": "press",
+    "title": "Rule of thumb",
+    "hole_x": 200,
+    "bad": false,
+    "labels": {
+     "v": "die opening",
+     "hole": "hole"
+    },
+    "text": "Keep holes outside the die",
+    "say": "Keep holes outside the die opening. Ask your shop."
+   }
+  ],
+  "caption": {
+   "hook": "Why holes near a bend come out oval 🔩",
+   "body": "Holes are laser cut in the flat blank first, then the part is bent on a press brake. A hole that sits inside the V-die opening gets stretched. Fixes: move the hole or the bend line, or add a laser relief cut. Ask your fabricator for their die width.",
+   "share_who": "designs bent sheet metal parts",
+   "hashtags": [
+    "#sheetmetal",
+    "#pressbrake",
+    "#dfm",
+    "#metalfabrication",
+    "#vietnammanufacturing"
+   ]
+  }
+ }
 ]
