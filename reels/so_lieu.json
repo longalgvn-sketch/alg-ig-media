@@ -1,12 +1,231 @@
 {
- "diem_loai": {},
+ "diem_loai": {
+  "ig": {
+   "cost": 467.0
+  },
+  "khac": {
+   "khac": 3997.5
+  }
+ },
  "nguoi_theo_doi": {
   "2026-12-18": {
    "youtube:alg": 0,
    "zernio:facebook:6b24b2e8b3fab7293d031e2c": 0,
    "zernio:linkedin:6b24ba3db86b6f37c8cd4513": 0
+  },
+  "2026-12-25": {
+   "youtube:alg": 0,
+   "zernio:facebook:6b24b2e8b3fab7293d031e2c": 0,
+   "zernio:linkedin:6b24ba3db86b6f37c8cd4513": 2
   }
  },
- "posts": {},
- "updated": "2026-12-18"
+ "posts": {
+  "20261216-custom-design": {
+   "date": "2026-12-16",
+   "diem": 23.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "youtube": {
+     "commentCount": 0,
+     "dislikeCount": 0,
+     "favoriteCount": 0,
+     "likeCount": 1,
+     "viewCount": 23
+    }
+   },
+   "topic": ""
+  },
+  "20261219-na-ban-bia": {
+   "date": "2026-12-19",
+   "diem": 112.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "buffer:facebook": {
+     "metrics.clicks": 0,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.impressions": 112,
+     "metrics.reach": 104,
+     "metrics.reactions": 0,
+     "metrics.shares": 0
+    }
+   },
+   "topic": ""
+  },
+  "20261219-rope-sofa": {
+   "date": "2026-12-18",
+   "diem": 173.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "buffer:instagram": {
+     "metrics.averageTimeWatched": 4.39,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 5.13,
+     "metrics.reach": 156,
+     "metrics.reactions": 4,
+     "metrics.saves": 4,
+     "metrics.shares": 0,
+     "metrics.totalTimeWatched": 11.87,
+     "metrics.views": 173
+    }
+   },
+   "topic": ""
+  },
+  "20261220-cost-drivers": {
+   "date": "2026-12-20",
+   "diem": 467.0,
+   "kenh": "ig",
+   "loai": "cost",
+   "so": {
+    "buffer:facebook": {
+     "metrics.clicks": 0,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.impressions": 211,
+     "metrics.reach": 203,
+     "metrics.reactions": 0,
+     "metrics.shares": 0
+    },
+    "buffer:instagram": {
+     "metrics.averageTimeWatched": 3,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 1.56,
+     "metrics.reach": 128,
+     "metrics.reactions": 0,
+     "metrics.saves": 2,
+     "metrics.shares": 0,
+     "metrics.totalTimeWatched": 6.39,
+     "metrics.views": 142
+    },
+    "buffer:threads": {
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.quotes": 0,
+     "metrics.reactions": 0,
+     "metrics.reposts": 0,
+     "metrics.shares": 0,
+     "metrics.views": 3
+    },
+    "buffer:tiktok": {
+     "metrics.averageTimeWatched": 2.9,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 2.17,
+     "metrics.reach": 92,
+     "metrics.reactions": 2,
+     "metrics.shares": 0,
+     "metrics.totalTimeWatched": 6.08,
+     "metrics.views": 92
+    },
+    "youtube": {
+     "commentCount": 0,
+     "dislikeCount": 0,
+     "favoriteCount": 0,
+     "likeCount": 0,
+     "viewCount": 19
+    }
+   },
+   "topic": "cost-drivers"
+  },
+  "20261221-ai-sw-vi-fb": {
+   "date": "2026-12-18",
+   "diem": 15682.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "zernio:facebook": {
+     "analytics.clicks": 0,
+     "analytics.comments": 0,
+     "analytics.completionRate": 0,
+     "analytics.engagementRate": 16.67,
+     "analytics.follows": 0,
+     "analytics.igReelsAvgWatchTime": 3136,
+     "analytics.igReelsVideoViewTotalTime": 15682,
+     "analytics.impressions": 6,
+     "analytics.likes": 1,
+     "analytics.profileViews": 0,
+     "analytics.reach": 2,
+     "analytics.reelsSkipRate": 0,
+     "analytics.replays": 1,
+     "analytics.reposts": 0,
+     "analytics.retentionCurve.0": 1,
+     "analytics.retentionCurve.1": 1,
+     "analytics.retentionCurve.10": 0,
+     "analytics.retentionCurve.11": 0,
+     "analytics.retentionCurve.12": 0,
+     "analytics.retentionCurve.13": 0,
+     "analytics.retentionCurve.14": 0,
+     "analytics.retentionCurve.15": 0,
+     "analytics.retentionCurve.16": 0,
+     "analytics.retentionCurve.17": 0,
+     "analytics.retentionCurve.18": 0,
+     "analytics.retentionCurve.19": 0,
+     "analytics.retentionCurve.2": 1,
+     "analytics.retentionCurve.20": 0,
+     "analytics.retentionCurve.21": 0,
+     "analytics.retentionCurve.22": 0,
+     "analytics.retentionCurve.23": 0,
+     "analytics.retentionCurve.24": 0,
+     "analytics.retentionCurve.3": 1,
+     "analytics.retentionCurve.4": 1,
+     "analytics.retentionCurve.5": 0.5,
+     "analytics.retentionCurve.6": 0,
+     "analytics.retentionCurve.7": 0,
+     "analytics.retentionCurve.8": 0,
+     "analytics.retentionCurve.9": 0,
+     "analytics.saves": 0,
+     "analytics.shares": 0,
+     "analytics.views": 6,
+     "analytics.websiteClicks": 0,
+     "platformAnalytics.0.analytics.clicks": 0,
+     "platformAnalytics.0.analytics.comments": 0,
+     "platformAnalytics.0.analytics.completionRate": 0,
+     "platformAnalytics.0.analytics.engagementRate": 16.67,
+     "platformAnalytics.0.analytics.follows": 0,
+     "platformAnalytics.0.analytics.igReelsAvgWatchTime": 3136,
+     "platformAnalytics.0.analytics.igReelsVideoViewTotalTime": 15682,
+     "platformAnalytics.0.analytics.impressions": 6,
+     "platformAnalytics.0.analytics.likes": 1,
+     "platformAnalytics.0.analytics.profileViews": 0,
+     "platformAnalytics.0.analytics.reach": 2,
+     "platformAnalytics.0.analytics.reelsSkipRate": 0,
+     "platformAnalytics.0.analytics.replays": 1,
+     "platformAnalytics.0.analytics.reposts": 0,
+     "platformAnalytics.0.analytics.retentionCurve.0": 1,
+     "platformAnalytics.0.analytics.retentionCurve.1": 1,
+     "platformAnalytics.0.analytics.retentionCurve.10": 0,
+     "platformAnalytics.0.analytics.retentionCurve.11": 0,
+     "platformAnalytics.0.analytics.retentionCurve.12": 0,
+     "platformAnalytics.0.analytics.retentionCurve.13": 0,
+     "platformAnalytics.0.analytics.retentionCurve.14": 0,
+     "platformAnalytics.0.analytics.retentionCurve.15": 0,
+     "platformAnalytics.0.analytics.retentionCurve.16": 0,
+     "platformAnalytics.0.analytics.retentionCurve.17": 0,
+     "platformAnalytics.0.analytics.retentionCurve.18": 0,
+     "platformAnalytics.0.analytics.retentionCurve.19": 0,
+     "platformAnalytics.0.analytics.retentionCurve.2": 1,
+     "platformAnalytics.0.analytics.retentionCurve.20": 0,
+     "platformAnalytics.0.analytics.retentionCurve.21": 0,
+     "platformAnalytics.0.analytics.retentionCurve.22": 0,
+     "platformAnalytics.0.analytics.retentionCurve.23": 0,
+     "platformAnalytics.0.analytics.retentionCurve.24": 0,
+     "platformAnalytics.0.analytics.retentionCurve.3": 1,
+     "platformAnalytics.0.analytics.retentionCurve.4": 1,
+     "platformAnalytics.0.analytics.retentionCurve.5": 0.5,
+     "platformAnalytics.0.analytics.retentionCurve.6": 0,
+     "platformAnalytics.0.analytics.retentionCurve.7": 0,
+     "platformAnalytics.0.analytics.retentionCurve.8": 0,
+     "platformAnalytics.0.analytics.retentionCurve.9": 0,
+     "platformAnalytics.0.analytics.saves": 0,
+     "platformAnalytics.0.analytics.shares": 0,
+     "platformAnalytics.0.analytics.views": 6,
+     "platformAnalytics.0.analytics.websiteClicks": 0
+    }
+   },
+   "topic": ""
+  }
+ },
+ "updated": "2026-12-25"
 }
