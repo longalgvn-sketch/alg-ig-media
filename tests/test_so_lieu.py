@@ -101,3 +101,11 @@ def test_followers_numbers_only():
     def zget(url, key=None):
         return 200, json.dumps({"accounts": [{"_id": "a1", "platform": "facebook", "currentFollowers": 12, "displayName": "x"}]})
     assert so_lieu.followers({"ZERNIO_API_KEY": "k"}, zget=zget) == {"zernio:facebook:a1": 12}
+
+
+def test_diem_ignores_watch_time_and_profile_views():
+    # real shape of 20261221-ai-sw-vi-fb: 6 views were scored 15682 (total watch time)
+    n = {"analytics.views": 6, "analytics.impressions": 6, "analytics.reach": 2, "analytics.replays": 9,
+         "analytics.profileViews": 50, "analytics.igReelsAvgWatchTime": 3136, "analytics.igReelsVideoViewTotalTime": 15682,
+         "platformAnalytics.0.analytics.views": 6, "platformAnalytics.0.analytics.igReelsVideoViewTotalTime": 15682}
+    assert so_lieu.diem({"zernio:facebook": n}) == 6
