@@ -15,5 +15,5 @@ From one flat steel sheet to a finished control box: cut, 4 bends, weld, grind, 
 What part should we show next?
 Have a drawing? alg-sourcing.com
 Share it with someone who designs sheet metal.
-3D animation with an AI voice. Not footage of a real workshop.
+🎙️ Voiceover generated with AI. Video: 3D animation, not footage of a real workshop.
 #sheetmetal #metalfabrication #sheetmetalbending #manufacturing #engineering
