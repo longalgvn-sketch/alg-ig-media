@@ -139,7 +139,8 @@ def probe(env, gcall=None, zget=None, ycall=None):
 
 DEEP_T = "{ kind name ofType { kind name ofType { kind name ofType { kind name } } } }"
 FIELDS_Q = "query($n: String!) { __type(name: $n) { name kind inputFields { name type " + DEEP_T + " } fields { name args { name } type " + DEEP_T + " } } }"
-VIEW = re.compile(r"view|impression|reach|play", re.I)
+# Whole field name only: a loose match took watch time (igReelsVideoViewTotalTime) and profileViews as views (25/12)
+VIEW = re.compile(r"(?:^|\.)(?:views?|viewCount|videoViews|impressions|reach|plays)$", re.I)
 SCALAR = ("SCALAR", "ENUM")
 
 
