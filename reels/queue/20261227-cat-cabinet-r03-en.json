@@ -1,0 +1,46 @@
+{
+ "id": "20261227-cat-cabinet-r03-en",
+ "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261227-cat-cabinet-r03-en.mp4",
+ "caption": "From flat panels to a home for two cats 🐈\n\nOne cat cabinet, from 3D model to finished piece: every panel is modelled first, then cut, drilled and fitted. This is a 3D animation of a concept design.\n\nGot a furniture idea or a drawing? Send it 👉 https://alg-sourcing.com/gui-viec/en/\n\n🔁 Share this with a cat person who designs furniture.\n\n🎙️ 3D animation with AI voiceover.\n\n#catfurniture #furnituredesign #cncrouting #productdesign #vietnammanufacturing",
+ "publish_date": "2026-12-27",
+ "status": "approved",
+ "approved": true,
+ "is_ai_generated": true,
+ "approved_note": "anh Long 26/12 14:35 VN tapped «Ok, đăng 27/12 lúc 9h» for the cut made from R03 (6 ALG channels). 7h Telegram preview, HUY cancels",
+ "source": "ALG_CAT_CABINET_WEB_DRAFT_R03 (QS_ALG, tri-thuc-ai #2158, sha256 f72e75b5), vertical cut by QS_KENH 26/12",
+ "buffer": {
+  "channel_id": "6b24a1c9b77058c04007b1ae",
+  "service": "instagram"
+ },
+ "instagram": false,
+ "kenh_them": [
+  {
+   "via": "buffer",
+   "channel_id": "6b24ba7eb77058c04008e873",
+   "platform": "tiktok"
+  },
+  {
+   "via": "zernio",
+   "account_id": "6b24ba3db86b6f37c8cd4513",
+   "platform": "linkedin"
+  },
+  {
+   "via": "buffer",
+   "channel_id": "6b24bc8bb77058c04008f578",
+   "platform": "threads",
+   "key": "BUFFER_API_KEY_2",
+   "caption": "From flat panels to a home for two cats 🐈\n\nOne cat cabinet, from 3D model to finished piece: every panel is modelled first, then cut, drilled and fitted. This is a 3D animation of a concept design.\n\nGot a drawing? 👉 https://alg-sourcing.com/gui-viec/en/\n\n🎙️ 3D animation with AI voiceover.\n\n#catfurniture #furnituredesign #cncrouting #productdesign #vietnammanufacturing"
+  },
+  {
+   "via": "buffer",
+   "channel_id": "6b24c8d6b77058c0400a0d1a",
+   "platform": "facebook",
+   "key": "BUFFER_API_KEY_2"
+  }
+ ],
+ "youtube": {
+  "title": "Guess what this becomes 🐈 #Shorts",
+  "privacy": "public"
+ },
+ "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG»: same ALG EN video on YouTube Shorts"
+}
