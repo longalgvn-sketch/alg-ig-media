@@ -1,7 +1,7 @@
 name: tu-lam
 # Weekly filler (anh 18/12 «ok làm 1 + 2»): when anh sends no new clips, keep each channel at 3 posts/week.
 # Saturday 01:00 UTC (08:00 VN): fill NEXT week (Mon..Sun) with diagram Reels from noi_dung/ (AI voice, labeled).
-# Each item still goes through ig-reel: 7h Telegram preview, HUY cancels, silence = posted 9h via Buffer.
+# Items are written with approved=false (anh 26/12: he approves each post first); ig-reel skips them until set true.
 # Free only: Pillow + ffmpeg + piper-tts (voices from huggingface.co/rhasspy/piper-voices). 0 Comfy credits.
 on:
   schedule:
@@ -82,5 +82,5 @@ jobs:
               sys.exit(0)
           rows = "\n".join(f"- {m['date']} {m['kenh']}: {m['topic']}" for m in r.get("made", []))
           head = "Tự làm bài tuần " + r.get("week", "?") + (" (ĐẠT)" if r.get("ok") else " (CÓ LỖI, xem Actions)")
-          ig_reel.tg(tok, "sendMessage", {"chat_id": chat, "text": f"{head}\n{rows or 'Không thiếu bài.'}\nMỗi bài có xem trước 7h, gõ HUY để huỷ."})
+          ig_reel.tg(tok, "sendMessage", {"chat_id": chat, "text": f"{head}\n{rows or 'Không thiếu bài.'}\nBài mới đang khoá, chỉ đăng sau khi anh duyệt."})
           PY
