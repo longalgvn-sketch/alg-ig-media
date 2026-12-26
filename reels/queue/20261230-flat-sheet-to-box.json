@@ -1,0 +1,46 @@
+{
+ "id": "20261230-flat-sheet-to-box",
+ "video_url": "https://raw.githubusercontent.com/longalgvn-sketch/alg-ig-media/main/reels/20261230-flat-sheet-to-box.mp4",
+ "caption": "From one flat steel sheet to a finished control box: cut, 4 bends, weld, grind, powder coat, fit.\nWhat part should we show next?\nHave a drawing? alg-sourcing.com\nShare it with someone who designs sheet metal.\n🎙️ Voiceover generated with AI. Video: 3D animation, not footage of a real workshop.\n#sheetmetal #metalfabrication #sheetmetalbending #manufacturing #engineering",
+ "publish_date": "2026-12-30",
+ "status": "approved",
+ "approved": true,
+ "is_ai_generated": true,
+ "approved_note": "anh Long 26/12 10:21 VN tapped «Ok, đăng 30/12 lúc 9h» in QS Xây Kênh: 7h Telegram preview, HUY cancels",
+ "source": "QS_PHIM film (PR 71), storyboard tri-thuc-ai #2105",
+ "buffer": {
+  "channel_id": "6b24a1c9b77058c04007b1ae",
+  "service": "instagram"
+ },
+ "instagram": false,
+ "kenh_them": [
+  {
+   "via": "buffer",
+   "channel_id": "6b24ba7eb77058c04008e873",
+   "platform": "tiktok"
+  },
+  {
+   "via": "zernio",
+   "account_id": "6b24ba3db86b6f37c8cd4513",
+   "platform": "linkedin"
+  },
+  {
+   "via": "buffer",
+   "channel_id": "6b24bc8bb77058c04008f578",
+   "platform": "threads",
+   "key": "BUFFER_API_KEY_2",
+   "caption": "From one flat steel sheet to a finished control box: cut, 4 bends, weld, grind, powder coat, fit.\nWhat part should we show next?\nHave a drawing? alg-sourcing.com\nShare it with someone who designs sheet metal.\n🎙️ Voiceover generated with AI. Video: 3D animation, not footage of a real workshop.\n#sheetmetal #metalfabrication #sheetmetalbending #manufacturing #engineering"
+  },
+  {
+   "via": "buffer",
+   "channel_id": "6b24c8d6b77058c0400a0d1a",
+   "platform": "facebook",
+   "key": "BUFFER_API_KEY_2"
+  }
+ ],
+ "youtube": {
+  "title": "Flat steel sheet to finished box: how many bends? #Shorts",
+  "privacy": "public"
+ },
+ "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG»: same ALG EN video on YouTube Shorts"
+}
