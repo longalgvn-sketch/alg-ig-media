@@ -4,7 +4,7 @@
  "caption": "From flat panels to a home for two cats 🐈\n\nOne cat cabinet, from 3D model to finished piece: every panel is modelled first, then cut, drilled and fitted. This is a 3D animation of a concept design.\n\nGot a furniture idea or a drawing? Send it 👉 https://alg-sourcing.com/gui-viec/en/\n\n🔁 Share this with a cat person who designs furniture.\n\n🎙️ 3D animation with AI voiceover.\n\n#catfurniture #furnituredesign #cncrouting #productdesign #vietnammanufacturing",
  "publish_date": "2026-12-27",
  "status": "approved",
- "approved": true,
+ "approved": false,
  "is_ai_generated": true,
  "approved_note": "anh Long 25/12 16:25 VN tapped «Ok, đăng 27/12 lúc 9h» (6 ALG channels); photo check in tri-thuc-ai #2158 26/12: no distinctive shape shared. 7h Telegram preview, HUY cancels",
  "source": "ALG_CAT_CABINET_WEB_DRAFT_R02 (QS_ALG, tri-thuc-ai #2158), vertical re-edit by QS_KENH 25/12",
@@ -42,5 +42,7 @@
   "title": "Guess what this becomes 🐈 #Shorts",
   "privacy": "public"
  },
- "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG»: same ALG EN video on YouTube Shorts"
+ "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG»: same ALG EN video on YouTube Shorts",
+ "hold": true,
+ "hold_note": "anh 26/12 14:16 VN: hold the R02 cut, re-cut from R03, then post after his ok"
 }
