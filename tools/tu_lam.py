@@ -453,7 +453,8 @@ def cmd_lap(a) -> tuple[int, dict]:
             if not a.dry:
                 it = queue_item(iid, kenh, day, info["caption"])
                 it["is_ai_generated"] = info["ai"]
-                it["approved_note"] = "QS_PHIM studio video via reels/inbox, rules checked by tu_lam; 7h preview, HUY cancels"
+                it["approved_note"] = "QS_PHIM studio video via reels/inbox, rules checked by tu_lam; waits for anh's approval"
+                it["approved"] = False  # anh 26/12: he approves every post before it goes out
                 (QUEUE / f"{iid}.json").write_text(json.dumps(it, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 led["used"].append({"topic": f"inbox:{iid}", "kenh": kenh, "date": day.isoformat(), "id": iid})
                 LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -485,7 +486,10 @@ def cmd_lap(a) -> tuple[int, dict]:
         row["reel_ok"] = rep["ok"]
         row["checks"] = {k: v["got"] for k, v in rep["checks"].items()}
         if rep["ok"]:
-            (QUEUE / f"{item_id}.json").write_text(json.dumps(queue_item(item_id, kenh, day, cap), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            it = queue_item(item_id, kenh, day, cap)
+            it["approved"] = False  # anh 26/12: he approves every post before it goes out
+            it["approved_note"] = "tu_lam auto filler; waits for anh's approval"
+            (QUEUE / f"{item_id}.json").write_text(json.dumps(it, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             led["used"].append({"topic": t["id"], "kenh": kenh, "date": day.isoformat(), "id": item_id})
             LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         ok = ok and rep["ok"]
