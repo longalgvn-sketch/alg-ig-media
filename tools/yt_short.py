@@ -105,7 +105,7 @@ def metadata(item):
     if item.get("is_ai_generated"):
         status["containsSyntheticMedia"] = True
     return {"snippet": {"title": clean(item["youtube"]["title"])[:TITLE_MAX],
-                        "description": clean(item["caption"])[:DESC_MAX]},
+                        "description": clean(item["youtube"].get("description") or item["caption"])[:DESC_MAX]},
             "status": status}
 
 
