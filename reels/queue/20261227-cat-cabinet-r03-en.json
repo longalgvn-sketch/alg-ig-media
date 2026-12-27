@@ -44,5 +44,18 @@
   },
   "youtube_note": "anh 18/12 «ok bật lại YouTube kênh ALG»: same ALG EN video on YouTube Shorts",
   "preview_date": "2026-12-27",
-  "preview_sent_at": 1798332097
+  "preview_sent_at": 1798332097,
+  "youtube_video_id": "ljRonNbxSNY",
+  "youtube_status": "uploaded",
+  "youtube_privacy": "public",
+  "youtube_upload_status": "uploaded",
+  "buffer_post_id": "6b3079ee6a8dfd2bf77f15b2",
+  "buffer_status": "sent",
+  "kenh_them_sent": {
+    "buffer:6b24ba7eb77058c04008e873": "6b3079fbeecc05c0d3c6e657",
+    "zernio:6b24ba3db86b6f37c8cd4513": "6b307a06b6b973a6d43a1eee",
+    "buffer:6b24bc8bb77058c04008f578": "6b307a15c0bef71c6905bfff",
+    "buffer:6b24c8d6b77058c0400a0d1a": "6b307a20e8ca6160c711c658"
+  },
+  "kenh_them_sent_at": 1798339114
 }
