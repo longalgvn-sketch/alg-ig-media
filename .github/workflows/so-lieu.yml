@@ -8,8 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: probe | dem
+        description: probe | dem | link
         default: probe
+      item:
+        description: queue item id (mode link)
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -35,10 +38,11 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IN_MODE: ${{ inputs.mode }}
+          IN_ITEM: ${{ inputs.item }}
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then MODE=dem; else MODE="$IN_MODE"; fi
-          python3 tools/so_lieu.py "$MODE"
+          python3 tools/so_lieu.py "$MODE" ${IN_ITEM:+"$IN_ITEM"}
       - name: Save numbers
         working-directory: repo
         env:
