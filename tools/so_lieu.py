@@ -10,6 +10,8 @@ Modes:
           tu_lam then picks unused topics of the best-scoring «loai» first (tools/tu_lam.py next_topic).
           Sources (probe on the runner 18/12, ĐÃ KIỂM field names): Buffer GraphQL post(input) { metrics { type value } }
           (types incl. views, reach, impressions, likes, comments, shares, saves, follows), Zernio GET /v1/analytics?postId=, YouTube videos.list part=statistics.
+  link    read-only: `link ITEM_ID` prints per channel the scheduler's state and public post link (28/12: a post counts as
+          published only after someone opened it on the channel; a link here is not that proof).
   probe   discovery on the runner: Buffer schema around post metrics, Zernio analytics/follower endpoints,
           YouTube channel statistics. Prints field names, value TYPES and HTTP codes only, never values.
 One line per finding on stdout. Exit 0.
@@ -283,6 +285,41 @@ def read_numbers(how, key, pid, env, gcall=None, zget=None, ycall=None, cache=No
     return {}
 
 
+def _find(v, name):
+    """First non-empty string under `name` anywhere in the answer."""
+    for k, x in v.items() if isinstance(v, dict) else enumerate(v) if isinstance(v, list) else ():
+        if k == name and isinstance(x, str) and x:
+            return x
+        if r := _find(x, name):
+            return r
+    return None
+
+
+def read_link(how, key, pid, gcall=None, zget=None):
+    """(scheduler state, public post link or None) of one post. Only reads."""
+    if how == "youtube":
+        return "uploaded", f"https://www.youtube.com/shorts/{pid}"
+    if how == "buffer":
+        r = buffer_post.gql(key, "query($i: PostInput!) { post(input: $i) { status externalLink } }", {"i": {"id": pid}}, gcall)
+        return _find(r, "status"), _find(r, "externalLink")
+    st, txt = (zget or zernio_post._get)(f"{ZBASE}/v1/posts/{pid}", key)
+    if st != 200:
+        raise RuntimeError(f"Zernio posts HTTP {st}")
+    r = json.loads(txt)
+    return _find(r, "status"), _find(r, "platformPostUrl")
+
+
+def link_lines(item, env, gcall=None, zget=None):
+    out = []
+    for label, how, key_env, pid in targets(item):
+        try:
+            state, link = read_link(how, env.get(key_env, ""), pid, gcall, zget)
+            out.append(f"{label}: {state or '?'} {link or 'no link'}")
+        except (RuntimeError, ValueError) as e:
+            out.append(f"{label}: could not read ({str(e)[:200]})")
+    return out
+
+
 def ledger_topics(root):
     led = json.loads((root / "noi_dung" / "da_dung.json").read_text(encoding="utf-8")).get("used", [])
     by_id = {u["id"]: u for u in led}
@@ -352,6 +389,15 @@ def main(argv=None, env=None):
         except (RuntimeError, ValueError) as e:
             errors.append(f"followers: {str(e)[:120]}")
         print(json.dumps({"posts": len(state["posts"]), "diem_loai": state["diem_loai"], "followers": state.get("nguoi_theo_doi", {}).get(today.isoformat()), "errors": errors}, ensure_ascii=False))
+        return 0
+    if mode == "link":
+        from pathlib import Path
+        name = argv[1] if len(argv) > 1 else ""
+        f = Path(__file__).resolve().parents[1] / "reels" / "queue" / f"{name}.json"
+        if not re.fullmatch(r"[\w-]+", name) or not f.is_file():
+            print("link: give a queue item id")
+            return 2
+        print("\n".join(link_lines(json.loads(f.read_text(encoding="utf-8")), env)))
         return 0
     print(f"unknown mode {mode}")
     return 2
