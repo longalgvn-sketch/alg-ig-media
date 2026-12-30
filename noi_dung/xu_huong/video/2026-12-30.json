@@ -1,6 +1,6 @@
 {
  "ngay": "2026-12-30",
- "nguon": "YouTube Data API search (so-lieu run 52649813054), sorted by views, published in the last 60 days; covers looked at by eye; videos marked «video» were watched by Google's Gemini (free tier), the other 52 wait for the next free day",
+ "nguon": "YouTube Data API search (so-lieu run 52649813054), sorted by views, published in the last 60 days; covers looked at by eye; videos marked «video» were watched by Google's Gemini (free tier), the other 47 are not watched yet (Google was overloaded on 30/12 afternoon, HTTP 503)",
  "kenh": {
   "ig": {
    "video": [
@@ -358,38 +358,63 @@
     },
     {
      "link": "https://www.youtube.com/shorts/717axfgOgSo",
-     "xem": "anh_bia",
-     "mo_dau": "man holds the folded bed upright",
+     "xem": "video",
+     "mo_dau": "A foldable bed with a plastic-wrapped mattress is shown set up inside a residential room.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical handheld video with a cut transition, text overlay, and voiceover demonstration.",
+     "canh": 2,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Vietnamese voiceover narration.",
+     "ket": "A man stands next to the unfolded bed giving two thumbs up."
     },
     {
      "link": "https://www.youtube.com/shorts/5ZP6MBcvqcY",
-     "xem": "anh_bia",
-     "mo_dau": "three workers lie on the green frame",
+     "xem": "video",
+     "mo_dau": "A turquoise metal convertible sofa bed stands in a workshop setting.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Single continuous vertical handheld take showcasing convertible sofa bed functions with background music.",
+     "canh": 1,
+     "chu": "most",
+     "loi": "none",
+     "am": "Vietnamese song with male vocals.",
+     "ket": "The folded sofa bed rests neatly in the workshop after demonstration."
     },
     {
      "link": "https://www.youtube.com/shorts/4m7YDkBSy2w",
-     "xem": "anh_bia",
-     "mo_dau": "hands unfold a black frame close up",
+     "xem": "video",
+     "mo_dau": "A man stands indoors next to a black foldable metal bed frame.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical single continuous take with on-screen logo and background music.",
+     "canh": 1,
+     "chu": "most",
+     "loi": "none",
+     "am": "Upbeat Chinese background song.",
+     "ket": "The man stands beside the folded black bed frame smiling with thumbs up."
     },
     {
      "link": "https://www.youtube.com/shorts/fCB42ew7g6k",
-     "xem": "anh_bia",
-     "mo_dau": "purple frame with drawers in the workshop",
+     "xem": "video",
+     "mo_dau": "Workers in green shirts prepare pink metal convertible sofa beds in a workshop.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical handheld shots edited with cuts displaying convertible beds set to music.",
+     "canh": 3,
+     "chu": "most",
+     "loi": "none",
+     "am": "Vietnamese ballad music playing.",
+     "ket": "Two folded pink sofa beds shown aligned in the workshop space."
     },
     {
      "link": "https://www.youtube.com/shorts/ENgUy41R2o4",
-     "xem": "anh_bia",
-     "mo_dau": "delivery man beside a wood-top sofa bed",
+     "xem": "video",
+     "mo_dau": "Close-up view of the underside and frame mechanism of a wooden folding sofa bed.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical handheld demonstration edited with multiple cuts showing sofa bed operation with live speech.",
+     "canh": 6,
+     "chu": "none",
+     "loi": "person_on_camera",
+     "am": "Vietnamese spoken presentation and natural ambient sounds.",
+     "ket": "A man sits on the wooden sofa bed smiling and giving two thumbs up."
     },
     {
      "link": "https://www.youtube.com/shorts/mScdwrBTjb0",
@@ -442,9 +467,9 @@
     }
    ],
    "rut_ra": [
-    "Strength is shown, not told: in 3 of 20 people stand or lie on the bare frame.",
-    "2 of 20 are a «how is it made» series from one workshop, part 1 and part 2.",
-    "16 of 20 are 65 s or shorter.",
+    "13 of 20 watched. 9 of 13 are only one or two shots; one shot walking round or folding out the bed is enough.",
+    "11 of 13 start with the bed or its frame already in view, no title card first.",
+    "4 of 13 end on a person standing by or sitting on the finished bed with a smile or thumbs up; one steps onto the frame to test it.",
     "Most are folding, bunk or floor-hugging beds. We sell one hotel bed, so only the way of telling is useful."
    ],
    "thu": [

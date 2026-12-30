@@ -90,3 +90,15 @@ def test_xem_fills_and_stops_when_free_quota_ends(monkeypatch):
     assert asked == [["a", "b"], ["bad", "c"], ["end", "d"]] and (r["da_xem"], r["con_lai"], r["dung_vi"]) == (2, 5, "HTTP 429")
     assert [v["mo_dau"] for v in vs[:2]] == ["a", "b"] and vs[0]["cach_dung"] == "fixed camera"
     assert all(v["xem"] == "anh_bia" and v["cach_dung"] == "CHƯA XEM" for v in vs[2:])
+
+
+def test_xem_gives_up_after_two_failures_in_a_row(monkeypatch):
+    monkeypatch.setattr(video_hot, "LO", 1)
+    d = {"kenh": {"ig": {"video": [{**V, "link": x} for x in "abcd"]}}}
+    asked = []
+
+    def hoi(links):
+        asked.append(links)
+        raise RuntimeError("HTTP 503")
+    r = video_hot.xem(d, hoi, nghi=0)
+    assert len(asked) == 2 and r["con_lai"] == 4 and r["dung_vi"]
