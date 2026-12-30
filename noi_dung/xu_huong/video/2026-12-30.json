@@ -1,218 +1,360 @@
 {
  "ngay": "2026-12-30",
- "nguon": "YouTube Data API search (so-lieu run 52649813054), sorted by views, published in the last 60 days; covers looked at by eye",
+ "nguon": "YouTube Data API search (so-lieu run 52649813054), sorted by views, published in the last 60 days; covers looked at by eye; videos marked «video» were watched by Google's Gemini (free tier), the other 52 wait for the next free day",
  "kenh": {
   "ig": {
    "video": [
     {
      "link": "https://www.youtube.com/shorts/kqNZ_PsXcNY",
-     "xem": "anh_bia",
-     "mo_dau": "welded frame on a caster wheel, red X = wrong way",
+     "xem": "video",
+     "mo_dau": "A metal gate roller wheel mounted on square tubing gets stuck while rolling along a curved rod track.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Step-by-step tutorial filmed with close-up and medium shots, using practical demonstrations and jump cuts.",
+     "canh": 30,
+     "chu": "none",
+     "loi": "none",
+     "am": "Metal grinding, cutting, drilling, and welding sounds.",
+     "ket": "A gloved hand demonstrates the finished swivel wheel pivoting freely inside the modified steel frame."
     },
     {
      "link": "https://www.youtube.com/shorts/w-hyj46QRJI",
-     "xem": "anh_bia",
-     "mo_dau": "one weld bead close up, red X = wrong way",
+     "xem": "video",
+     "mo_dau": "A person uses a welding rod to peel off slag from a weld bead on a metal piece.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Close-up shots with jump cuts showing the step-by-step welding, grinding, and testing process.",
+     "canh": 27,
+     "chu": "none",
+     "loi": "none",
+     "am": "Welding, grinding, and hammering sounds",
+     "ket": "A hammer strikes the weld to test strength, then a gloved finger wipes it."
     },
     {
      "link": "https://www.youtube.com/shorts/cZ2iuYYn9Yc",
-     "xem": "anh_bia",
-     "mo_dau": "gloved hands fit a ring on a pipe end",
+     "xem": "video",
+     "mo_dau": "A person in black work gloves wraps and twists a wire tightly around a metal pipe.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Close-up perspective shots edited with quick cuts showing the DIY metal pipe coping technique.",
+     "canh": 9,
+     "chu": "few",
+     "loi": "none",
+     "am": "Angle grinder cutting noise and workshop sounds",
+     "ket": "A person displays how the newly cut pipe fits perfectly against another pipe."
     },
     {
      "link": "https://www.youtube.com/shorts/dsRdmVeRXiw",
-     "xem": "anh_bia",
-     "mo_dau": "two I-beams cut in a V, ready to join",
+     "xem": "video",
+     "mo_dau": "Steel I-beams resting on a workshop floor being prepared for marking and cutting.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Multiple handheld shots with crossfades and cuts showing metal layout, gas cutting, and joint fit-up.",
+     "canh": 14,
+     "chu": "none",
+     "loi": "none",
+     "am": "Cutting torch hissing and metal clanking sounds",
+     "ket": "A close-up view of the precisely fitted steel I-beam joint."
     },
     {
      "link": "https://www.youtube.com/shorts/2gg77f92t1w",
-     "xem": "anh_bia",
-     "mo_dau": "torch cutting a beam, sparks",
+     "xem": "video",
+     "mo_dau": "A worker wearing gloves points at the joint area of a vertical steel I-beam.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical orientation with jump cuts demonstrating measuring, oxy-fuel cutting, and fitting steel beams.",
+     "canh": 15,
+     "chu": "none",
+     "loi": "none",
+     "am": "Gas torch hissing and metal workshop sounds",
+     "ket": "A worker checks the joined beams with a square ruler and gives a thumbs up."
     },
     {
      "link": "https://www.youtube.com/shorts/M3SjWc_BjNo",
-     "xem": "anh_bia",
-     "mo_dau": "press pushing a sheet into a V block, worker behind",
+     "xem": "video",
+     "mo_dau": "A man adjusts the heavy metal die and base of a hydraulic bending machine in a workshop.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "A continuous static medium shot captures the metal bending process without cuts.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Mechanical sounds of a hydraulic bending press",
+     "ket": "The man removes the bent metal channel and measures it with tape."
     },
     {
      "link": "https://www.youtube.com/shorts/mVRm8WsXes8",
-     "xem": "anh_bia",
-     "mo_dau": "presenter behind a cut pipe, big words «Can this be fixed?»",
+     "xem": "video",
+     "mo_dau": "A man stands behind two curved rolled metal sheets in a workshop, looking at the camera.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Fast-paced jump cuts show the fabrication process using static wide, medium, and close-up angles.",
+     "canh": 50,
+     "chu": "few",
+     "loi": "person_on_camera",
+     "am": "A man speaking and metal fabrication sounds",
+     "ket": "The man waves and energetically pumps his fists toward the camera in his workshop."
     },
     {
      "link": "https://www.youtube.com/shorts/TO0hyqQRZm8",
-     "xem": "anh_bia",
-     "mo_dau": "worn thread in a lathe, tool next to it",
+     "xem": "video",
+     "mo_dau": "A rusty metal trailer ball hitch spins in a lathe chuck.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Multiple close-up static shots documenting the restoration process with fast-paced jump cuts.",
+     "canh": 22,
+     "chu": "none",
+     "loi": "none",
+     "am": "Machining, grinding, and welding workshop sounds",
+     "ket": "A person holds the restored trailer ball hitch and gives a thumbs up."
     },
     {
      "link": "https://www.youtube.com/shorts/A-2hdw9FzAI",
-     "xem": "anh_bia",
-     "mo_dau": "hand-held laser aimed at a steel strip",
+     "xem": "video",
+     "mo_dau": "A person holding a futuristic toy gun indoors and turning on its lights.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Continuous first-person point-of-view handheld shot without any cuts.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Laser sound effects, beeping, and burning sizzle.",
+     "ket": "A red laser burns and heats a metal saw blade glowing red-hot."
     },
     {
      "link": "https://www.youtube.com/shorts/TVMFZ5UOZ-Q",
-     "xem": "anh_bia",
-     "mo_dau": "strip curling round a press die",
+     "xem": "video",
+     "mo_dau": "A man in a red cap operating a hydraulic press to bend a metal bar.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Static medium shot capturing the entire metal bending process in one continuous take.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Rhythmic loud mechanical stamping and clanging sounds.",
+     "ket": "The worker removes the completed circular metal hoop and holds it up."
     },
     {
      "link": "https://www.youtube.com/shorts/p1W8rQ6vsoM",
-     "xem": "anh_bia",
-     "mo_dau": "three square tubes laid out as a joint, red cut line",
+     "xem": "video",
+     "mo_dau": "A gloved hand positions a rectangular metal tube between two perpendicular steel pieces.",
      "do_dai": "≤15 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Overhead top-down perspective using step-by-step jump cuts to show the fabrication.",
+     "canh": 5,
+     "chu": "most",
+     "loi": "none",
+     "am": "Upbeat electronic background music.",
+     "ket": "A gloved hand scrapes off excess paste at the joint of the metal frame."
     },
     {
      "link": "https://www.youtube.com/shorts/b6b4rXxt6es",
-     "xem": "anh_bia",
-     "mo_dau": "blue painted shaft half cut to bright metal",
+     "xem": "video",
+     "mo_dau": "A hand places a blue cylindrical part into an industrial gear cutting machine.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Static close-up shot capturing automated gear machining with continuous coolant flow.",
+     "canh": 1,
+     "chu": "most",
+     "loi": "none",
+     "am": "Mechanical motor whirring and splashing coolant liquid.",
+     "ket": "The hobbing cutter completes cutting splines onto the rotating blue shaft."
     },
     {
      "link": "https://www.youtube.com/shorts/NGZW1Z2xZsE",
-     "xem": "anh_bia",
-     "mo_dau": "gate post joint, red X = wrong way",
+     "xem": "video",
+     "mo_dau": "A metal railing post with an attached rectangular tube and a ball on top outdoors.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical medium and close-up shots with jump cuts showing metal fitting, cutting, and welding.",
+     "canh": 8,
+     "chu": "none",
+     "loi": "none",
+     "am": "Angle grinder cutting and metal welding sounds",
+     "ket": "A gloved hand touches the welded railing joint and gives a thumbs-up."
     },
     {
      "link": "https://www.youtube.com/shorts/I14S_xEv8R4",
-     "xem": "anh_bia",
-     "mo_dau": "strip bent to a near circle in a press",
+     "xem": "video",
+     "mo_dau": "A man in traditional attire uses a hydraulic press machine to bend a flat metal strip.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "A single static vertical shot documenting the metal ring bending process with a hydraulic press.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Hydraulic press motor and metal bending clanks",
+     "ket": "The worker removes the completed curved metal band from the hydraulic press machine."
     },
     {
      "link": "https://www.youtube.com/shorts/bfEm-pIhPXM",
-     "xem": "anh_bia",
-     "mo_dau": "gas torch cutting an I-beam end, sparks",
+     "xem": "video",
+     "mo_dau": "An I-beam being lowered onto a table next to another cut steel beam in a workshop.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical medium and close-up shots with jump cuts showing measurement, torch cutting, and assembly.",
+     "canh": 17,
+     "chu": "none",
+     "loi": "none",
+     "am": "Torch hissing, cutting sparks, and metal clanks",
+     "ket": "A gloved worker uses a square ruler to verify the perpendicular joint of steel beams."
     },
     {
      "link": "https://www.youtube.com/shorts/zsgDwvWxdB0",
-     "xem": "anh_bia",
-     "mo_dau": "four men push a huge steel disc",
+     "xem": "video",
+     "mo_dau": "A worker in a workshop attaches chains from an overhead hoist to a large cylindrical steel workpiece.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Multiple cuts and varied angles capturing the sequential steps of machining a massive steel gear.",
+     "canh": 44,
+     "chu": "none",
+     "loi": "none",
+     "am": "Industrial machining noise and metal cutting sounds",
+     "ket": "A massive freshly machined steel helical gear rests on the factory floor amid metal shavings."
     },
     {
      "link": "https://www.youtube.com/shorts/-NK28Kmu8DU",
-     "xem": "anh_bia",
-     "mo_dau": "3D picture of a welding machine, one caption word",
+     "xem": "video",
+     "mo_dau": "Two steel plates lie on a perforated metal table while a small ship floats nearby in an animation.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Continuous 3D animated sequence featuring dynamic camera moves, explanatory subtitles, and educational voiceover.",
+     "canh": 1,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Narrator explanation with mechanical sound effects",
+     "ket": "Camera zooms out displaying the completed weld joint, power supply, and cables."
     },
     {
      "link": "https://www.youtube.com/shorts/oD8z29cbS1I",
-     "xem": "anh_bia",
-     "mo_dau": "press die closing on a flat sheet",
+     "xem": "video",
+     "mo_dau": "A young man in a workshop operates a hydraulic press bending a metal sheet.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Handheld multi-shot sequence documenting the metal cylinder manufacturing process with straight cuts.",
+     "canh": 7,
+     "chu": "none",
+     "loi": "none",
+     "am": "Loud industrial machinery and grinding sounds",
+     "ket": "A man inspects the inside of a newly formed metal cylinder and stacks it."
     },
     {
      "link": "https://www.youtube.com/shorts/M7-VWk4-Ecs",
-     "xem": "anh_bia",
-     "mo_dau": "tube in a bending machine, title above the picture",
+     "xem": "video",
+     "mo_dau": "A worker places a curved metal tube and large steel balls into a forming die.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Single continuous handheld shot showing the pipe bending process in real time with background music.",
+     "canh": 1,
+     "chu": "few",
+     "loi": "none",
+     "am": "Upbeat background music with machine sounds",
+     "ket": "The worker lifts the bent metal elbow pipe out of the opened die."
     },
     {
      "link": "https://www.youtube.com/shorts/hm9x7VyG1AA",
-     "xem": "anh_bia",
-     "mo_dau": "two men push a long sheet through an old press",
+     "xem": "video",
+     "mo_dau": "Two workers carry a large sheet of metal towards a long mechanical press brake machine.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Handheld documentary shots showing workers folding corrugated metal sheets with an industrial press brake.",
+     "canh": 3,
+     "chu": "none",
+     "loi": "none",
+     "am": "Loud rhythmic banging of the press brake",
+     "ket": "Workers place the finished corrugated metal sheet onto a table with other sheets."
     }
    ],
    "rut_ra": [
-    "No title on the cover in 17 of 20: the first thing seen is hands, a tool or hot metal on a real part.",
-    "3 of 20 open on the WRONG way with a red X (all from one channel), 1 on the question «Can this be fixed?».",
-    "Length is split: 10 of 20 are 60 s or shorter, 10 are longer. Short is not the only thing that gets watched.",
-    "Welding and press bending lead. Only 3 of 20 show a CNC or lathe part; none is a parts supplier selling to foreign buyers."
+    "20 of 20 watched. 18 of 20 have no speech; the sound is the machine or the workshop.",
+    "14 of 20 have no words on screen; 3 more only a few.",
+    "18 of 20 end on the finished or tested part, often held up or checked with a ruler or tape.",
+    "7 of 20 are one single shot, and they include most of the press-bending videos. The others are cut step by step, half of all 20 at 9.5 s a shot or slower.",
+    "Two openings in 20 show something that fails first (a wheel that sticks, a pipe that does not close); 3 covers carry a red X.",
+    "10 of 20 are 60 s or shorter. None is a parts supplier selling to foreign buyers, so views here do not show that buyers watch."
    ],
    "thu": [
-    "Trial 1, «wrong first»: open on a finished bent part that failed (cracked edge or stretched hole) with a red X, no title, then the right way in 3D. About 25 s. The rule shown needs an opened https source.",
-    "Trial 2, one press die shaping one flat strip, one fixed camera, no words until the caption: same story as the strip videos, made in 3D and labelled as 3D."
+    "Trial 1, «one bend, one shot»: fixed camera, a flat strip goes under the press and comes out as the finished part, measured in the last 2 seconds. No voice, no title, machine sound. 20-30 s, 3D and labelled as 3D (real KATO footage is better if anh has it).",
+    "Trial 2, «wrong first»: the first 2 seconds show a bent part that failed (stretched hole or cracked edge), then the right way step by step, ends on the good part. No voice. About 25 s. The rule shown needs an opened https source."
    ]
   },
   "giuong_sat": {
    "video": [
     {
      "link": "https://www.youtube.com/shorts/NdMrH3gqc5k",
-     "xem": "anh_bia",
-     "mo_dau": "man carries steel tubes through a gate, yellow title box",
+     "xem": "video",
+     "mo_dau": "A man carries metal pipes through an entrance gate and begins welding in a yard.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Fast-paced DIY vlog sequence with medium and close-up shots, handheld camera movements, and jump cuts.",
+     "canh": 48,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Vietnamese voiceover, background music, workshop sounds",
+     "ket": "An elderly woman lies comfortably on the new bed talking with her son."
     },
     {
      "link": "https://www.youtube.com/shorts/_ualNVExPYQ",
-     "xem": "anh_bia",
-     "mo_dau": "man stands on a bare bed frame in the workshop",
+     "xem": "video",
+     "mo_dau": "A smiling young man pulls open a foldable metal bed frame outdoors on concrete.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Single continuous wide shot with a static camera capturing the man demonstrating the mechanism.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Upbeat electronic music and metal clanking sounds",
+     "ket": "The man stands beside the folded sofa bed frame, smiling cheerfully."
     },
     {
      "link": "https://www.youtube.com/shorts/01a0Vta9nKs",
-     "xem": "anh_bia",
-     "mo_dau": "dark bunk bed in a finished room, no text",
+     "xem": "video",
+     "mo_dau": "An empty beige room where two single beds quickly slide into position.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Single static wide-angle view displaying a 3D animated interior redesign timelapse sequence.",
+     "canh": 1,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Female Vietnamese voiceover and cheerful background music",
+     "ket": "The finished modern bedroom layout with bunk bed, desk, and wardrobe."
     },
     {
      "link": "https://www.youtube.com/shorts/Tsng3E4LVPQ",
-     "xem": "anh_bia",
-     "mo_dau": "man puts a bolted frame together outdoors",
+     "xem": "video",
+     "mo_dau": "A man crouches on an outdoor patio assembling a metal bed frame using screws.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Ground-level fixed shots combining timelapse assembly and cut to finished frame demonstration.",
+     "canh": 2,
+     "chu": "few",
+     "loi": "voice_over",
+     "am": "Vietnamese male voiceover and background ambient sounds",
+     "ket": "A young man steps onto the finished metal bed frame to test it."
     },
     {
      "link": "https://www.youtube.com/shorts/h7GGTMIE0GU",
-     "xem": "anh_bia",
-     "mo_dau": "finished slatted frame seen from above",
+     "xem": "video",
+     "mo_dau": "Slatted stainless steel metal frame resting on a tiled floor.",
      "do_dai": "≤15 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Handheld vertical clip with one cut showcasing a metal bed frame.",
+     "canh": 2,
+     "chu": "none",
+     "loi": "none",
+     "am": "Chinese song playing",
+     "ket": "Slatted metal frame resting on patterned floor tiles."
     },
     {
      "link": "https://www.youtube.com/shorts/fvkJRxxv0T8",
-     "xem": "anh_bia",
-     "mo_dau": "worker opens a red folding bed",
+     "xem": "video",
+     "mo_dau": "An orange metal convertible sofa bed standing in a workshop.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Continuous handheld one-shot demonstration of multifunctional folding furniture in a workshop.",
+     "canh": 1,
+     "chu": "few",
+     "loi": "none",
+     "am": "Vietnamese ballad song playing",
+     "ket": "Panning shot across folding sofa beds lined up in workshop."
     },
     {
      "link": "https://www.youtube.com/shorts/25SO2hBvB_s",
-     "xem": "anh_bia",
-     "mo_dau": "hotel bed with a list of products over it",
+     "xem": "video",
+     "mo_dau": "Luxury mattress on a hotel bed with Vietnamese text overlays.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Fast-paced commercial montage combining factory footage, 3D product renders, and text overlays.",
+     "canh": 31,
+     "chu": "most",
+     "loi": "none",
+     "am": "Vietnamese pop ballad music playing",
+     "ket": "CVP brand banner and mattress render over black background."
     },
     {
      "link": "https://www.youtube.com/shorts/96Al8zhKsec",
-     "xem": "anh_bia",
-     "mo_dau": "man balances on the frame, mattress beside it",
+     "xem": "video",
+     "mo_dau": "A man in black shirt checking a metal bed frame in a room.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Static wide-shot vertical video recording a man presenting an iron bed frame.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "person_on_camera",
+     "am": "Male voice speaking in Vietnamese",
+     "ket": "The man touches the bed leg and stands up facing camera."
     },
     {
      "link": "https://www.youtube.com/shorts/717axfgOgSo",

@@ -71,3 +71,22 @@ def test_doc_log():
 def test_saved_notes_pass():
     for p in (video_hot.ROOT / "noi_dung" / "xu_huong" / "video").glob("*.json"):
         assert video_hot.kiem(json.loads(p.read_text(encoding="utf-8")), video_hot.ngach()) == [], p.name
+
+
+def test_xem_fills_and_stops_when_free_quota_ends(monkeypatch):
+    monkeypatch.setattr(video_hot, "LO", 2)
+    d = {"kenh": {"ig": {"video": [{**V, "link": x} for x in ("a", "b", "bad", "c", "end", "d", "after")]}}}
+    asked = []
+
+    def hoi(links):
+        asked.append(links)
+        if "bad" in links:
+            raise RuntimeError("private")
+        if "end" in links:
+            raise video_hot.HetMienPhi("HTTP 429")
+        return [{"mo_dau": x, "canh": 3, "chu": "none", "loi": "none", "am": "x", "ket": "y", "dung": "fixed camera"} for x in links]
+    r = video_hot.xem(d, hoi, nghi=0)
+    vs = d["kenh"]["ig"]["video"]
+    assert asked == [["a", "b"], ["bad", "c"], ["end", "d"]] and (r["da_xem"], r["con_lai"], r["dung_vi"]) == (2, 5, "HTTP 429")
+    assert [v["mo_dau"] for v in vs[:2]] == ["a", "b"] and vs[0]["cach_dung"] == "fixed camera"
+    assert all(v["xem"] == "anh_bia" and v["cach_dung"] == "CHƯA XEM" for v in vs[2:])
