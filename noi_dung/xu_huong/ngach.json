@@ -1,0 +1,10 @@
+{
+ "ig": {"ten": "ALG Sourcing (EN)", "ngon_ngu": "en", "vung": "US", "so_video": 20,
+  "tim": ["sheet metal bending", "sheet metal fabrication", "cnc machining", "laser cutting metal", "metal welding fabrication"]},
+ "giuong_sat": {"ten": "Page Giường Sắt", "ngon_ngu": "vi", "vung": "VN", "so_video": 20,
+  "tim": ["giường sắt khách sạn", "giường sắt", "nội thất khách sạn giường ngủ", "xưởng sản xuất giường sắt"]},
+ "tro_ly_ai": {"ten": "Page Trợ lý AI", "ngon_ngu": "vi", "vung": "VN", "so_video": 20,
+  "tim": ["ứng dụng AI cho doanh nghiệp", "AI cho xưởng sản xuất", "AI vẽ kỹ thuật solidworks", "trợ lý AI tự động hoá công việc"]},
+ "na": {"ten": "Page Ná", "ngon_ngu": "vi", "vung": "VN", "so_video": 20,
+  "tim": ["ná cao su", "làm ná cao su", "bắn ná bia", "slingshot"]}
+}

@@ -64,6 +64,10 @@ Names in use: `BUFFER_API_KEY`, `BUFFER_API_KEY_2` (2nd Buffer account), `ZERNIO
 6. Checks before merge: `python3 -m pytest -q tests`, `python3 tools/ig_reel.py preview --dry-run`, independent re-run
    with main's tests, secret scan of the diff, CI green.
 
+7. **Niche look (anh 30/12: every channel we build).** Add the channel to `noi_dung/xu_huong/ngach.json` with 3–5 search phrases
+   in its viewers' language. From then on the Friday run lists its most viewed new videos and proposes what to try
+   (docs/XU_HUONG.md part B). Run it once before the first post: mode `hot` of `so-lieu`. A test refuses a channel without a niche.
+
 ## 6. Facebook Page create / Messenger auto-replies (human side)
 - Create: facebook.com/pages/create → name → category (no "consulting services"; used "IT company") → ASK ANH → Create. FB may shorten the name.
 - Auto-replies: business.facebook.com → Inbox → Automations (check the Page selector first). Instant reply: **no emoji** (save fails). Set text, save, then toggle on from the list. FAQ max 5. Keywords max 5, case-sensitive, fire only after ≥15 min idle. Instagram appears only if IG is linked to the Page.
