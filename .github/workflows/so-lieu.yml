@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: probe | dem | link
+        description: probe | dem | link | hot
         default: probe
       item:
         description: queue item id (mode link)
@@ -42,7 +42,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then MODE=dem; else MODE="$IN_MODE"; fi
+          if [ "$MODE" = "hot" ]; then python3 tools/video_hot.py tim; exit 0; fi
           python3 tools/so_lieu.py "$MODE" ${IN_ITEM:+"$IN_ITEM"}
+          # niche video list for Friday's trend look (docs/XU_HUONG.md part B); its failure never loses our own numbers
+          if [ "$MODE" = "dem" ]; then python3 tools/video_hot.py tim || echo "HOT_LOI tim"; fi
       - name: Save numbers
         working-directory: repo
         env:
