@@ -153,7 +153,7 @@ def hoi_gemini(links: list[str]) -> list[dict]:
                                  "responseSchema": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": KHUON, "required": list(KHUON)}}}}
     req = urllib.request.Request(GEMINI, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": "proxy"})
     try:
-        with urllib.request.urlopen(req, timeout=280) as r:
+        with urllib.request.urlopen(req, timeout=150) as r:
             d = json.load(r)
         out = json.loads(d["candidates"][0]["content"]["parts"][-1]["text"])
         if len(out) != len(links):
@@ -172,7 +172,7 @@ def xem(data: dict, hoi=hoi_gemini, nghi: float = NGHI, luu=lambda: None) -> dic
     """Fill in videos not watched yet. A batch that fails keeps «anh_bia» / «CHƯA XEM»; run again to continue."""
     import time
     todo = [v for k in data["kenh"].values() for v in k["video"] if v["xem"] != "video"]
-    dung_vi, loi, n = "", [], 0
+    dung_vi, loi, n, lien = "", [], 0, 0
     for i in range(0, len(todo), LO):
         lo, t = todo[i:i + LO], time.monotonic()
         try:
@@ -180,12 +180,17 @@ def xem(data: dict, hoi=hoi_gemini, nghi: float = NGHI, luu=lambda: None) -> dic
                 v.update(xem="video", mo_dau=r["mo_dau"], cach_dung=r["dung"], canh=r["canh"], chu=r["chu"], loi=r["loi"],
                          am=r["am"], ket=r["ket"])
                 n += 1
+            lien = 0
             luu()
         except HetMienPhi as e:
             dung_vi = str(e)[:700]
             break
         except RuntimeError as e:
             loi.append(f"{[v['link'][-11:] for v in lo]}: {e}")
+            lien += 1
+            if lien == 2:  # Google overloaded or down (seen 30/12, HTTP 503): do not burn the day's free requests
+                dung_vi = "2 lượt liền không có trả lời"
+                break
         if i + LO < len(todo):
             time.sleep(max(0.0, nghi - (time.monotonic() - t)))
     return {"da_xem": n, "con_lai": len(todo) - n, "dung_vi": dung_vi, "loi": loi}
