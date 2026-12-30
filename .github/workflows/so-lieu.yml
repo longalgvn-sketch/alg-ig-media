@@ -25,9 +25,11 @@ jobs:
       - name: Checkout (no third-party action)
         env:
           TOKEN: ${{ github.token }}
+          IN_MODE: ${{ inputs.mode }}
         run: |
           AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" repo
+          BR=main; if [ "$IN_MODE" = "hot" ]; then BR="$GITHUB_REF_NAME"; fi  # hot only reads, so a branch may try it
+          git -c http.extraHeader="Authorization: basic $AUTH" clone --quiet --depth 1 --branch "$BR" "https://github.com/$GITHUB_REPOSITORY.git" repo
       - name: Run
         working-directory: repo
         env:
