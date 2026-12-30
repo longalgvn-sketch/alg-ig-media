@@ -3,6 +3,7 @@
 xu hướng cho kênh ALG» + «xây kênh nào cũng tra theo chủ đề ngách đó»). Procedure: docs/XU_HUONG.md «Part B».
 
   python3 tools/video_hot.py tim         # GitHub Actions only (needs YT_* secrets): most viewed new short videos per niche
+  python3 tools/video_hot.py bia LOG DIR  # from that run's log: one picture sheet of cover images per niche (look, never commit)
   python3 tools/video_hot.py kiem FILE   # gate for noi_dung/xu_huong/video/<date>.json
   python3 tools/video_hot.py so_sanh     # our own posts: trial (queue key "thu_xu_huong") vs usual, per channel
 
@@ -29,8 +30,8 @@ API = "https://www.googleapis.com/youtube/v3"
 DAYS = 60        # «on the rise» = published in the last 60 days
 MAX_S = 180      # Shorts length limit
 XEM = ("video", "anh_bia", "khong")   # what was really looked at: the video itself, only its cover image, nothing
-FIELDS = ("link", "tieu_de", "xem", "mo_dau", "do_dai", "cach_dung")
-STATS = re.compile(r"\b(views?|likes?|viewCount|likeCount|luot_xem|lượt xem|lượt thích)\b", re.I)
+FIELDS = ("link", "xem", "mo_dau", "do_dai", "cach_dung")
+STATS = re.compile(r"viewCount|likeCount|luot_xem|\d[\d.,]*\s*(k|m|tr|triệu|nghìn)?\s*(views?|likes?|lượt xem|lượt thích)\b", re.I)
 
 
 def ngach(root: Path = ROOT) -> dict:
@@ -83,6 +84,42 @@ def run_tim(env, root: Path = ROOT, call=None) -> int:
             bad += 1
             print(f"HOT_LOI {kenh}: {str(e)[:200]}")
     return 1 if bad else 0
+
+
+def doc_log(text: str) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for m in re.finditer(r"(?:^|Z )HOT (\{.*\})\s*$", text, re.M):
+        v = json.loads(m[1])
+        out.setdefault(v["k"], []).append(v)
+    return out
+
+
+def bia(log: Path, out: Path) -> None:
+    import io
+    import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image, ImageDraw
+
+    def lay(v):
+        try:
+            with urllib.request.urlopen(f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg", timeout=20) as r:
+                return Image.open(io.BytesIO(r.read())).convert("RGB")
+        except OSError:
+            return None
+    out.mkdir(parents=True, exist_ok=True)
+    for k, vs in doc_log(log.read_text(encoding="utf-8")).items():
+        with ThreadPoolExecutor(8) as ex:
+            ims = list(ex.map(lay, vs))
+        sheet = Image.new("RGB", (8 * 245, -(-len(vs) // 8) * 205), "white")
+        d = ImageDraw.Draw(sheet)
+        for n, (v, im) in enumerate(zip(vs, ims)):
+            x, y = n % 8 * 245, n // 8 * 205
+            d.text((x + 3, y + 3), f"#{v['hang']}  {v['giay']} s", fill="black")
+            if im:
+                sheet.paste(im.resize((240, 180)), (x, y + 18))
+        sheet.save(out / f"{k}.jpg")
+        print(f"{k}: {len(vs)} videos, {sum(1 for i in ims if i)} covers -> {out / (k + '.jpg')}")
 
 
 def kiem(data: dict, cfg: dict) -> list[str]:
@@ -144,6 +181,9 @@ def main(argv=None, env=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["tim"]:
         return run_tim(os.environ if env is None else env)
+    if argv[:1] == ["bia"] and len(argv) == 3:
+        bia(Path(argv[1]), Path(argv[2]))
+        return 0
     if argv[:1] == ["kiem"] and len(argv) == 2:
         bad = kiem(json.loads(Path(argv[1]).read_text(encoding="utf-8")), ngach())
         print(json.dumps({"ok": not bad, "bad": bad}, ensure_ascii=False, indent=1))

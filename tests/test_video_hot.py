@@ -9,7 +9,7 @@ import tu_lam  # noqa: E402
 import video_hot  # noqa: E402
 
 CFG = {"ig": {"tim": ["a", "b"], "vung": "US", "ngon_ngu": "en", "so_video": 2}}
-V = {"link": "https://www.youtube.com/shorts/VdcPviYbBqs", "tieu_de": "t", "xem": "anh_bia", "mo_dau": "laser on plate",
+V = {"link": "https://www.youtube.com/shorts/VdcPviYbBqs", "xem": "anh_bia", "mo_dau": "laser on plate",
      "do_dai": "10-20 s", "cach_dung": "CHƯA XEM"}
 GOOD = {"ngay": "2027-01-01", "kenh": {"ig": {"video": [V, {**V, "link": "https://www.youtube.com/watch?v=jCtou-RHGA4"}],
                                               "rut_ra": ["x"], "thu": ["y"]}}}
@@ -38,7 +38,7 @@ def test_tim_sorts_drops_long_and_hides_numbers():
 def test_kiem():
     assert video_hot.kiem(GOOD, CFG) == []
     for change, word in (({"xem": "anh_bia", "cach_dung": "fast cuts"}, "not watched"), ({"link": "https://x.com/a"}, "bad link"),
-                         ({"mo_dau": ""}, "missing"), ({"tieu_de": "9 views"}, "numbers")):
+                         ({"mo_dau": ""}, "missing"), ({"mo_dau": "9 views"}, "numbers")):
         d = copy.deepcopy(GOOD)
         d["kenh"]["ig"]["video"][0].update(change)
         assert any(word in b for b in video_hot.kiem(d, CFG)), word
@@ -61,3 +61,13 @@ def test_so_sanh(tmp_path):
     assert r["thu"] == {"bai": 2, "giua": 150} and r["thuong"]["giua"] == 20 and r["ket_luan"] == "bài thử cao hơn"
     (q / "t2.json").unlink()
     assert "chưa đủ" in video_hot.so_sanh(tmp_path)["ig"]["ket_luan"]
+
+
+def test_doc_log():
+    log = '2026-12-30T00:54:12.1Z HOT {"k": "ig", "hang": 1, "id": "a"}\n2026Z noise HOT x\n2026Z HOT_LOI na: e\n2026Z HOT {"k": "na", "hang": 1, "id": "b"}\n'
+    assert {k: [v["id"] for v in x] for k, x in video_hot.doc_log(log).items()} == {"ig": ["a"], "na": ["b"]}
+
+
+def test_saved_notes_pass():
+    for p in (video_hot.ROOT / "noi_dung" / "xu_huong" / "video").glob("*.json"):
+        assert video_hot.kiem(json.loads(p.read_text(encoding="utf-8")), video_hot.ngach()) == [], p.name

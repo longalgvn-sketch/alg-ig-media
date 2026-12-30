@@ -33,3 +33,31 @@ Why Friday: `so-lieu.yml` writes last week's numbers Thursday night; `tu-lam.yml
 6. Branch `claude/xu-huong-<YYYYMMDD>`, commit, PR titled `xu-huong <date>: N new topics`. Data-only PR
    (noi_dung/ only). Merge it yourself once `check` is green, under anh's standing approval (16/12, AI merges its
    own checked PRs in alg-ig-media). If the merge is refused, leave the PR open: anh clicks Merge before Saturday 08:00 VN.
+
+# Part B: videos on the rise, per channel niche (anh 30/12)
+anh: «ok thêm bước tra video đang lên xu hướng cho kênh ALG», widened the same day: «bảo nó xây kênh nào cũng tra theo chủ đề
+ngách đó để làm cho lên xu hướng». Every channel in `noi_dung/xu_huong/ngach.json`, every Friday, free sources only.
+A test fails if a channel in `tu_lam.CHANNELS` has no niche there. Own budget: 20 minutes, no WebSearch needed.
+
+1. List: the newest `so-lieu` run (Thursday night) prints `HOT {...}` lines, 40 per niche, most viewed first, published in the
+   last 60 days, ≤180 s. No run in the last 24 h → `gh api -X POST .../actions/workflows/so-lieu.yml/dispatches -f ref=main
+   -f 'inputs[mode]=hot'`, wait a minute. Save its log to a scratch file outside the repo.
+2. `python3 tools/video_hot.py bia LOG DIR`, open each sheet, keep about 20 per channel that are really on topic. Fewer on topic
+   → say why in `thieu`; if that happens twice, fix the search words in ngach.json.
+3. Write `noi_dung/xu_huong/video/<YYYY-MM-DD>.json` (shape: the newest file there). Per video: link, what the opening/cover
+   shows in your own words, length range, `xem`. `rut_ra` = what they share, with counts. **Say only what you saw:** a cover image does
+   not show editing, so `xem: anh_bia` goes with `cach_dung: "CHƯA XEM"`. Use `xem: video` only after watching the video itself.
+4. `thu`: ALG = 1–2 trial ideas; other channels at most 1, or the reason for none. An idea copies the way of telling, never footage,
+   words, logos or faces. Keep each channel's own rules (`never` in tu_lam, no Claude name, Giường Sắt = one hotel bed only).
+5. `python3 tools/video_hot.py kiem FILE` must pass. It goes in the same Friday PR.
+6. The trial videos themselves are made in the weekly post plan, not in this run: tell QS TỔNG 2 before rendering starts, and
+   anh approves each post before it goes out. The queue item gets `"thu_xu_huong": "<the one thing copied>"`.
+7. Compare: `python3 tools/video_hot.py so_sanh` (our own posts, trial vs usual, after 3 days). It says «chưa đủ bài» until a channel has
+   2 trial and 3 usual posts. Beside it put the number of drawings/requests per channel from #2105 (counted by QS_TONG_1; not
+   given = «chưa đo»). Requests decide, views only help explain (anh 26/12: views do not count, jobs sent do).
+
+Limits set by YouTube (read 30/12/2026): terms of service forbid automated access (no yt-dlp, no page scraping here); API policy
+III.E.4 forbids keeping other channels' view numbers over 30 days and making new metrics from them. So the tool sorts by views but never
+prints or saves them. Most views can be bought with ads: treat a brand's polished film with care.
+https://www.youtube.com/t/terms · https://developers.google.com/youtube/terms/developer-policies
+Other platforms: TikTok Creative Center is blocked in the cloud network, Instagram search needs a login. Not covered.
