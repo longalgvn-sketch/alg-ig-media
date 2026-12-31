@@ -102,3 +102,15 @@ def test_xem_gives_up_after_two_failures_in_a_row(monkeypatch):
         raise RuntimeError("HTTP 503")
     r = video_hot.xem(d, hoi, nghi=0)
     assert len(asked) == 2 and r["con_lai"] == 4 and r["dung_vi"]
+
+
+def test_xem_takes_channels_in_turn(monkeypatch):
+    monkeypatch.setattr(video_hot, "LO", 3)
+    d = {"kenh": {k: {"video": [{**V, "link": k + str(i)} for i in range(n)]} for k, n in (("a", 3), ("b", 1), ("c", 2))}}
+    asked = []
+
+    def hoi(links):
+        asked.extend(links)
+        raise video_hot.HetMienPhi("429")
+    video_hot.xem(d, hoi, nghi=0)
+    assert asked == ["a0", "b0", "c0"]
