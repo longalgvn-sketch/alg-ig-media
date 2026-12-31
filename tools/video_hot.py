@@ -171,7 +171,10 @@ def hoi_gemini(links: list[str]) -> list[dict]:
 def xem(data: dict, hoi=hoi_gemini, nghi: float = NGHI, luu=lambda: None) -> dict:
     """Fill in videos not watched yet. A batch that fails keeps «anh_bia» / «CHƯA XEM»; run again to continue."""
     import time
-    todo = [v for k in data["kenh"].values() for v in k["video"] if v["xem"] != "video"]
+    from itertools import zip_longest
+    # one video from each channel in turn: when Google stops early, no channel is left with nothing (Ná got 0 on 31/12)
+    rows = zip_longest(*([v for v in k["video"] if v["xem"] != "video"] for k in data["kenh"].values()))
+    todo = [v for row in rows for v in row if v]
     dung_vi, loi, n, lien = "", [], 0, 0
     for i in range(0, len(todo), LO):
         lo, t = todo[i:i + LO], time.monotonic()

@@ -1,6 +1,6 @@
 {
  "ngay": "2026-12-30",
- "nguon": "YouTube Data API search (so-lieu run 52649813054), sorted by views, published in the last 60 days; covers looked at by eye; videos marked «video» were watched by Google's Gemini (free tier), the other 47 are not watched yet (Google was overloaded on 30/12 afternoon, HTTP 503)",
+ "nguon": "YouTube Data API search (so-lieu run 52649813054), sorted by views, published in the last 60 days; covers looked at by eye; videos marked «video» were watched by Google's Gemini (free tier), the other 37 were not watched (Google overloaded on 30 and 31/12)",
  "kenh": {
   "ig": {
    "video": [
@@ -453,23 +453,33 @@
     },
     {
      "link": "https://www.youtube.com/shorts/v0ka10T5fok",
-     "xem": "anh_bia",
-     "mo_dau": "hotel bed, big title about a secret",
+     "xem": "video",
+     "mo_dau": "Giường khách sạn phủ ga gối trắng bên cửa sổ có rèm và ánh nắng chiếu vào.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Video dọc ghép cảnh tĩnh và động, chuyển cảnh dứt khoát, phụ đề nổi bật.",
+     "canh": 4,
+     "chu": "few",
+     "loi": "voice_over",
+     "am": "Giọng đọc nam và nhạc nền nhẹ nhàng",
+     "ket": "Giường khách sạn màu trắng gọn gàng nhìn ra cửa sổ hoàng hôn thành phố."
     },
     {
      "link": "https://www.youtube.com/shorts/shzNPZngAq8",
-     "xem": "anh_bia",
-     "mo_dau": "man talks to the camera, annoyed face",
+     "xem": "video",
+     "mo_dau": "Bàn tay chỉ vào chiếc ga trải giường màu xám nhăn nheo trên nệm.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Quay cầm tay góc nhìn thứ nhất kết hợp góc trực diện, cắt ghép nhanh liên tục.",
+     "canh": 28,
+     "chu": "most",
+     "loi": "person_on_camera",
+     "am": "Giọng nam nói trực tiếp và nhạc nền",
+     "ket": "Bàn tay chỉ bộ dây kẹp ga giường cùng khung chữ tìm kiếm."
     }
    ],
    "rut_ra": [
-    "13 of 20 watched. 9 of 13 are only one or two shots; one shot walking round or folding out the bed is enough.",
-    "11 of 13 start with the bed or its frame already in view, no title card first.",
-    "4 of 13 end on a person standing by or sitting on the finished bed with a smile or thumbs up; one steps onto the frame to test it.",
+    "15 of 20 watched. 9 of 15 are only one or two shots; one shot walking round or folding out the bed is enough.",
+    "12 of 15 start with the bed or its frame already in view, no title card first.",
+    "4 of 15 end on a person standing by or sitting on the finished bed with a smile or thumbs up; one steps onto the frame to test it.",
     "Most are folding, bunk or floor-hugging beds. We sell one hotel bed, so only the way of telling is useful."
    ],
    "thu": [
@@ -480,59 +490,99 @@
    "video": [
     {
      "link": "https://www.youtube.com/shorts/HA2WxGSSVfA",
-     "xem": "anh_bia",
-     "mo_dau": "house plan with big title: connect AI to CAD",
+     "xem": "video",
+     "mo_dau": "Màn hình hiển thị tiêu đề hướng dẫn kết nối MCP AutoCAD bên cạnh bản vẽ mặt bằng nhà.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Quay màn hình máy tính hướng dẫn từng bước, cắt chuyển cảnh nhanh, chèn phụ đề chi tiết.",
+     "canh": 24,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Giọng nữ lồng tiếng thuyết minh rõ ràng",
+     "ket": "Màn hình kết thúc kêu gọi chia sẻ và truy cập website xây dựng."
     },
     {
      "link": "https://www.youtube.com/shorts/8IgZ-ZMiOus",
-     "xem": "anh_bia",
-     "mo_dau": "CAD screen with a part, two tool names",
+     "xem": "video",
+     "mo_dau": "Màn hình chia đôi hiển thị phần mềm SolidWorks bên trên và ứng dụng Claude AI bên dưới.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Quay màn hình giao diện SolidWorks và Claude, cắt ghép phóng to chi tiết thiết kế.",
+     "canh": 4,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Giọng nam thuyết minh tiếng Anh",
+     "ket": "Chi tiết lỗ ren của trục cơ khí trên phần mềm SolidWorks."
     },
     {
      "link": "https://www.youtube.com/shorts/XN4IZd5NTAo",
-     "xem": "anh_bia",
-     "mo_dau": "machine picture, title «10 things», list of uses",
+     "xem": "video",
+     "mo_dau": "Hình ảnh máy phay CNC 3D cùng tiêu đề tiếng Thổ Nhĩ Kỳ về trí tuệ nhân tạo.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Đồ họa chuyển động dạng slide thuyết trình hoạt họa, chia mười mục nội dung rõ ràng.",
+     "canh": 13,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Giọng nam thuyết minh tiếng Thổ Nhĩ Kỳ",
+     "ket": "Kêu gọi đăng ký kênh YouTube Dankin Bozkurt trên nền mô hình 3D."
     },
     {
      "link": "https://www.youtube.com/shorts/1dJiSErjOzk",
-     "xem": "anh_bia",
-     "mo_dau": "white title card of an office tool",
+     "xem": "video",
+     "mo_dau": "A man in a suit with alert icons transitioning to a circular enterprise tool diagram.",
      "do_dai": "121-180 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Animated 2D motion graphics combined with screencasts of enterprise software interface and dynamic transitions.",
+     "canh": 29,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "upbeat corporate synth music and voiceover",
+     "ket": "A 1Office logo and orange demo registration button on a clean white background."
     },
     {
      "link": "https://www.youtube.com/shorts/2mOZN1nSgUQ",
-     "xem": "anh_bia",
-     "mo_dau": "CAD assembly with a big title",
+     "xem": "video",
+     "mo_dau": "A CAD assembly model of a differential gear system displayed next to a chatbot interface.",
      "do_dai": "16-30 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Fast-paced montage of CAD modeling screencasts with rapid cuts displaying component creation and assembly.",
+     "canh": 22,
+     "chu": "most",
+     "loi": "none",
+     "am": "electronic upbeat synth music",
+     "ket": "A complete mechanical differential gear assembly model rotating on screen with CAD chat panel."
     },
     {
      "link": "https://www.youtube.com/shorts/nMIKUKSLILQ",
-     "xem": "anh_bia",
-     "mo_dau": "metal bracket, short title «AI to CAD»",
+     "xem": "video",
+     "mo_dau": "CAD drawing sketches on a white canvas transitioning into 3D industrial part modeling.",
      "do_dai": "≤15 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Short-form vertical screencast displaying 3D CAD modeling with quick cuts and bold subtitles.",
+     "canh": 6,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "calm lo-fi background music with voiceover",
+     "ket": "A metallic bracket model showing hole details, transitioning to a dark screen."
     },
     {
      "link": "https://www.youtube.com/shorts/F3hEPrkYtYY",
-     "xem": "anh_bia",
-     "mo_dau": "speaker clip under a one-line quote",
+     "xem": "video",
+     "mo_dau": "Two men seated in a studio discussion with headline text overlayed above.",
      "do_dai": "61-120 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical split interview video alternating between two-shot and close-ups, ending with an animated call-to-action outro.",
+     "canh": 9,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Vietnamese voiceover dubbing English interview",
+     "ket": "A social media profile card with a button changing to show followed status."
     },
     {
      "link": "https://www.youtube.com/shorts/MOhUBxoWPX8",
-     "xem": "anh_bia",
-     "mo_dau": "robot drawing, 4-word title",
+     "xem": "video",
+     "mo_dau": "An animated robot mascot above a screen displaying Google logo against a dark background.",
      "do_dai": "31-60 s",
-     "cach_dung": "CHƯA XEM"
+     "cach_dung": "Vertical 2D motion graphics presentation with smooth transitions, animated UI cards, and dynamic subtitle overlays.",
+     "canh": 11,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "fast-paced narration with electronic background beat",
+     "ket": "A profile follow card and installation code block on a radiant background."
     },
     {
      "link": "https://www.youtube.com/shorts/Q51s15AJtsI",
@@ -620,9 +670,9 @@
     }
    ],
    "rut_ra": [
+    "8 of 20 watched. All 8 have words on screen most of the time and 7 of 8 have a voice-over: the opposite of the metal videos.",
+    "4 of 8 show drawing software at work; the short ones (30 s or less) start on the part or the sketch and end on the finished 3D part.",
     "16 of 20 covers carry a short title of 2-7 words.",
-    "11 of 20 show a CAD screen, a part or a drawing.",
-    "13 of 20 are 62 s or shorter.",
     "Many covers name an AI brand; ours never may."
    ],
    "thu": [
