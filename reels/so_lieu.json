@@ -1,10 +1,10 @@
 {
  "diem_loai": {
   "ig": {
-   "cost": 467.0
+   "cost": 480.0
   },
   "khac": {
-   "khac": 78.5
+   "khac": 377.1
   }
  },
  "nguoi_theo_doi": {
@@ -14,6 +14,11 @@
    "zernio:linkedin:6b24ba3db86b6f37c8cd4513": 0
   },
   "2026-12-25": {
+   "youtube:alg": 0,
+   "zernio:facebook:6b24b2e8b3fab7293d031e2c": 0,
+   "zernio:linkedin:6b24ba3db86b6f37c8cd4513": 2
+  },
+  "2027-01-01": {
    "youtube:alg": 0,
    "zernio:facebook:6b24b2e8b3fab7293d031e2c": 0,
    "zernio:linkedin:6b24ba3db86b6f37c8cd4513": 2
@@ -56,27 +61,27 @@
   },
   "20261219-rope-sofa": {
    "date": "2026-12-18",
-   "diem": 173.0,
+   "diem": 182.0,
    "kenh": "khac",
    "loai": "khac",
    "so": {
     "buffer:instagram": {
-     "metrics.averageTimeWatched": 4.39,
+     "metrics.averageTimeWatched": 4.41,
      "metrics.comments": 0,
-     "metrics.engagementRate": 5.13,
-     "metrics.reach": 156,
+     "metrics.engagementRate": 4.94,
+     "metrics.reach": 162,
      "metrics.reactions": 4,
      "metrics.saves": 4,
      "metrics.shares": 0,
-     "metrics.totalTimeWatched": 11.87,
-     "metrics.views": 173
+     "metrics.totalTimeWatched": 12.43,
+     "metrics.views": 182
     }
    },
    "topic": ""
   },
   "20261220-cost-drivers": {
    "date": "2026-12-20",
-   "diem": 467.0,
+   "diem": 480.0,
    "kenh": "ig",
    "loai": "cost",
    "so": {
@@ -84,21 +89,21 @@
      "metrics.clicks": 0,
      "metrics.comments": 0,
      "metrics.engagementRate": 0,
-     "metrics.impressions": 211,
-     "metrics.reach": 203,
+     "metrics.impressions": 214,
+     "metrics.reach": 204,
      "metrics.reactions": 0,
      "metrics.shares": 0
     },
     "buffer:instagram": {
-     "metrics.averageTimeWatched": 3,
+     "metrics.averageTimeWatched": 3.13,
      "metrics.comments": 0,
-     "metrics.engagementRate": 1.56,
-     "metrics.reach": 128,
+     "metrics.engagementRate": 1.5,
+     "metrics.reach": 133,
      "metrics.reactions": 0,
      "metrics.saves": 2,
      "metrics.shares": 0,
-     "metrics.totalTimeWatched": 6.39,
-     "metrics.views": 142
+     "metrics.totalTimeWatched": 6.93,
+     "metrics.views": 147
     },
     "buffer:threads": {
      "metrics.comments": 0,
@@ -110,13 +115,13 @@
      "metrics.views": 3
     },
     "buffer:tiktok": {
-     "metrics.averageTimeWatched": 2.9,
+     "metrics.averageTimeWatched": 2.11,
      "metrics.comments": 0,
      "metrics.engagementRate": 2.17,
      "metrics.reach": 92,
      "metrics.reactions": 2,
      "metrics.shares": 0,
-     "metrics.totalTimeWatched": 6.08,
+     "metrics.totalTimeWatched": 4.43,
      "metrics.views": 92
     },
     "youtube": {
@@ -125,6 +130,44 @@
      "favoriteCount": 0,
      "likeCount": 0,
      "viewCount": 19
+    },
+    "zernio:linkedin": {
+     "analytics.clicks": 0,
+     "analytics.comments": 0,
+     "analytics.completionRate": 0,
+     "analytics.engagementRate": 20,
+     "analytics.follows": 0,
+     "analytics.igReelsAvgWatchTime": 0,
+     "analytics.igReelsVideoViewTotalTime": 0,
+     "analytics.impressions": 5,
+     "analytics.likes": 1,
+     "analytics.profileViews": 0,
+     "analytics.reach": 5,
+     "analytics.reelsSkipRate": 0,
+     "analytics.replays": 0,
+     "analytics.reposts": 0,
+     "analytics.saves": 0,
+     "analytics.shares": 0,
+     "analytics.views": 0,
+     "analytics.websiteClicks": 0,
+     "platformAnalytics.0.analytics.clicks": 0,
+     "platformAnalytics.0.analytics.comments": 0,
+     "platformAnalytics.0.analytics.completionRate": 0,
+     "platformAnalytics.0.analytics.engagementRate": 20,
+     "platformAnalytics.0.analytics.follows": 0,
+     "platformAnalytics.0.analytics.igReelsAvgWatchTime": 0,
+     "platformAnalytics.0.analytics.igReelsVideoViewTotalTime": 0,
+     "platformAnalytics.0.analytics.impressions": 5,
+     "platformAnalytics.0.analytics.likes": 1,
+     "platformAnalytics.0.analytics.profileViews": 0,
+     "platformAnalytics.0.analytics.reach": 5,
+     "platformAnalytics.0.analytics.reelsSkipRate": 0,
+     "platformAnalytics.0.analytics.replays": 0,
+     "platformAnalytics.0.analytics.reposts": 0,
+     "platformAnalytics.0.analytics.saves": 0,
+     "platformAnalytics.0.analytics.shares": 0,
+     "platformAnalytics.0.analytics.views": 0,
+     "platformAnalytics.0.analytics.websiteClicks": 0
     }
    },
    "topic": "cost-drivers"
@@ -225,7 +268,240 @@
     }
    },
    "topic": ""
+  },
+  "20261227-cat-cabinet-r03-en": {
+   "date": "2026-12-27",
+   "diem": 1998.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "buffer:facebook": {
+     "metrics.clicks": 0,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.impressions": 201,
+     "metrics.reach": 177,
+     "metrics.reactions": 0,
+     "metrics.shares": 0
+    },
+    "buffer:instagram": {
+     "metrics.averageTimeWatched": 6.71,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 2.57,
+     "metrics.reach": 1360,
+     "metrics.reactions": 14,
+     "metrics.saves": 16,
+     "metrics.shares": 5,
+     "metrics.totalTimeWatched": 156.25,
+     "metrics.views": 1677
+    },
+    "buffer:threads": {
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.quotes": 0,
+     "metrics.reactions": 0,
+     "metrics.reposts": 0,
+     "metrics.shares": 0,
+     "metrics.views": 17
+    },
+    "buffer:tiktok": {
+     "metrics.averageTimeWatched": 4.95,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 4.04,
+     "metrics.reach": 98,
+     "metrics.reactions": 4,
+     "metrics.shares": 0,
+     "metrics.totalTimeWatched": 9.9,
+     "metrics.views": 99
+    },
+    "youtube": {
+     "commentCount": 0,
+     "dislikeCount": 0,
+     "favoriteCount": 0,
+     "likeCount": 0,
+     "viewCount": 3
+    },
+    "zernio:linkedin": {
+     "analytics.clicks": 0,
+     "analytics.comments": 0,
+     "analytics.completionRate": 0,
+     "analytics.engagementRate": 0,
+     "analytics.follows": 0,
+     "analytics.igReelsAvgWatchTime": 0,
+     "analytics.igReelsVideoViewTotalTime": 0,
+     "analytics.impressions": 1,
+     "analytics.likes": 0,
+     "analytics.profileViews": 0,
+     "analytics.reach": 1,
+     "analytics.reelsSkipRate": 0,
+     "analytics.replays": 0,
+     "analytics.reposts": 0,
+     "analytics.saves": 0,
+     "analytics.shares": 0,
+     "analytics.views": 1,
+     "analytics.websiteClicks": 0,
+     "platformAnalytics.0.analytics.clicks": 0,
+     "platformAnalytics.0.analytics.comments": 0,
+     "platformAnalytics.0.analytics.completionRate": 0,
+     "platformAnalytics.0.analytics.engagementRate": 0,
+     "platformAnalytics.0.analytics.follows": 0,
+     "platformAnalytics.0.analytics.igReelsAvgWatchTime": 0,
+     "platformAnalytics.0.analytics.igReelsVideoViewTotalTime": 0,
+     "platformAnalytics.0.analytics.impressions": 1,
+     "platformAnalytics.0.analytics.likes": 0,
+     "platformAnalytics.0.analytics.profileViews": 0,
+     "platformAnalytics.0.analytics.reach": 1,
+     "platformAnalytics.0.analytics.reelsSkipRate": 0,
+     "platformAnalytics.0.analytics.replays": 0,
+     "platformAnalytics.0.analytics.reposts": 0,
+     "platformAnalytics.0.analytics.saves": 0,
+     "platformAnalytics.0.analytics.shares": 0,
+     "platformAnalytics.0.analytics.views": 1,
+     "platformAnalytics.0.analytics.websiteClicks": 0
+    }
+   },
+   "topic": ""
+  },
+  "20261228-r06-ai-3d-en": {
+   "date": "2026-12-28",
+   "diem": 319.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "buffer:facebook": {
+     "metrics.clicks": 0,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.impressions": 0,
+     "metrics.reach": 0,
+     "metrics.reactions": 0,
+     "metrics.shares": 0
+    },
+    "buffer:instagram": {
+     "metrics.averageTimeWatched": 4.18,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 2.19,
+     "metrics.reach": 137,
+     "metrics.reactions": 0,
+     "metrics.saves": 1,
+     "metrics.shares": 2,
+     "metrics.totalTimeWatched": 9.82,
+     "metrics.views": 157
+    },
+    "buffer:threads": {
+     "metrics.comments": 0,
+     "metrics.engagementRate": 0,
+     "metrics.quotes": 0,
+     "metrics.reactions": 0,
+     "metrics.reposts": 0,
+     "metrics.shares": 0,
+     "metrics.views": 5
+    },
+    "buffer:tiktok": {
+     "metrics.averageTimeWatched": 5.31,
+     "metrics.comments": 0,
+     "metrics.engagementRate": 1.04,
+     "metrics.reach": 96,
+     "metrics.reactions": 1,
+     "metrics.shares": 0,
+     "metrics.totalTimeWatched": 11.75,
+     "metrics.views": 96
+    },
+    "youtube": {
+     "commentCount": 0,
+     "dislikeCount": 0,
+     "favoriteCount": 0,
+     "likeCount": 1,
+     "viewCount": 61
+    },
+    "zernio:linkedin": {
+     "analytics.clicks": 0,
+     "analytics.comments": 0,
+     "analytics.completionRate": 0,
+     "analytics.engagementRate": 0,
+     "analytics.follows": 0,
+     "analytics.igReelsAvgWatchTime": 0,
+     "analytics.igReelsVideoViewTotalTime": 0,
+     "analytics.impressions": 0,
+     "analytics.likes": 0,
+     "analytics.profileViews": 0,
+     "analytics.reach": 0,
+     "analytics.reelsSkipRate": 0,
+     "analytics.replays": 0,
+     "analytics.reposts": 0,
+     "analytics.saves": 0,
+     "analytics.shares": 0,
+     "analytics.views": 0,
+     "analytics.websiteClicks": 0,
+     "platformAnalytics.0.analytics.clicks": 0,
+     "platformAnalytics.0.analytics.comments": 0,
+     "platformAnalytics.0.analytics.completionRate": 0,
+     "platformAnalytics.0.analytics.engagementRate": 0,
+     "platformAnalytics.0.analytics.follows": 0,
+     "platformAnalytics.0.analytics.igReelsAvgWatchTime": 0,
+     "platformAnalytics.0.analytics.igReelsVideoViewTotalTime": 0,
+     "platformAnalytics.0.analytics.impressions": 0,
+     "platformAnalytics.0.analytics.likes": 0,
+     "platformAnalytics.0.analytics.profileViews": 0,
+     "platformAnalytics.0.analytics.reach": 0,
+     "platformAnalytics.0.analytics.reelsSkipRate": 0,
+     "platformAnalytics.0.analytics.replays": 0,
+     "platformAnalytics.0.analytics.reposts": 0,
+     "platformAnalytics.0.analytics.saves": 0,
+     "platformAnalytics.0.analytics.shares": 0,
+     "platformAnalytics.0.analytics.views": 0,
+     "platformAnalytics.0.analytics.websiteClicks": 0
+    }
+   },
+   "topic": ""
+  },
+  "20261229-r06-ai-3d-vi": {
+   "date": "2026-12-29",
+   "diem": 0.0,
+   "kenh": "khac",
+   "loai": "khac",
+   "so": {
+    "zernio:facebook": {
+     "analytics.clicks": 0,
+     "analytics.comments": 0,
+     "analytics.completionRate": 0,
+     "analytics.engagementRate": 0,
+     "analytics.follows": 0,
+     "analytics.igReelsAvgWatchTime": 0,
+     "analytics.igReelsVideoViewTotalTime": 0,
+     "analytics.impressions": 0,
+     "analytics.likes": 0,
+     "analytics.profileViews": 0,
+     "analytics.reach": 0,
+     "analytics.reelsSkipRate": 0,
+     "analytics.replays": 0,
+     "analytics.reposts": 0,
+     "analytics.saves": 0,
+     "analytics.shares": 0,
+     "analytics.views": 0,
+     "analytics.websiteClicks": 0,
+     "platformAnalytics.0.analytics.clicks": 0,
+     "platformAnalytics.0.analytics.comments": 0,
+     "platformAnalytics.0.analytics.completionRate": 0,
+     "platformAnalytics.0.analytics.engagementRate": 0,
+     "platformAnalytics.0.analytics.follows": 0,
+     "platformAnalytics.0.analytics.igReelsAvgWatchTime": 0,
+     "platformAnalytics.0.analytics.igReelsVideoViewTotalTime": 0,
+     "platformAnalytics.0.analytics.impressions": 0,
+     "platformAnalytics.0.analytics.likes": 0,
+     "platformAnalytics.0.analytics.profileViews": 0,
+     "platformAnalytics.0.analytics.reach": 0,
+     "platformAnalytics.0.analytics.reelsSkipRate": 0,
+     "platformAnalytics.0.analytics.replays": 0,
+     "platformAnalytics.0.analytics.reposts": 0,
+     "platformAnalytics.0.analytics.saves": 0,
+     "platformAnalytics.0.analytics.shares": 0,
+     "platformAnalytics.0.analytics.views": 0,
+     "platformAnalytics.0.analytics.websiteClicks": 0
+    }
+   },
+   "topic": ""
   }
  },
- "updated": "2026-12-25"
+ "updated": "2027-01-01"
 }
