@@ -569,5 +569,186 @@
     "#vietnammanufacturing"
    ]
   }
+ },
+ {
+  "id": "coat-hole-allowance",
+  "loai": "dfm_rule",
+  "seconds_per_slide": 5.5,
+  "source": "https://www.protocase.com/resources/tolerances/finishes.php",
+  "xu_huong": {
+   "ngay": "2027-01-01",
+   "tin_hieu": "Shops still publish coating allowance guides for buyers: https://www.protocase.com/resources/tolerances/finishes.php"
+  },
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Powder coated parts",
+    "big": "Will the pin still fit?",
+    "text": "Coating makes holes small",
+    "say": "Powder coat adds thickness, so a coated hole ends up smaller."
+   },
+   {
+    "draw": "list",
+    "title": "One shop's numbers",
+    "items": [
+     "Coating: 0.003 in per side",
+     "Hole wanted: 1 in",
+     "Hole drawn: 1.006 in"
+    ],
+    "text": "Draw the hole bigger",
+    "say": "One fabricator allows three thousandths of an inch on each side."
+   },
+   {
+    "draw": "list",
+    "title": "On your drawing",
+    "items": [
+     "Say which faces are coated",
+     "Say: size before or after coat"
+    ],
+    "text": "Before or after coating?",
+    "say": "Write if the hole size is before or after coating."
+   },
+   {
+    "draw": "big",
+    "title": "Ask first",
+    "big": "Ask your shop its coating thickness",
+    "text": "Every shop differs",
+    "say": "Ask your shop for its own coating thickness."
+   }
+  ],
+  "caption": {
+   "hook": "Powder coat makes holes smaller 🎯",
+   "body": "A coated hole loses a little on each side. One fabricator's guide allows 0.003 in per side, so a 1 in hole is drawn at 1.006 in. Write on the drawing if the size is before or after coating, and ask your shop for its own number.",
+   "share_who": "designs powder coated parts",
+   "hashtags": [
+    "#sheetmetal",
+    "#powdercoating",
+    "#dfm",
+    "#metalfabrication",
+    "#engineering"
+   ]
+  },
+  "hold": true
+ },
+ {
+  "id": "coat-masking-callout",
+  "loai": "dfm_rule",
+  "seconds_per_slide": 5.5,
+  "source": "https://www.protocase.com/products/finishes/masking",
+  "xu_huong": {
+   "ngay": "2027-01-01",
+   "tin_hieu": "Masked threads and re-tapping keep coming up in finishing guides: https://www.pcimag.com/articles/107459-powder-coating-masking-fundamentals"
+  },
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Before powder coat",
+    "big": "What must stay bare?",
+    "text": "Not every face is coated",
+    "say": "Before powder coating, decide which areas must stay bare metal."
+   },
+   {
+    "draw": "list",
+    "title": "Often masked",
+    "items": [
+     "Threads",
+     "Mating faces",
+     "Ground contact areas"
+    ],
+    "text": "Threads, fits, grounding",
+    "say": "Threads, mating faces and grounding areas are often masked."
+   },
+   {
+    "draw": "big",
+    "title": "Why",
+    "big": "Powder coat does not conduct",
+    "text": "Grounding needs bare metal",
+    "say": "Powder coat does not conduct, so a ground contact needs bare metal."
+   },
+   {
+    "draw": "list",
+    "title": "On your drawing",
+    "items": [
+     "Mark each masked area",
+     "Give its size",
+     "Say why it stays bare"
+    ],
+    "text": "Mark it on the drawing",
+    "say": "Mark each masked area on the drawing, with its size and the reason."
+   }
+  ],
+  "caption": {
+   "hook": "Powder coating? Mark what stays bare ✍️",
+   "body": "Threads, mating faces and grounding areas are often masked before coating, because powder coat adds thickness and does not conduct. Mark each area on the drawing, give its size, and say why it stays bare.",
+   "share_who": "sends parts out for powder coating",
+   "hashtags": [
+    "#sheetmetal",
+    "#powdercoating",
+    "#dfm",
+    "#metalfabrication",
+    "#engineering"
+   ]
+  },
+  "hold": true
+ },
+ {
+  "id": "us-steel-melt-pour",
+  "loai": "rfq",
+  "seconds_per_slide": 5.5,
+  "source": "https://www.cbp.gov/trade/programs-administration/entry-summary/232-tariffs-aluminum-and-steel-faqs",
+  "xu_huong": {
+   "ngay": "2027-01-01",
+   "tin_hieu": "US importers of steel articles ask how to report melt and pour (CBP FAQ, updated 17 Nov 2026): https://www.cbp.gov/trade/programs-administration/entry-summary/232-tariffs-aluminum-and-steel-faqs"
+  },
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Importing steel parts to the US",
+    "big": "Where was the steel melted?",
+    "text": "A question to ask early",
+    "say": "Importing steel parts into the US? Ask where the steel was melted."
+   },
+   {
+    "draw": "list",
+    "title": "What US customs may ask",
+    "items": [
+     "Country of melt and pour",
+     "For many steel derivative parts"
+    ],
+    "text": "Melt and pour country",
+    "say": "US entries of many steel products must name the melt and pour country."
+   },
+   {
+    "draw": "list",
+    "title": "Ask your supplier",
+    "items": [
+     "Which mill made the steel?",
+     "Which country melted it?",
+     "Is it on the mill paper?"
+    ],
+    "text": "Ask before you order",
+    "say": "Ask your supplier which mill and which country, before you order."
+   },
+   {
+    "draw": "big",
+    "title": "Then check",
+    "big": "Confirm with your customs broker",
+    "text": "Your broker decides",
+    "say": "Rules change, so confirm your case with your customs broker."
+   }
+  ],
+  "caption": {
+   "hook": "Buying steel parts for the US? Ask this early 🧾",
+   "body": "For many steel derivative articles, the US entry must report the country where the steel was melted and poured. Ask your supplier for the mill and the country before you order, and confirm your case with your customs broker.",
+   "share_who": "imports steel parts into the US",
+   "hashtags": [
+    "#sheetmetal",
+    "#steel",
+    "#sourcing",
+    "#metalfabrication",
+    "#import"
+   ]
+  },
+  "hold": true
  }
 ]
