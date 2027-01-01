@@ -48,11 +48,13 @@ A test fails if a channel in `tu_lam.CHANNELS` has no niche there. Own budget: 2
    shows in your own words, length range, `xem`. `rut_ra` = what they share, with counts. **Say only what you saw:** a cover image does
    not show editing, so `xem: anh_bia` goes with `cach_dung: "CHƯA XEM"`. Use `xem: video` only after watching the video itself.
    Then `python3 tools/video_hot.py xem FILE`: Google's Gemini watches the links (anh 30/12: «Cho dùng, chỉ khi miễn phí») and fills
-   opening, shots, words, speech, sound, ending. About 8 minutes for 80 videos (16 of the 20 free requests a day), run it in the background. Quota refused → it stops
+   opening, shots, words, speech, sound, ending, and `kieu` = how the picture was made (real camera, 3D, text graphics, screen recording...;
+   Gemini's judgement, not proof). About 8 minutes for 80 videos (16 of the 20 free requests a day), run it in the background. Quota refused → it stops
    by itself, also after 2 failures in a row (Google busy; try once more an hour later): keep what it has, the rest stays «CHƯA XEM», never switch to a paid tier, another key or another model. If a refusal
    no longer says «Free Tier», stop using it and tell anh. Public YouTube links only, never our own files.
    Checked 30/12 on 6 videos measured by eye on 25/12: openings 6 of 6, shot counts 5 of 5; it counts a brand's logo as words.
-4. `thu`: ALG = 1–2 trial ideas; other channels at most 1, or the reason for none. An idea copies the way of telling, never footage,
+4. `thu`: ALG = 1–2 trial ideas; other channels at most 1, or the reason for none. Prefer ideas from videos whose `kieu` we can make
+   without new footage (`render_3d`, `text_graphics`); a `live_action` idea needs clips already in VIDEO_THO. An idea copies the way of telling, never footage,
    words, logos or faces. Keep each channel's own rules (`never` in tu_lam, no Claude name, Giường Sắt = one hotel bed only).
 5. `python3 tools/video_hot.py kiem FILE` must pass. It goes in the same Friday PR.
 6. The trial videos themselves are made in the weekly post plan, not in this run: tell QS TỔNG 2 before rendering starts, and
