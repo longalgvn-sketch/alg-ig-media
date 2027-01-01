@@ -313,5 +313,119 @@
    ]
   },
   "loai": "chon_mua"
+ },
+ {
+  "id": "gs-kiem-tra-moi-han",
+  "loai": "chon_mua",
+  "seconds_per_slide": 5.5,
+  "source": "https://baohatinh.vn/cach-chon-mua-giuong-sat-chat-luong-ben-bi-post265199.html",
+  "xu_huong": {
+   "ngay": "2027-01-01",
+   "tin_hieu": "Bài tư vấn mua giường sắt nhắc kiểm tra mối hàn, ốc vít, lớp sơn: https://baohatinh.vn/cach-chon-mua-giuong-sat-chat-luong-ben-bi-post265199.html"
+  },
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Giường sắt khách sạn",
+    "big": "Nhận giường: kiểm tra gì?",
+    "text": "Xem kỹ trước khi nhận",
+    "say": "Nhận giường sắt cho khách sạn, kiểm tra gì trước?"
+   },
+   {
+    "draw": "list",
+    "title": "Mối nối",
+    "items": [
+     "Mối hàn liền, chặt",
+     "Ốc vít đủ và chắc"
+    ],
+    "text": "Mối hàn và ốc vít",
+    "say": "Xem kỹ mối hàn và ốc vít, để giường không kêu cót két."
+   },
+   {
+    "draw": "list",
+    "title": "Lớp sơn",
+    "items": [
+     "Sơn phủ kín khung",
+     "Bám chắc, không bong"
+    ],
+    "text": "Lớp sơn chống gỉ",
+    "say": "Lớp sơn phải phủ kín và bám chắc, để chống gỉ."
+   },
+   {
+    "draw": "big",
+    "title": "Cuối cùng",
+    "big": "Đặt thử đệm lên khung",
+    "text": "Đệm vừa khít khung",
+    "say": "Đặt thử đệm lên, đệm phải vừa với khung."
+   }
+  ],
+  "caption": {
+   "hook": "Nhận giường sắt cho khách sạn: xem 3 chỗ này 🔍",
+   "body": "Mối hàn và ốc vít chắc thì giường đỡ kêu cót két. Lớp sơn phủ kín, bám chắc để chống gỉ. Đặt thử đệm lên khung xem có vừa không.",
+   "share_who": "người đang mua giường cho khách sạn",
+   "hashtags": [
+    "#giuongsat",
+    "#khachsan",
+    "#noithat",
+    "#meovat"
+   ]
+  }
+ },
+ {
+  "id": "gs-chieu-cao-gam",
+  "loai": "kich_thuoc",
+  "seconds_per_slide": 5.5,
+  "source": "https://baohatinh.vn/cach-chon-mua-giuong-sat-chat-luong-ben-bi-post265199.html",
+  "xu_huong": {
+   "ngay": "2027-01-01",
+   "tin_hieu": "Bài tư vấn mua giường sắt nêu chiều cao từ đất tới dát giường để dễ vệ sinh: https://baohatinh.vn/cach-chon-mua-giuong-sat-chat-luong-ben-bi-post265199.html"
+  },
+  "slides": [
+   {
+    "draw": "big",
+    "title": "Giường sắt khách sạn",
+    "big": "Gầm giường cao bao nhiêu?",
+    "text": "Cao quá hay thấp quá?",
+    "say": "Gầm giường khách sạn nên cao bao nhiêu?"
+   },
+   {
+    "draw": "list",
+    "title": "Gợi ý tham khảo",
+    "items": [
+     "Từ sàn tới dát giường",
+     "Khoảng 30 tới 40 cm"
+    ],
+    "text": "Khoảng 30 tới 40 cm",
+    "say": "Từ sàn tới dát giường, khoảng ba mươi tới bốn mươi phân."
+   },
+   {
+    "draw": "list",
+    "title": "Để làm gì?",
+    "items": [
+     "Lên xuống giường tiện",
+     "Dễ quét dọn gầm giường"
+    ],
+    "text": "Tiện nằm, dễ dọn",
+    "say": "Khách lên xuống tiện, nhân viên dễ dọn gầm giường."
+   },
+   {
+    "draw": "big",
+    "title": "Nhớ tính thêm",
+    "big": "Cộng thêm độ dày của đệm",
+    "text": "Tính cả độ dày đệm",
+    "say": "Nhớ cộng thêm độ dày của đệm."
+   }
+  ],
+  "caption": {
+   "hook": "Gầm giường khách sạn nên cao bao nhiêu? 📏",
+   "body": "Gợi ý tham khảo: từ sàn tới dát giường khoảng 30 tới 40 cm, để khách lên xuống tiện và nhân viên dễ dọn gầm. Nhớ cộng thêm độ dày của đệm.",
+   "share_who": "người đang chọn giường cho khách sạn",
+   "hashtags": [
+    "#giuongsat",
+    "#khachsan",
+    "#noithat",
+    "#buongphong"
+   ]
+  }
  }
 ]

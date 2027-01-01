@@ -1,0 +1,711 @@
+{
+ "ngay": "2027-01-01",
+ "nguon": "YouTube Data API search (so-lieu run 53065944501), sorted by views, published in the last 60 days; covers looked at by eye. Google's Gemini refused on the first request (free daily quota already used), so 0 videos were watched in this run. Rows with «mang_sang» were watched on 30-31/12 and are still in this week's list; the other 65 are «CHƯA XEM».",
+ "kenh": {
+  "ig": {
+   "video": [
+    {
+     "link": "https://www.youtube.com/shorts/Fnypb9c4nhk",
+     "xem": "anh_bia",
+     "mo_dau": "A turned metal disc on a lathe, emoji and the words «Super Idea».",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/M3SjWc_BjNo",
+     "xem": "video",
+     "mo_dau": "A man adjusts the heavy metal die and base of a hydraulic bending machine in a workshop.",
+     "do_dai": "16-30 s",
+     "cach_dung": "A continuous static medium shot captures the metal bending process without cuts.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Mechanical sounds of a hydraulic bending press",
+     "ket": "The man removes the bent metal channel and measures it with tape.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/TVMFZ5UOZ-Q",
+     "xem": "video",
+     "mo_dau": "A man in a red cap operating a hydraulic press to bend a metal bar.",
+     "do_dai": "31-60 s",
+     "cach_dung": "Static medium shot capturing the entire metal bending process in one continuous take.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Rhythmic loud mechanical stamping and clanging sounds.",
+     "ket": "The worker removes the completed circular metal hoop and holds it up.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/iRilX4Pk9_0",
+     "xem": "anh_bia",
+     "mo_dau": "Hands hold a welded channel-steel tool with bearings on it.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/EPWQt01akWg",
+     "xem": "anh_bia",
+     "mo_dau": "Hands hold a home-made welding jig with two bearings.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/Y-ibmjJiprU",
+     "xem": "anh_bia",
+     "mo_dau": "A zigzag lever tool with rollers fixed to a post.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/cQcRsshxXAY",
+     "xem": "anh_bia",
+     "mo_dau": "A hinge held to a steel frame, a red X over it.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/kGQ3m55DzWU",
+     "xem": "anh_bia",
+     "mo_dau": "A yellow round plate with a lever: a bending tool.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/sd4aLftkh-k",
+     "xem": "anh_bia",
+     "mo_dau": "Pliers bend slit strips at the end of a steel pipe.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/iF0oQl6fxiQ",
+     "xem": "anh_bia",
+     "mo_dau": "A gloved hand works on a small round tool on a bench.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/PLOokMRBHyY",
+     "xem": "anh_bia",
+     "mo_dau": "Hands measure on an orange machine part, words «Don't Skip End».",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/CZEIXEYK3SE",
+     "xem": "anh_bia",
+     "mo_dau": "Gloved hands fit a pipe, caption about square and round pipes.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/ZfAEINzxBfk",
+     "xem": "anh_bia",
+     "mo_dau": "A black welded trailer frame, big title «Utility trailer upgrade».",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/OqqpaKez1lo",
+     "xem": "anh_bia",
+     "mo_dau": "A man's picture above a glowing weld on a drum.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/N7amsBpX-9k",
+     "xem": "anh_bia",
+     "mo_dau": "Men stand beside a huge gear ring in a workshop.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/iqmFKP1QxAk",
+     "xem": "anh_bia",
+     "mo_dau": "Foam or paste from a green bottle on a worn threaded part.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/p-2X6gGWUao",
+     "xem": "anh_bia",
+     "mo_dau": "A tap enters a copper part in a machine, small caption.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/sE7CEqL9Kd4",
+     "xem": "anh_bia",
+     "mo_dau": "A man holds a spun metal cone in a workshop.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/hm9x7VyG1AA",
+     "xem": "video",
+     "mo_dau": "Two workers carry a large sheet of metal towards a long mechanical press brake machine.",
+     "do_dai": "31-60 s",
+     "cach_dung": "Handheld documentary shots showing workers folding corrugated metal sheets with an industrial press brake.",
+     "canh": 3,
+     "chu": "none",
+     "loi": "none",
+     "am": "Loud rhythmic banging of the press brake",
+     "ket": "Workers place the finished corrugated metal sheet onto a table with other sheets.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/IGdaiLL_gAA",
+     "xem": "anh_bia",
+     "mo_dau": "Laser sparks on steel, label «Laser Welding» and a pointing hand.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    }
+   ],
+   "rut_ra": [
+    "3 of 20 watched (all three earlier), 17 by cover only: nothing here about editing or sound of the new ones.",
+    "12 of 20 covers carry no title: the part, the tool or the machine fills the picture.",
+    "In the raw list of 40, 6 are one channel's home-made welding jigs, all posted 19-25/12 and about 3 minutes long: a hand holds the finished tool on the cover.",
+    "8 of 20 are 60 s or shorter, and 4 of those are under 16 s.",
+    "1 cover of the 20 carries a red X on a wrong hinge fitting; one like it was in last week's list too.",
+    "No parts supplier selling to foreign buyers was seen on the covers; views here do not show that buyers watch."
+   ],
+   "thu": [
+    "Idea 1, «finished fixture first»: the cover and first second show a hand-size bending or welding fixture finished, then it is used once on a part, ends on the part sitting in the fixture. Our own 3D or real KATO footage, no title, 15-20 s.",
+    "Idea 2, «plug in, coat, plug out»: one close shot, a silicone plug goes into a threaded hole, powder covers the part, the plug comes out and the thread is clean. 10-15 s, no voice. Facts: protocase masking page (topic coat-masking-callout)."
+   ]
+  },
+  "giuong_sat": {
+   "video": [
+    {
+     "link": "https://www.youtube.com/shorts/VQ0v6CKsR6s",
+     "xem": "anh_bia",
+     "mo_dau": "A man in front of a wall of red oil drums, title strip below.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/A_LE-5e0ypI",
+     "xem": "anh_bia",
+     "mo_dau": "A hand and a drill at the joint of a steel frame.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/NdMrH3gqc5k",
+     "xem": "video",
+     "mo_dau": "A man carries metal pipes through an entrance gate and begins welding in a yard.",
+     "do_dai": "121-180 s",
+     "cach_dung": "Fast-paced DIY vlog sequence with medium and close-up shots, handheld camera movements, and jump cuts.",
+     "canh": 48,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Vietnamese voiceover, background music, workshop sounds",
+     "ket": "An elderly woman lies comfortably on the new bed talking with her son.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/_ualNVExPYQ",
+     "xem": "video",
+     "mo_dau": "A smiling young man pulls open a foldable metal bed frame outdoors on concrete.",
+     "do_dai": "16-30 s",
+     "cach_dung": "Single continuous wide shot with a static camera capturing the man demonstrating the mechanism.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "none",
+     "am": "Upbeat electronic music and metal clanking sounds",
+     "ket": "The man stands beside the folded sofa bed frame, smiling cheerfully.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/Tsng3E4LVPQ",
+     "xem": "video",
+     "mo_dau": "A man crouches on an outdoor patio assembling a metal bed frame using screws.",
+     "do_dai": "16-30 s",
+     "cach_dung": "Ground-level fixed shots combining timelapse assembly and cut to finished frame demonstration.",
+     "canh": 2,
+     "chu": "few",
+     "loi": "voice_over",
+     "am": "Vietnamese male voiceover and background ambient sounds",
+     "ket": "A young man steps onto the finished metal bed frame to test it.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/jilvv5OICG0",
+     "xem": "anh_bia",
+     "mo_dau": "A finished low steel bed frame on a yard floor.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/h7GGTMIE0GU",
+     "xem": "video",
+     "mo_dau": "Slatted stainless steel metal frame resting on a tiled floor.",
+     "do_dai": "≤15 s",
+     "cach_dung": "Handheld vertical clip with one cut showcasing a metal bed frame.",
+     "canh": 2,
+     "chu": "none",
+     "loi": "none",
+     "am": "Chinese song playing",
+     "ket": "Slatted metal frame resting on patterned floor tiles.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/MlGP04K-SXU",
+     "xem": "anh_bia",
+     "mo_dau": "Square steel tubes laid out as a bed frame on paving.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/PDx4ZBh-iQ0",
+     "xem": "anh_bia",
+     "mo_dau": "A tube bed frame in a yard, title about 30x60 box steel.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/96Al8zhKsec",
+     "xem": "video",
+     "mo_dau": "A man in black shirt checking a metal bed frame in a room.",
+     "do_dai": "31-60 s",
+     "cach_dung": "Static wide-shot vertical video recording a man presenting an iron bed frame.",
+     "canh": 1,
+     "chu": "none",
+     "loi": "person_on_camera",
+     "am": "Male voice speaking in Vietnamese",
+     "ket": "The man touches the bed leg and stands up facing camera.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/lrQhXpfHlrA",
+     "xem": "anh_bia",
+     "mo_dau": "A steel bed frame lit from under in green-yellow light.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/RBgnMyikfbs",
+     "xem": "anh_bia",
+     "mo_dau": "A man walks past a finished floating bed frame.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/717axfgOgSo",
+     "xem": "video",
+     "mo_dau": "A foldable bed with a plastic-wrapped mattress is shown set up inside a residential room.",
+     "do_dai": "31-60 s",
+     "cach_dung": "Vertical handheld video with a cut transition, text overlay, and voiceover demonstration.",
+     "canh": 2,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Vietnamese voiceover narration.",
+     "ket": "A man stands next to the unfolded bed giving two thumbs up.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/5ZP6MBcvqcY",
+     "xem": "video",
+     "mo_dau": "A turquoise metal convertible sofa bed stands in a workshop setting.",
+     "do_dai": "31-60 s",
+     "cach_dung": "Single continuous vertical handheld take showcasing convertible sofa bed functions with background music.",
+     "canh": 1,
+     "chu": "most",
+     "loi": "none",
+     "am": "Vietnamese song with male vocals.",
+     "ket": "The folded sofa bed rests neatly in the workshop after demonstration.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/N8rg2HZdgnY",
+     "xem": "anh_bia",
+     "mo_dau": "A padded grey headboard with wooden slats in front.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/NZ5mAePV3ig",
+     "xem": "anh_bia",
+     "mo_dau": "Hands stretch a white sheet over a hotel mattress, step title.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/D_kpw-IbYNc",
+     "xem": "anh_bia",
+     "mo_dau": "Pink welded bed parts in a workshop, title about how bunk beds are made.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/hn1HgKDnRMk",
+     "xem": "anh_bia",
+     "mo_dau": "Steel bed frames standing in a workshop, title about how they are made.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/z9tOyY0Hhvc",
+     "xem": "anh_bia",
+     "mo_dau": "A padded headboard and slats in a shop.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/3fQOVwSTh7s",
+     "xem": "anh_bia",
+     "mo_dau": "Hands hold a tape measure at a folding steel bed frame.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    }
+   ],
+   "rut_ra": [
+    "7 of 20 watched (all earlier), 13 by cover only.",
+    "12 of 20 covers show the whole bare or finished frame in one picture; 12 of 20 have no title on them.",
+    "15 of 20 are 60 s or shorter.",
+    "5 of 20 are one channel's floor-hugging «giường bay» kit, 2 show how a workshop makes bunk beds: not our product, only the way of telling is useful."
+   ],
+   "thu": [
+    "Needs a real clip from anh: the whole bare hotel bed frame in one still picture for the first second, then a hand checks the weld and the bolts, then the mattress goes on. 15 s, no title card (topic gs-kiem-tra-moi-han). No clip = no trial."
+   ]
+  },
+  "tro_ly_ai": {
+   "video": [
+    {
+     "link": "https://www.youtube.com/shorts/NIzBwxD8tQk",
+     "xem": "anh_bia",
+     "mo_dau": "A grey hopper machine in 3D above its CAD model.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/HA2WxGSSVfA",
+     "xem": "video",
+     "mo_dau": "Màn hình hiển thị tiêu đề hướng dẫn kết nối MCP AutoCAD bên cạnh bản vẽ mặt bằng nhà.",
+     "do_dai": "121-180 s",
+     "cach_dung": "Quay màn hình máy tính hướng dẫn từng bước, cắt chuyển cảnh nhanh, chèn phụ đề chi tiết.",
+     "canh": 24,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Giọng nữ lồng tiếng thuyết minh rõ ràng",
+     "ket": "Màn hình kết thúc kêu gọi chia sẻ và truy cập website xây dựng.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/8IgZ-ZMiOus",
+     "xem": "video",
+     "mo_dau": "Màn hình chia đôi hiển thị phần mềm SolidWorks bên trên và ứng dụng Claude AI bên dưới.",
+     "do_dai": "16-30 s",
+     "cach_dung": "Quay màn hình giao diện SolidWorks và Claude, cắt ghép phóng to chi tiết thiết kế.",
+     "canh": 4,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Giọng nam thuyết minh tiếng Anh",
+     "ket": "Chi tiết lỗ ren của trục cơ khí trên phần mềm SolidWorks.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/F5qRTjEBtc8",
+     "xem": "anh_bia",
+     "mo_dau": "A woman speaks to the camera, word «dots» above.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/XN4IZd5NTAo",
+     "xem": "video",
+     "mo_dau": "Hình ảnh máy phay CNC 3D cùng tiêu đề tiếng Thổ Nhĩ Kỳ về trí tuệ nhân tạo.",
+     "do_dai": "61-120 s",
+     "cach_dung": "Đồ họa chuyển động dạng slide thuyết trình hoạt họa, chia mười mục nội dung rõ ràng.",
+     "canh": 13,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "Giọng nam thuyết minh tiếng Thổ Nhĩ Kỳ",
+     "ket": "Kêu gọi đăng ký kênh YouTube Dankin Bozkurt trên nền mô hình 3D.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/2mOZN1nSgUQ",
+     "xem": "video",
+     "mo_dau": "A CAD assembly model of a differential gear system displayed next to a chatbot interface.",
+     "do_dai": "16-30 s",
+     "cach_dung": "Fast-paced montage of CAD modeling screencasts with rapid cuts displaying component creation and assembly.",
+     "canh": 22,
+     "chu": "most",
+     "loi": "none",
+     "am": "electronic upbeat synth music",
+     "ket": "A complete mechanical differential gear assembly model rotating on screen with CAD chat panel.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/nMIKUKSLILQ",
+     "xem": "video",
+     "mo_dau": "CAD drawing sketches on a white canvas transitioning into 3D industrial part modeling.",
+     "do_dai": "≤15 s",
+     "cach_dung": "Short-form vertical screencast displaying 3D CAD modeling with quick cuts and bold subtitles.",
+     "canh": 6,
+     "chu": "most",
+     "loi": "voice_over",
+     "am": "calm lo-fi background music with voiceover",
+     "ket": "A metallic bracket model showing hole details, transitioning to a dark screen.",
+     "mang_sang": "2026-12-30"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/lFrvLWaOtnw",
+     "xem": "anh_bia",
+     "mo_dau": "Cartoon bear and robot, title «Cách tạo AI Agent».",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/5HWMppoflTA",
+     "xem": "anh_bia",
+     "mo_dau": "A man's face beside a title on AI in CAD (Polish).",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/Q51s15AJtsI",
+     "xem": "anh_bia",
+     "mo_dau": "A man drawn among AI icons, title on a whole AI company.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/d6ys_KgqTgY",
+     "xem": "anh_bia",
+     "mo_dau": "An engineering drawing with result figures under it (Russian).",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/C5heqEk3x3I",
+     "xem": "anh_bia",
+     "mo_dau": "Title card «AI in SOLIDWORKS, get started» over the software.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/7QKTS1aDY_U",
+     "xem": "anh_bia",
+     "mo_dau": "Title on GPT in SolidWorks above a hexagon part.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/nxH3ImSulXE",
+     "xem": "anh_bia",
+     "mo_dau": "A comment shown over hands at a keyboard.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/wlpqAWe4OFg",
+     "xem": "anh_bia",
+     "mo_dau": "Robot with a glowing brain, title «7 bộ não thứ 2 cho AI».",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/VlQ16kaHvNw",
+     "xem": "anh_bia",
+     "mo_dau": "A round machine part being worked on in CAD.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/mK8KbQAQOPY",
+     "xem": "anh_bia",
+     "mo_dau": "Drawn man in a cap, title «AI Agent hay vibe coding?».",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/cZ2NuYCQXsQ",
+     "xem": "anh_bia",
+     "mo_dau": "A 3D drone model in CAD software.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/Egz21RZ5SPE",
+     "xem": "anh_bia",
+     "mo_dau": "A man beside a diagram, title «Công ty 1 người».",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/6xGHDewqo30",
+     "xem": "anh_bia",
+     "mo_dau": "Cartoon iceberg with a chat window on top.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    }
+   ],
+   "rut_ra": [
+    "5 of 20 watched (all earlier), 15 by cover only.",
+    "16 of 20 covers carry a title or a large word: still the opposite of the metal videos.",
+    "11 of 20 covers show CAD software, a drawing or a machine part; most of these are foreign, the Vietnamese ones are mostly people or cartoons explaining AI.",
+    "Many covers name an AI brand; ours never may."
+   ],
+   "thu": [
+    "None new: last week's idea (our own 2D drawing turning into the 3D part, «Bản vẽ thành 3D») is not made yet and still fits what the covers show."
+   ]
+  },
+  "na": {
+   "video": [
+    {
+     "link": "https://www.youtube.com/shorts/Woi91dvjtkk",
+     "xem": "anh_bia",
+     "mo_dau": "A person by a canal holds a slingshot fishing reel.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/qNnxCFni0TU",
+     "xem": "anh_bia",
+     "mo_dau": "A black sport slingshot with a magazine, close up on a table.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/n0xMJijzWtU",
+     "xem": "anh_bia",
+     "mo_dau": "A hand in a glove holds a bamboo slingshot gun.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/cc9hCeIvzXk",
+     "xem": "anh_bia",
+     "mo_dau": "A wooden slingshot with double rubber held in the hand.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/axwUXe5Enkc",
+     "xem": "anh_bia",
+     "mo_dau": "A man smiles at the camera holding a yellow slingshot.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/4So5xWXv8iw",
+     "xem": "anh_bia",
+     "mo_dau": "A long slingshot rifle stands beside a person's leg.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/4qSkSoA4vA0",
+     "xem": "anh_bia",
+     "mo_dau": "A man in a cap aims, words «Go ahead».",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/doOE5hg1DbU",
+     "xem": "anh_bia",
+     "mo_dau": "A man aims from a boat, title on hunting storks.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/gfm0pRviGeE",
+     "xem": "anh_bia",
+     "mo_dau": "A small black and orange slingshot in a hand.",
+     "do_dai": "≤15 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/Crpjxjaauxo",
+     "xem": "anh_bia",
+     "mo_dau": "An angle grinder on a piece of wood beside rubber bands.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/tEGYcYlPoqw",
+     "xem": "anh_bia",
+     "mo_dau": "A hand holds a grey 3D-made slingshot pistol.",
+     "do_dai": "121-180 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/eCQuBiaO1yg",
+     "xem": "anh_bia",
+     "mo_dau": "Hands hold a black slingshot with a sight outdoors.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/1aZNHMaw7z4",
+     "xem": "anh_bia",
+     "mo_dau": "A young man shows coloured slingshots, title above.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/6N9JQgHjwAQ",
+     "xem": "anh_bia",
+     "mo_dau": "A man holds a stick in front of a house.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/NtrJxHuNvAQ",
+     "xem": "anh_bia",
+     "mo_dau": "A woman holds a small slingshot, title above.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/O0LjM_saDEg",
+     "xem": "anh_bia",
+     "mo_dau": "A hand holds fork-shaped branches.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/XP4qsbtHF_o",
+     "xem": "anh_bia",
+     "mo_dau": "A Y-shaped branch held among dry leaves.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/aVeNeBrc51M",
+     "xem": "anh_bia",
+     "mo_dau": "View over a slingshot at a stork, title above.",
+     "do_dai": "31-60 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/-EbLA3bLGJ0",
+     "xem": "anh_bia",
+     "mo_dau": "A branch bent into a ring, held in a hand.",
+     "do_dai": "16-30 s",
+     "cach_dung": "CHƯA XEM"
+    },
+    {
+     "link": "https://www.youtube.com/shorts/vKdXRL3GB8I",
+     "xem": "anh_bia",
+     "mo_dau": "Cartoon boy with a slingshot and a bird, title above.",
+     "do_dai": "61-120 s",
+     "cach_dung": "CHƯA XEM"
+    }
+   ],
+   "rut_ra": [
+    "0 of 20 watched, all by cover only.",
+    "11 of 20 covers show the slingshot itself or the wood for it, close up, not a person telling a story.",
+    "12 of 20 are 60 s or shorter.",
+    "2 of the 20 sell bird hunting, and more do in the raw list; we do not copy that."
+   ],
+   "thu": [
+    "None: the channel is idle until anh films the slingshot. First clip to ask for stays the metal frame being ground and polished, close up."
+   ]
+  }
+ }
+}
